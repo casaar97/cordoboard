@@ -117,22 +117,44 @@
 /* Live buses */
 .lane-live-meta {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.9rem;
+  flex-direction: column;
+  gap: 0.5rem;
   margin-bottom: 0.9rem;
 }
 
 .lane-live-count {
   font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 1.15rem;
-  font-weight: 600;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
 }
 
-.lane-live-sep { display: none; }
+.lane-live-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+}
+
+.lane-live-cell-label {
+  font-size: var(--fs-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.lane-live-cell-value {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 
 .lane-live-updated {
   font-size: var(--fs-meta);
@@ -148,10 +170,6 @@
 }
 
 .lane-live-status-closed {
-  color: var(--muted);
-}
-
-.lane-live-sep {
   color: var(--muted);
 }
 
@@ -371,6 +389,8 @@
   .lane-live { grid-template-columns: 1fr; }
   .lane-directions { grid-template-columns: 1fr; }
   .lane-bus-meta > div { flex-direction: column; gap: 0; }
+  .lane-live-cell { padding: 0.5rem; }
+  .lane-live-cell-value { font-size: 1rem; }
 }
 
 @media (max-width: 380px) {

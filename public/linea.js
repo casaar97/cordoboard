@@ -336,11 +336,9 @@ function laneUpdateVehicles(feed) {
     const statusClass = buses.length ? "lane-live-status-open" : "lane-live-status-closed";
     const statusText = buses.length ? "Abierta ahora" : "Cerrada ahora";
     laneLiveSummary.innerHTML =
-      `<span class="lane-live-status ${statusClass}">${statusText}</span>` +
-      `<span class="lane-live-sep">·</span>` +
-      `<span class="lane-live-total">${buses.length} en la línea</span>` +
-      `<span class="lane-live-sep">·</span>` +
-      `<span class="lane-live-moving">${movingCount} en marcha</span>`;
+      `<span class="lane-live-cell"><span class="lane-live-cell-label">Estado</span><span class="lane-live-cell-value lane-live-status ${statusClass}">${statusText}</span></span>` +
+      `<span class="lane-live-cell"><span class="lane-live-cell-label">En la línea</span><span class="lane-live-cell-value">${buses.length}</span></span>` +
+      `<span class="lane-live-cell"><span class="lane-live-cell-label">En marcha</span><span class="lane-live-cell-value">${movingCount}</span></span>`;
   }
   laneRenderBuses(buses);
 }
