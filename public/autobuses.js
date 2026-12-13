@@ -273,7 +273,15 @@ function updateVehicles(feed) {
 async function pollVehicles() {
   const el = document.getElementById("st-updated");
   try {
-    const feed = await fetchApi("/api/vehicleposition");
+    let feed;
+    try {
+      feed = await fetchApi("/api/vehicleposition");
+    } catch (apiError) {
+      // GitHub Actions snapshot fallback (see .github/workflows/data.yml).
+      const res = await fetch("data/vehicleposition.json", { cache: "no-store" });
+      if (!res.ok) throw apiError;
+      feed = await res.json();
+    }
     updateVehicles(feed);
     const ts = Number(feed.header && feed.header.timestamp);
     if (ts) {
@@ -300,7 +308,14 @@ function translationText(node) {
 async function pollAlerts() {
   const list = document.getElementById("alerts-list");
   try {
-    const feed = await fetchApi("/api/alert");
+    let feed;
+    try {
+      feed = await fetchApi("/api/alert");
+    } catch (apiError) {
+      const res = await fetch("data/alert.json", { cache: "no-store" });
+      if (!res.ok) throw apiError;
+      feed = await res.json();
+    }
     const alerts = (feed.entity || []).map((e) => e.alert).filter(Boolean);
     if (!alerts.length) {
       list.innerHTML = `<p class="note">Sin avisos activos.</p>`;

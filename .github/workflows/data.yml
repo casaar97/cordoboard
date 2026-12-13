@@ -1,0 +1,39 @@
+name: Update live data snapshot
+
+# Fallback data path: fetch the AUCORSA feed here and ship it inside the
+# GitHub Pages deployment. Refreshes every 5 minutes (GitHub cron minimum).
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch AUCORSA snapshot
+        run: |
+          mkdir -p public/data
+          curl -fsS --max-time 30 "https://api.aucorsa.es/GTFSRTapi/api/vehicleposition/debug" -o public/data/vehicleposition.json
+          curl -fsS --max-time 30 "https://api.aucorsa.es/GTFSRTapi/api/alert/debug" -o public/data/alert.json
+          python3 -c "import json; d=json.load(open('public/data/vehicleposition.json')); assert d['entity'], 'empty feed'; print('vehicles:', len(d['entity']))"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
