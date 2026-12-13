@@ -112,13 +112,7 @@ def render_directions(directions):
 
 def render_page(ref, directions, colour):
     text_colour = text_colour_for(colour)
-    direction_names = [direction["label"] for direction in directions]
     title = f"Línea {ref} · Cordoboard"
-    chips = "\n".join(
-        f'        <li class="lane-chip"><span class="lane-chip-label">'
-        f'{esc(label)}</span></li>'
-        for label in direction_names
-    )
     symmetric = direction_label(directions[0]["full"]).replace(" -> ", " - ") if directions else ""
     long_names = f'        <li class="lane-route-name">{esc(symmetric)}</li>'
     stop_total = sum(len(direction["stops"]) for direction in directions)
@@ -138,21 +132,25 @@ def render_page(ref, directions, colour):
   <link rel="stylesheet" href="../linea.css">
 </head>
 <body data-ref="{esc(ref)}" data-colour="{esc(colour)}">
-  <header class="lane-top">
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Cordoboard, inicio">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 21 V11 a8 8 0 0 1 16 0 V21" stroke="#b34a24" stroke-width="2"/><path d="M8.5 21 V12 a3.5 3.5 0 0 1 7 0 V21" stroke="#12594f" stroke-width="1.6"/></svg>
+      <span class="brand-name">Cordo<em>board</em></span>
+    </a>
+    <nav><a href="../autobuses">Autobuses</a></nav>
+  </header>
+  <div class="lane-top">
     <a class="lane-back" href="../autobuses">&#8592; Volver a los autobuses</a>
     <div class="lane-head">
       <span class="lane-badge" style="background:{esc(colour)};color:{esc(text_colour)}">{esc(ref)}</span>
       <div class="lane-head-text">
         <h1 class="lane-title">Línea {esc(ref)}</h1>
-        <ul class="lane-chips">
-{chips}
-        </ul>
       </div>
     </div>
     <ul class="lane-routes">
 {long_names}
     </ul>
-  </header>
+  </div>
 
   <main class="lane-main">
     <section class="lane-block">

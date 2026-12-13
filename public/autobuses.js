@@ -279,9 +279,10 @@ async function loadRoutes() {
 
 function busIcon(ref, state) {
   const colour = routeColour(ref);
+  const textCol = textColourFor(colour);
   return L.divIcon({
     className: "",
-    html: `<div class="bus-marker ${state}"><span>${esc(ref)}</span></div>`,
+    html: `<div class="bus-marker ${state}" style="color:${textCol}"><span>${esc(ref)}</span></div>`,
     iconSize: null,
     iconAnchor: [13, 13],
   });
