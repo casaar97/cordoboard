@@ -184,11 +184,6 @@ function applyRouteStyles() {
     }
   }
   document.getElementById("clear-selection").hidden = !selectedRef;
-  const viewLine = document.getElementById("view-line");
-  if (viewLine) {
-    viewLine.hidden = !selectedRef;
-    if (selectedRef) viewLine.setAttribute("href", `autobuses/${selectedRef}`);
-  }
   document.querySelectorAll("#lines-body .line-row").forEach((el) => {
     el.classList.toggle("selected", el.dataset.ref === selectedRef);
   });
@@ -394,7 +389,6 @@ function updateVehicles(feed) {
     const agg = byLine.get(ref);
     const colour = routeColour(ref);
     const textCol = textColourFor(colour);
-    const pct = agg.total ? Math.round((agg.moving / agg.total) * 100) : 0;
     const terminals = terminalsFor(ref);
     const row = document.createElement("div");
     row.className = "line-row" + (ref === selectedRef ? " selected" : "");
@@ -411,11 +405,12 @@ function updateVehicles(feed) {
       `<div class="line-counts">` +
         `<div class="line-count"><span class="line-count-num">${agg.total}</span><span class="line-count-lbl">total</span></div>` +
         `<div class="line-count"><span class="line-count-num">${agg.moving}</span><span class="line-count-lbl">marcha</span></div>` +
-        `<div class="line-bar" style="--c:${esc(colour)}"><div class="line-bar-fill" style="width:${pct}%"></div></div>` +
+        `<a class="line-view-btn" href="autobuses/${esc(ref)}" aria-label="Ver página de la línea ${esc(ref)}" style="background:${esc(colour)};color:${textCol}">Ver</a>` +
       `</div>`;
     row.innerHTML = inner;
-    const chipLink = row.querySelector(".line-chip");
-    if (chipLink) chipLink.addEventListener("click", (e) => e.stopPropagation());
+    row.querySelectorAll(".line-chip, .line-view-btn").forEach((el) =>
+      el.addEventListener("click", (e) => e.stopPropagation())
+    );
     row.addEventListener("click", () => selectRef(ref === selectedRef ? null : ref));
     row.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectRef(ref === selectedRef ? null : ref); }

@@ -233,11 +233,24 @@ footer.site {
 .stats-band-meta {
   grid-column: 1 / -1;
   margin-top: 0.5rem;
-  color: var(--muted);
-  font-size: var(--fs-sm);
   text-align: right;
 }
-.stats-band-meta.error { color: var(--terracotta-dark); font-weight: 600; }
+#live-clock {
+  display: block;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#st-updated {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+#st-updated.error { color: var(--terracotta-dark); font-weight: 600; }
 
 .dash-body {
   display: grid;
@@ -352,22 +365,21 @@ footer.site {
 }
 .line-count-num { font-weight: 600; }
 .line-count-lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.line-bar {
-  width: 3rem;
-  height: 4px;
-  background: #efe6d6;
-  border-radius: 2px;
-  overflow: hidden;
+.line-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
   flex: none;
-}
-.line-bar-fill {
-  height: 100%;
-  background: var(--c, #666);
-  transition: width 0.2s;
 }
 .clear-btn {
   border: 1px solid var(--line); background: var(--paper); border-radius: 999px;
   padding: 0.25rem 0.8rem; cursor: pointer; font: inherit; font-size: var(--fs-sm); margin-bottom: 0.6rem;
+  position: sticky; top: 3.75rem; z-index: 600;
 }
 .clear-btn:hover { border-color: var(--terracotta); }
 a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
@@ -426,7 +438,7 @@ ol.journey li.next .next-kind {
   .stats-band-meta { grid-column: 1 / -1; margin-top: 0.5rem; text-align: left; }
   .line-row { gap: 0.5rem; padding: 0.55rem 0.25rem; }
   .line-terminals { display: block; min-width: 0; }
-  .line-bar { width: 2rem; }
+  .line-view-btn { padding: 0.25rem 0.5rem; }
   #map { height: 360px; }
 }
 
@@ -441,5 +453,5 @@ ol.journey li.next .next-kind {
   .stats-band-item:nth-child(even) { padding-right: 0; }
   .line-count-lbl { display: none; }
   .line-counts { gap: 0.5rem; }
-  .line-bar { width: 1.5rem; }
+  .line-view-btn { padding: 0.25rem 0.5rem; font-size: var(--fs-meta); }
 }
