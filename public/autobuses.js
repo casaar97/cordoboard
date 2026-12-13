@@ -6,7 +6,7 @@
 
 const POLL_MS = 12000;
 const ALERTS_POLL_MS = 60000;
-const MOVING_MIN_MS = 1; // m/s, about 4 km/h: below this a bus counts as stopped
+const MOVING_MIN_MS = 1; // m/s (3.6 km/h): below this a bus counts as stopped
 
 // Same-origin /api on Vercel first; the absolute Vercel origin is the
 // fallback if the dashboard is ever served from somewhere else.
@@ -391,7 +391,7 @@ function updateVehicles(feed) {
     row.setAttribute("role", "button");
     row.setAttribute("aria-pressed", ref === selectedRef ? "true" : "false");
     let inner =
-      `<span class="line-chip" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</span>` +
+      `<a class="line-chip" href="autobuses/${esc(ref)}" title="Ver línea ${esc(ref)}" aria-label="Ver página de la línea ${esc(ref)}" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</a>` +
       `<div class="line-info">`;
     if (terminals) inner += `<div class="line-terminals">${esc(terminals)}</div>`;
     inner += `</div>` +
@@ -401,6 +401,8 @@ function updateVehicles(feed) {
         `<div class="line-bar" style="--c:${esc(colour)}"><div class="line-bar-fill" style="width:${pct}%"></div></div>` +
       `</div>`;
     row.innerHTML = inner;
+    const chipLink = row.querySelector(".line-chip");
+    if (chipLink) chipLink.addEventListener("click", (e) => e.stopPropagation());
     row.addEventListener("click", () => selectRef(ref === selectedRef ? null : ref));
     row.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectRef(ref === selectedRef ? null : ref); }

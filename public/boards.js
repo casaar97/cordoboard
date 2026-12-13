@@ -38,7 +38,7 @@ if (searchInput) {
       const first = document.querySelector(".board-card:not([style*='none'])");
       if (first && first.getAttribute("href")) location.href = first.getAttribute("href");
     } else {
-      location.href = "./index.html?q=" + encodeURIComponent(searchInput.value);
+      location.href = "./?q=" + encodeURIComponent(searchInput.value);
     }
   });
   document.addEventListener("keydown", (event) => {

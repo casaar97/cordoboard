@@ -17,7 +17,13 @@ export default async function handler(req, res) {
       headers: { "User-Agent": "Cordoboard/0.1" },
     });
     if (!upstream.ok) throw new Error("upstream HTTP " + upstream.status);
-    const body = await upstream.text();
+    const feed = JSON.parse(await upstream.text());
+    // Never publish license plates: the dashboard does not use them.
+    for (const entity of feed.entity || []) {
+      const vehicle = entity.vehicle && entity.vehicle.vehicle;
+      if (vehicle) delete vehicle.licensePlate;
+    }
+    const body = JSON.stringify(feed);
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader(
       "Cache-Control",

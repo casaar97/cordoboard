@@ -141,7 +141,7 @@ def render_page(ref, directions, colour):
 </head>
 <body data-ref="{esc(ref)}" data-colour="{esc(colour)}">
   <header class="lane-top">
-    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <a class="lane-back" href="../autobuses">&#8592; Volver a los autobuses</a>
     <div class="lane-head">
       <span class="lane-badge" style="background:{esc(colour)};color:{esc(text_colour)}">{esc(ref)}</span>
       <div class="lane-head-text">
