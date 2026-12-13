@@ -8,6 +8,15 @@ const POLL_MS = 12000;
 const ALERTS_POLL_MS = 60000;
 const MOVING_MIN_MS = 1; // m/s (3.6 km/h): below this a bus counts as stopped
 
+// Motion tuning. The marker travels the whole poll interval, so it never
+// jumps in a burst. The window keeps the projection on the same branch of the
+// route: a small step back, a full step forward.
+const MOTION_BACK_M = 30; // metres behind the last fix we still accept
+const MOTION_FWD_M = 260; // metres ahead of the last fix we still accept
+const MOTION_MAX_OFF_M = 30; // lateral offset above this keeps the anchor
+const MOTION_MIN_STEP_MS = 1500; // never animate faster than this
+const MOTION_MAX_STEP_MS = 30000; // never animate slower than this
+
 // Same-origin /api on Vercel first; the absolute Vercel origin is the
 // fallback if the dashboard is ever served from somewhere else.
 const API_BASES = ["", "https://cordoboard.vercel.app"];
@@ -88,33 +97,70 @@ function directionLabel(routeName) {
   return idx >= 0 ? routeName.slice(idx + 2) : routeName;
 }
 
-function minDist2(lat, lon, points) {
-  let best = Infinity;
-  for (const [pLat, pLon] of points) {
-    const dLat = lat - pLat;
-    const dLon = lon - pLon;
-    const d = dLat * dLat + dLon * dLon;
-    if (d < best) best = d;
-  }
-  return best;
-}
-
-// Guess ida/vuelta: the direction whose traced route passes closest.
-function inferRoute(ref, lat, lon) {
+// Track the bus against every direction of its line.
+// Each direction keeps its own chain of projected positions along its path.
+// The two directions of a line share the same streets, so the position alone
+// cannot tell them apart. The chain can: the right direction keeps moving
+// forward along its path, the wrong one sticks or runs backwards.
+// Returns the direction with the two positions the marker moves between.
+function trackDirections(entry, ref, lat, lon) {
   const routes = routesByRef.get(ref) || [];
   if (!routes.length) return null;
-  if (routes.length === 1) return routes[0];
-  let best = null;
-  let bestDist = Infinity;
+  if (!entry.chains) entry.chains = new Map();
+  let travel = 0;
   for (const route of routes) {
-    const d = minDist2(lat, lon, route.points);
-    if (d < bestDist) { bestDist = d; best = route; }
+    const path = buildPath(route);
+    let chain = entry.chains.get(route);
+    if (!chain) {
+      chain = { anchor: null, along: null, back: 0, offset: 0, maxOffset: 0, stuck: false };
+      entry.chains.set(route, chain);
+    }
+    const proj = projectOnPath(path, lat, lon, chain.anchor);
+    if (!proj) continue;
+    if (chain.along != null) {
+      const step = proj.along - chain.along;
+      if (step < -1) chain.back += 1;
+      if (step > travel) travel = step;
+    }
+    // A fix far from the path does not move the chain. The chain keeps its
+    // place, so the next fix is searched from the same branch.
+    if (proj.off <= MOTION_MAX_OFF_M) {
+      chain.previous = chain.along;
+      chain.along = proj.along;
+      chain.anchor = proj.along;
+    }
+    chain.offset = proj.off;
+    if (proj.off > chain.maxOffset) chain.maxOffset = proj.off;
   }
-  return best;
+  // A chain that stops moving forward while the bus drives on is the wrong
+  // path. The bus is still going, so that path is finished.
+  for (const route of routes) {
+    const chain = entry.chains.get(route);
+    if (!chain) continue;
+    chain.stuck = travel > 20 && chain.along != null && chain.previous != null
+      ? chain.along - chain.previous < 5
+      : false;
+  }
+  let best = null;
+  let bestScore = Infinity;
+  for (const route of routes) {
+    const chain = entry.chains.get(route);
+    if (!chain) continue;
+    const score = (chain.stuck ? 1000000 : 0) +
+      chain.back * 1000 +
+      chain.offset * 3 +
+      chain.maxOffset;
+    if (score < bestScore) {
+      bestScore = score;
+      best = route;
+    }
+  }
+  if (!best) return null;
+  const chain = entry.chains.get(best);
+  return { route: best, from: chain.previous, to: chain.along, offset: chain.offset };
 }
 
-function inferDirection(ref, lat, lon) {
-  const route = inferRoute(ref, lat, lon);
+function inferDirection(route) {
   return route ? directionLabel(route.name) : null;
 }
 
@@ -122,6 +168,88 @@ function metersBetween(lat1, lon1, lat2, lon2) {
   const dLat = (lat2 - lat1) * 111320;
   const dLon = (lon2 - lon1) * 111320 * Math.cos((lat1 * Math.PI) / 180);
   return Math.sqrt(dLat * dLat + dLon * dLon);
+}
+
+// One direction of a line is a path: the traced points in travel order with
+// the running distance along them. The points come from several OSM ways, so
+// the path can touch the same street twice. The distance along the path is
+// what tells the two apart.
+function buildPath(route) {
+  if (route.path) return route.path;
+  const points = [];
+  for (const segment of route.segments || []) {
+    for (const point of segment) {
+      const last = points[points.length - 1];
+      if (!last || last[0] !== point[0] || last[1] !== point[1]) {
+        points.push([point[0], point[1]]);
+      }
+    }
+  }
+  const cum = [0];
+  for (let i = 1; i < points.length; i += 1) {
+    const d = metersBetween(
+      points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]
+    );
+    cum.push(cum[i - 1] + d);
+  }
+  route.path = { points, cum, length: cum[cum.length - 1] || 0 };
+  return route.path;
+}
+
+// Project a fix onto the path. Only the part of the path near the last known
+// position is searched, so a route that reuses a street keeps its branch.
+// A near value of null searches the whole path. Returns the distance along
+// the path and the distance to the path.
+function projectOnPath(path, lat, lon, near) {
+  const { points, cum } = path;
+  if (points.length < 2) return null;
+  const lo = near == null ? 0 : Math.max(0, near - MOTION_BACK_M);
+  const hi = near == null
+    ? cum[cum.length - 1]
+    : Math.min(cum[cum.length - 1], near + MOTION_FWD_M);
+  let best = null;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    if (cum[i] > hi) break;
+    if (cum[i + 1] < lo) continue;
+    const [aLat, aLon] = points[i];
+    const [bLat, bLon] = points[i + 1];
+    const kx = 111320 * Math.cos((lat * Math.PI) / 180);
+    const ax = (aLon - lon) * kx;
+    const ay = (aLat - lat) * 111320;
+    const bx = (bLon - lon) * kx;
+    const by = (bLat - lat) * 111320;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let t = 0;
+    if (len2 > 1e-9) t = Math.max(0, Math.min(1, (-ax * dx - ay * dy) / len2));
+    const off = Math.hypot(ax + t * dx, ay + t * dy);
+    if (!best || off < best.off) {
+      best = { off, along: cum[i] + t * (cum[i + 1] - cum[i]) };
+    }
+  }
+  return best;
+}
+
+// The point of the path at a distance along it.
+function pointAt(path, along) {
+  const { points, cum } = path;
+  if (points.length === 0) return null;
+  if (points.length === 1) return points[0];
+  const s = Math.max(0, Math.min(cum[cum.length - 1], along));
+  let lo = 0;
+  let hi = cum.length - 1;
+  while (lo < hi - 1) {
+    const mid = (lo + hi) >> 1;
+    if (cum[mid] <= s) lo = mid;
+    else hi = mid;
+  }
+  const span = cum[lo + 1] - cum[lo];
+  const t = span > 0 ? (s - cum[lo]) / span : 0;
+  return [
+    points[lo][0] + (points[lo + 1][0] - points[lo][0]) * t,
+    points[lo][1] + (points[lo + 1][1] - points[lo][1]) * t,
+  ];
 }
 
 function nearestStopIndex(route, lat, lon) {
@@ -206,7 +334,7 @@ function stopName(stop) {
 function renderBusPanel(data) {
   const body = document.getElementById("bus-panel-body");
   if (!body || !data) return;
-  const route = inferRoute(data.ref, data.lat, data.lon);
+  const route = data.route || null;
   const speedTxt = data.speed == null ? "sin dato de velocidad" : `${Math.round(data.speed * 3.6)} km/h`;
   const occ = OCCUPANCY_ES[data.occupancy] || data.occupancy || "sin dato de ocupación";
   let html = `<p class="bus-title">Línea ${esc(data.ref)} · Bus ${esc(data.vehicleId)}</p>`;
@@ -279,7 +407,6 @@ async function loadRoutes() {
     if (!res.ok) throw new Error("HTTP " + res.status);
     const routes = await res.json();
     for (const route of routes) {
-      route.points = route.segments.flat();
       route.polylines = route.segments.map((segment) =>
         L.polyline(segment, { color: route.colour, weight: 3, opacity: 0.55 })
           .addTo(map)
@@ -304,19 +431,59 @@ function busIcon(ref, state) {
   });
 }
 
-function moveMarker(entry, toLat, toLon) {
-  const from = L.latLng(entry.lat, entry.lon);
-  const to = L.latLng(toLat, toLon);
+// Move the marker to a new fix over the whole poll interval.
+// When the direction route is known, the marker travels along its polyline:
+// both fixes are projected onto the path and the marker slides by distance
+// along the path. Without a route, or when the projection fails, the marker
+// moves in a straight line over the same interval.
+// The two positions along the path come from the direction tracker, so the
+// marker and the tracker always agree on where the bus is.
+function moveMarker(entry, toLat, toLon, route, fromAlong, toAlong, routeOffset) {
+  const fromLat = entry.lat;
+  const fromLon = entry.lon;
   entry.lat = toLat;
   entry.lon = toLon;
-  if (entry.anim) cancelAnimationFrame(entry.anim);
+  if (entry.anim) {
+    cancelAnimationFrame(entry.anim);
+    entry.anim = 0;
+  }
+
+  const duration = Math.max(
+    MOTION_MIN_STEP_MS,
+    Math.min(MOTION_MAX_STEP_MS, POLL_MS)
+  );
   const start = performance.now();
+
+  // Try to move along the route polyline.
+  // The first fix has no previous position on the path. A route can reuse a
+  // street, so the nearest point of the path is not enough to tell the
+  // branches apart. The first move goes in a straight line.
+  // A fix that sits far from the route also goes in a straight line: the
+  // route does not know where the bus is there.
+  let path = null;
+  let startAlong = null;
+  let endAlong = null;
+  if (route && fromAlong != null && toAlong != null && routeOffset <= MOTION_MAX_OFF_M) {
+    path = buildPath(route);
+    startAlong = fromAlong;
+    endAlong = toAlong;
+  }
+
   const step = (now) => {
-    const t = Math.min(1, (now - start) / 800);
-    const lat = from.lat + (to.lat - from.lat) * t;
-    const lon = from.lng + (to.lng - from.lng) * t;
+    const t = Math.min(1, (now - start) / duration);
+    let lat;
+    let lon;
+    if (path) {
+      const point = pointAt(path, startAlong + (endAlong - startAlong) * t);
+      lat = point[0];
+      lon = point[1];
+    } else {
+      lat = fromLat + (toLat - fromLat) * t;
+      lon = fromLon + (toLon - fromLon) * t;
+    }
     entry.marker.setLatLng([lat, lon]);
     if (t < 1) entry.anim = requestAnimationFrame(step);
+    else entry.anim = 0;
   };
   entry.anim = requestAnimationFrame(step);
 }
@@ -364,15 +531,21 @@ function updateVehicles(feed) {
     if (!entry) {
       const marker = L.marker([lat, lon], { icon: busIcon(ref, state) }).addTo(busLayer);
       marker.on("click", () => selectBus(vehicleId));
-      entry = { marker, lat, lon, anim: 0, data: null };
+      entry = { marker, lat, lon, anim: 0, route: null, chains: null, data: null };
       markers.set(vehicleId, entry);
     }
     entry.data = { ref, vehicleId, lat, lon, speed, state, occupancy: vehicle.occupancyStatus || null };
     entry.marker._cordoboardRef = ref;
     entry.marker.setIcon(busIcon(ref, state));
-    moveMarker(entry, lat, lon);
+    const tracked = trackDirections(entry, ref, lat, lon);
+    const route = tracked ? tracked.route : null;
+    entry.route = route;
+    entry.data.route = route;
+    moveMarker(entry, lat, lon, route,
+      tracked ? tracked.from : null, tracked ? tracked.to : null,
+      tracked ? tracked.offset : null);
 
-    const direction = inferDirection(ref, lat, lon);
+    const direction = inferDirection(route);
     const speedTxt = speed == null ? "sin dato" : `${Math.round(speed * 3.6)} km/h`;
     const occ = OCCUPANCY_ES[vehicle.occupancyStatus] || vehicle.occupancyStatus || "sin dato";
     entry.marker.setPopupContent(
