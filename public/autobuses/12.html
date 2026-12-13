@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Línea 12 · Cordoboard</title>
+  <meta name="description" content="Línea 12 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="12" data-colour="#5fbb46">
+  <header class="lane-top">
+    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:#5fbb46;color:#fffdf8">12</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea 12</h1>
+        <ul class="lane-chips">
+        <li class="lane-chip"><span class="lane-chip-label">Naranjo -&gt; Tendillas -&gt; Sector Sur</span></li>
+        <li class="lane-chip"><span class="lane-chip-label">Sector Sur -&gt; Tendillas -&gt; Naranjo</span></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="lane-routes">
+        <li class="lane-route-name">12: Naranjo -&gt; Tendillas -&gt; Sector Sur</li>
+        <li class="lane-route-name">12: Sector Sur -&gt; Tendillas -&gt; Naranjo</li>
+    </ul>
+  </header>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 12"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas (53)</h2>
+      <div class="lane-directions">
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Naranjo -&gt; Tendillas -&gt; Sector Sur</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Alholva</span> <span class="lane-stop-code">415</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Rosa de Siria DC</span> <span class="lane-stop-code">406</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Plaza de Bellavista</span> <span class="lane-stop-code">219</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Calasancio DC</span> <span class="lane-stop-code">124</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escultor Ramón Barba 1ª DC</span> <span class="lane-stop-code">101</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escultor Ramón Barba 2 ª DC</span> <span class="lane-stop-code">103</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cruz de Juárez DC</span> <span class="lane-stop-code">347</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Angustias 1ª DC</span> <span class="lane-stop-code">286</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Angustias 2ª DC</span> <span class="lane-stop-code">287</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Almogávares DC</span> <span class="lane-stop-code">014</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">La Higuera</span> <span class="lane-stop-code">157</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">La Palmera</span> <span class="lane-stop-code">159</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida brillante Goya</span> <span class="lane-stop-code">148</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Llanos del Pretorio</span> <span class="lane-stop-code">345</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Gran Capitán</span> <span class="lane-stop-code">338</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Cruz Conde)</span> <span class="lane-stop-code">115</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Claudio Marcelo (Tendillas)</span> <span class="lane-stop-code">516</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Diario Córdoba</span> <span class="lane-stop-code">83</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">San Fernando</span> <span class="lane-stop-code">261</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Miraflores</span> <span class="lane-stop-code">353</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Campo de la Verdad</span> <span class="lane-stop-code">351</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Cádiz (Plaza Santa Teresa)</span> <span class="lane-stop-code">223</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Cádiz</span> <span class="lane-stop-code">019</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Cádiz (Plaza de Andalucía)</span> <span class="lane-stop-code">018</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Úbeda</span> <span class="lane-stop-code">379</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Plaza Mediodia</span> <span class="lane-stop-code">234</span></li>
+        </ol>
+      </section>
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Sector Sur -&gt; Tendillas -&gt; Naranjo</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Plaza Mediodia</span> <span class="lane-stop-code">234</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Granada DC</span> <span class="lane-stop-code">092</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Granada (Plaza Andalucía) DC</span> <span class="lane-stop-code">215</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Cádiz DC</span> <span class="lane-stop-code">020</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Cádiz (Plaza Santa Teresa) DC</span> <span class="lane-stop-code">224</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Campo de la Verdad (Gasolinera)</span> <span class="lane-stop-code">350</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Miraflores DC</span> <span class="lane-stop-code">352</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ribera (San Fernando)</span> <span class="lane-stop-code">452</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Puerta del Puente</span> <span class="lane-stop-code">282</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Mártires</span> <span class="lane-stop-code">180</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Doctor Fléming</span> <span class="lane-stop-code">085</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta de la Cruz Roja</span> <span class="lane-stop-code">074</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Paseo Victoria (Puerta Gallegos)</span> <span class="lane-stop-code">235</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Gran Capitán)</span> <span class="lane-stop-code">255</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Cruz Conde)</span> <span class="lane-stop-code">116</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Colón (Acera de Guerrita)</span> <span class="lane-stop-code">065</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Llanos del Pretorio</span> <span class="lane-stop-code">354</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Nogal</span> <span class="lane-stop-code">193</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Santa Rosa</span> <span class="lane-stop-code">267</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cruz de Juárez</span> <span class="lane-stop-code">072</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escultor Ramón Barba 1ª</span> <span class="lane-stop-code">102</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escultor Ramón Barba 2ª</span> <span class="lane-stop-code">100</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Calasancio</span> <span class="lane-stop-code">123</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Madres Escolapias</span> <span class="lane-stop-code">198</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Deán Francisco Xavier</span> <span class="lane-stop-code">199</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Rosa de Siria</span> <span class="lane-stop-code">404</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Alholva</span> <span class="lane-stop-code">415</span></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Generate one static page per bus line at public/autobuses/<ref>.html.
+
+Reads public/routes.json (OSM route relations) and writes a page per ref.
+Each page holds the line geometry, the stops per direction and the live
+sections. The page scripts read the same data from routes.json at run time,
+so the generated HTML stays small.
+"""
+import html
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ROUTES_JSON = ROOT / "public" / "routes.json"
+OUT_DIR = ROOT / "public" / "autobuses"
+
+LEAFLET_CSS = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+LEAFLET_CSS_INTEGRITY = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+LEAFLET_JS = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+LEAFLET_JS_INTEGRITY = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+
+TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+TILE_ATTRIBUTION = (
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    " contributors"
+)
+
+
+def esc(value):
+    """Escape a value for HTML text."""
+    return html.escape(str(value), quote=True)
+
+
+def srgb_to_linear(channel):
+    if channel <= 0.03928:
+        return channel / 12.92
+    return ((channel + 0.055) / 1.055) ** 2.4
+
+
+def relative_luminance(hex_colour):
+    """Return the WCAG relative luminance of a hex colour."""
+    value = hex_colour.strip().lstrip("#")
+    if len(value) == 3:
+        value = "".join(char * 2 for char in value)
+    if len(value) != 6:
+        return 0.0
+    try:
+        red = int(value[0:2], 16) / 255
+        green = int(value[2:4], 16) / 255
+        blue = int(value[4:6], 16) / 255
+    except ValueError:
+        return 0.0
+    return (
+        0.2126 * srgb_to_linear(red)
+        + 0.7152 * srgb_to_linear(green)
+        + 0.0722 * srgb_to_linear(blue)
+    )
+
+
+def text_colour_for(hex_colour):
+    """Pick black or white text for a background colour by luminance."""
+    luminance = relative_luminance(hex_colour)
+    return "#1a1a1a" if luminance > 0.45 else "#fffdf8"
+
+
+def direction_label(name):
+    """Return the direction part of a relation name."""
+    index = name.find(": ")
+    if index >= 0:
+        return name[index + 2:]
+    return name
+
+
+def sort_ref(ref):
+    """Sort numeric refs first, then the rest by name."""
+    digits = "".join(char for char in str(ref) if char.isdigit())
+    if digits:
+        return (0, int(digits), str(ref))
+    return (1, 0, str(ref))
+
+
+def group_by_ref(relations):
+    """Group relations by ref, keeping the routes.json order inside a ref."""
+    grouped = {}
+    for relation in relations:
+        grouped.setdefault(relation["ref"], []).append(relation)
+    return grouped
+
+
+def render_directions(directions):
+    """Render one column per direction with the stops timeline."""
+    blocks = []
+    for direction in directions:
+        stops = []
+        for stop in direction["stops"]:
+            name = esc(stop.get("name") or "Parada")
+            code = esc(stop.get("ref") or "")
+            code_html = f' <span class="lane-stop-code">{code}</span>' if code else ""
+            stops.append(
+                f'          <li class="lane-stop"><span class="lane-dot"></span>'
+                f'<span class="lane-stop-name">{name}</span>{code_html}</li>'
+            )
+        stops_html = "\n".join(stops)
+        blocks.append(
+            '      <section class="lane-direction">\n'
+            f'        <h3 class="lane-direction-title">{esc(direction["label"])}</h3>\n'
+            f'        <ol class="lane-timeline">\n{stops_html}\n        </ol>\n'
+            "      </section>"
+        )
+    return "\n".join(blocks)
+
+
+def render_page(ref, directions, colour):
+    text_colour = text_colour_for(colour)
+    direction_names = [direction["label"] for direction in directions]
+    title = f"Línea {ref} · Cordoboard"
+    chips = "\n".join(
+        f'        <li class="lane-chip"><span class="lane-chip-label">'
+        f'{esc(label)}</span></li>'
+        for label in direction_names
+    )
+    long_names = "\n".join(
+        f'        <li class="lane-route-name">{esc(direction["full"])}</li>'
+        for direction in directions
+    )
+    stop_total = sum(len(direction["stops"]) for direction in directions)
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{esc(title)}</title>
+  <meta name="description" content="Línea {esc(ref)} de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{LEAFLET_CSS}"
+        integrity="{LEAFLET_CSS_INTEGRITY}" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="{esc(ref)}" data-colour="{esc(colour)}">
+  <header class="lane-top">
+    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:{esc(colour)};color:{esc(text_colour)}">{esc(ref)}</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea {esc(ref)}</h1>
+        <ul class="lane-chips">
+{chips}
+        </ul>
+      </div>
+    </div>
+    <ul class="lane-routes">
+{long_names}
+    </ul>
+  </header>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea {esc(ref)}"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas ({stop_total})</h2>
+      <div class="lane-directions">
+{render_directions(directions)}
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="{LEAFLET_JS}"
+          integrity="{LEAFLET_JS_INTEGRITY}" crossorigin=""></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>
+"""
+
+
+def main():
+    relations = json.loads(ROUTES_JSON.read_text(encoding="utf-8"))
+    grouped = group_by_ref(relations)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    refs = sorted(grouped, key=sort_ref)
+    written = []
+    for ref in refs:
+        direction_list = grouped[ref]
+        directions = []
+        for relation in direction_list:
+            directions.append(
+                {
+                    "label": direction_label(relation["name"]),
+                    "full": relation["name"],
+                    "stops": relation.get("stops") or [],
+                    "segments": relation.get("segments") or [],
+                    "colour": relation.get("colour") or "#666666",
+                }
+            )
+        colour = direction_list[0].get("colour") or "#666666"
+        page = render_page(ref, directions, colour)
+        target = OUT_DIR / f"{ref}.html"
+        target.write_text(page, encoding="utf-8")
+        written.append((ref, len(directions), sum(len(d["stops"]) for d in directions)))
+
+    print(f"Refs found: {len(refs)}")
+    for ref, direction_count, stop_count in written:
+        print(f"  wrote public/autobuses/{ref}.html ({direction_count} direction(s), {stop_count} stops)")
+    print(f"Pages written: {len(written)}")
+
+
+if __name__ == "__main__":
+    main()

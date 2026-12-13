@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Línea 13 · Cordoboard</title>
+  <meta name="description" content="Línea 13 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="13" data-colour="#a25e2a">
+  <header class="lane-top">
+    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:#a25e2a;color:#fffdf8">13</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea 13</h1>
+        <ul class="lane-chips">
+        <li class="lane-chip"><span class="lane-chip-label">Urbanización Patriarca -&gt; Colón</span></li>
+        <li class="lane-chip"><span class="lane-chip-label">Colón -&gt; Urbanización Patriarca</span></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="lane-routes">
+        <li class="lane-route-name">13: Urbanización Patriarca -&gt; Colón</li>
+        <li class="lane-route-name">13: Colón -&gt; Urbanización Patriarca</li>
+    </ul>
+  </header>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 13"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas (45)</h2>
+      <div class="lane-directions">
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Urbanización Patriarca -&gt; Colón</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Alba</span> <span class="lane-stop-code">134</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escudería</span> <span class="lane-stop-code">160</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cuevas de Roma</span> <span class="lane-stop-code">082</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">San Juan Bautista (La Salle)</span> <span class="lane-stop-code">054</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Parador la Arutafa DC</span> <span class="lane-stop-code">203</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Barón de Fuente Quintos 1ª DC</span> <span class="lane-stop-code">508</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Camino de la Albaida</span> <span class="lane-stop-code">526</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">El Manantial DC</span> <span class="lane-stop-code">527</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Abderramán I DC</span> <span class="lane-stop-code">529</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Barón de Fuente Quintos 2ª DC</span> <span class="lane-stop-code">509</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Poeta Juan Ramón Jiménez</span> <span class="lane-stop-code">535</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Poeta Juan Ramón Jiménez</span> <span class="lane-stop-code">227</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Poeta Antonio Machado DC</span> <span class="lane-stop-code">226</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Poeta Emilio Prados DC</span> <span class="lane-stop-code">230</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Músico Cristóbal de Morales DC</span> <span class="lane-stop-code">492</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Tenor Pedro Lavirgen 1ª DC</span> <span class="lane-stop-code">419</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Tenor Pedro Lavirgen 2ª DC</span> <span class="lane-stop-code">448</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida América</span> <span class="lane-stop-code">051</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Gran Capitán</span> <span class="lane-stop-code">338</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Terminal de Colón</span> <span class="lane-stop-code">060</span></li>
+        </ol>
+      </section>
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Colón -&gt; Urbanización Patriarca</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Terminal de Colón</span> <span class="lane-stop-code">060</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Doce Octubre)</span> <span class="lane-stop-code">118</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Gran Capitán)</span> <span class="lane-stop-code">068</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida de Cervantes</span> <span class="lane-stop-code">380</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta de las Tres Culturas</span> <span class="lane-stop-code">207</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Tenor Pedro Lavirgen</span> <span class="lane-stop-code">420</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Músico Cristóbal de Morales</span> <span class="lane-stop-code">495</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Poeta Emilio Prados</span> <span class="lane-stop-code">229</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Poeta Antonio Machado</span> <span class="lane-stop-code">225</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">El Tablero (Circuito)</span> <span class="lane-stop-code">094</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Poeta Juan Ramón Jiménez</span> <span class="lane-stop-code">534</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Turruñuelos</span> <span class="lane-stop-code">522</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Abderramán I</span> <span class="lane-stop-code">528</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">El Manantial</span> <span class="lane-stop-code">523</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Camino de la Albaida</span> <span class="lane-stop-code">530</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Camino del Patriarca</span> <span class="lane-stop-code">524</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Barón de Fuente Quintos</span> <span class="lane-stop-code">507</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Parador la Arutafa</span> <span class="lane-stop-code">202</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Mejorana 1ª</span> <span class="lane-stop-code">183</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cantueso (Carretera de las Ermitas)</span> <span class="lane-stop-code">525</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera de las Ermitas (Cuevas de Roma)</span> <span class="lane-stop-code">521</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera de las Ermitas</span> <span class="lane-stop-code">341</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Poeta Jorge Guillén</span> <span class="lane-stop-code">386</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Arrayanes</span> <span class="lane-stop-code">387</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Alba</span> <span class="lane-stop-code">134</span></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>

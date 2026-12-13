@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Línea 14 · Cordoboard</title>
+  <meta name="description" content="Línea 14 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="14" data-colour="#603813">
+  <header class="lane-top">
+    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:#603813;color:#fffdf8">14</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea 14</h1>
+        <ul class="lane-chips">
+        <li class="lane-chip"><span class="lane-chip-label">Fidiana -&gt; Sector Sur -&gt; Ciudad Sanitaria</span></li>
+        <li class="lane-chip"><span class="lane-chip-label">Ciudad Sanitaria -&gt; Sector Sur -&gt; Fidiana</span></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="lane-routes">
+        <li class="lane-route-name">14: Fidiana -&gt; Sector Sur -&gt; Ciudad Sanitaria</li>
+        <li class="lane-route-name">14: Ciudad Sanitaria -&gt; Sector Sur -&gt; Fidiana</li>
+    </ul>
+  </header>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 14"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas (45)</h2>
+      <div class="lane-directions">
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Fidiana -&gt; Sector Sur -&gt; Ciudad Sanitaria</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Fidiana</span> <span class="lane-stop-code">107</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Libia (Tomás Sánchez)</span> <span class="lane-stop-code">108</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida de Libia (El Cairo)</span> <span class="lane-stop-code">036</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Zafiro (Central de taxis)</span> <span class="lane-stop-code">398</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Alonso G. Figueroa</span> <span class="lane-stop-code">004</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Santa Emilia de Rodat (Gago Jiménez)</span> <span class="lane-stop-code">269</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ministerio de la Vivienda</span> <span class="lane-stop-code">208</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen de la Fuensanta 1ª</span> <span class="lane-stop-code">381</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Calderón de la Barca D.C.Sanitaria</span> <span class="lane-stop-code">037</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">El Pocito</span> <span class="lane-stop-code">324</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Periodista Ricardo Rodríguez 2ª</span> <span class="lane-stop-code">382</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Arenal (D. Campo de la Verdad)</span> <span class="lane-stop-code">026</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Campo de la Verdad</span> <span class="lane-stop-code">351</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Cádiz (Plaza Santa Teresa)</span> <span class="lane-stop-code">223</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Cádiz</span> <span class="lane-stop-code">019</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Cádiz (Plaza de Andalucía)</span> <span class="lane-stop-code">018</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Granada (Plaza Andalucía)</span> <span class="lane-stop-code">241</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Granada</span> <span class="lane-stop-code">091</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Marbella</span> <span class="lane-stop-code">176</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Marbella (Motril)</span> <span class="lane-stop-code">175</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Simón Bolívar 1ª (DC Sanitaria)</span> <span class="lane-stop-code">370</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Simón Bolívar 2ª D Reina Sofía</span> <span class="lane-stop-code">270</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Hidalgo y Costilla (DC Sanitaria)</span> <span class="lane-stop-code">383</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Colegios Mayores D Reina Sofía</span> <span class="lane-stop-code">056</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Provincial</span> <span class="lane-stop-code">140</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Reina Sofía (Maternal)</span> <span class="lane-stop-code">328</span></li>
+        </ol>
+      </section>
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Ciudad Sanitaria -&gt; Sector Sur -&gt; Fidiana</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Reina Sofía</span> <span class="lane-stop-code">143</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Hidalgo y Costilla</span> <span class="lane-stop-code">307</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Simón Bolívar</span> <span class="lane-stop-code">168</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Loja</span> <span class="lane-stop-code">169</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Plaza Mediodia</span> <span class="lane-stop-code">234</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ciudad de Carmona 1ª</span> <span class="lane-stop-code">052</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ciudad de Carmona 2ª</span> <span class="lane-stop-code">053</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Diputación</span> <span class="lane-stop-code">025</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Campo de la Verdad (Gasolinera)</span> <span class="lane-stop-code">350</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Arenal D. Fidiana</span> <span class="lane-stop-code">042</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Periodista José Luis de Córdoba (Arenal)</span> <span class="lane-stop-code">384</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Periodista José Luis de Córdoba</span> <span class="lane-stop-code">327</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Calderón de la Barca</span> <span class="lane-stop-code">361</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen de la Fuensanta</span> <span class="lane-stop-code">363</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ministerio de la Vivienda D.Fidiana</span> <span class="lane-stop-code">218</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Santa Emilia de Rodat</span> <span class="lane-stop-code">268</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Pablo Ruiz Picasso</span> <span class="lane-stop-code">388</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida de Libia</span> <span class="lane-stop-code">321</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Fidiana</span> <span class="lane-stop-code">107</span></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>

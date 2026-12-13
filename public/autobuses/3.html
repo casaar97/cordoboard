@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Línea 3 · Cordoboard</title>
+  <meta name="description" content="Línea 3 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="3" data-colour="#9e64a9">
+  <header class="lane-top">
+    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:#9e64a9;color:#fffdf8">3</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea 3</h1>
+        <ul class="lane-chips">
+        <li class="lane-chip"><span class="lane-chip-label">Albaida -&gt; Renfe -&gt; Fuensanta</span></li>
+        <li class="lane-chip"><span class="lane-chip-label">Fuensanta -&gt; Renfe -&gt; Albaida</span></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="lane-routes">
+        <li class="lane-route-name">3: Albaida -&gt; Renfe -&gt; Fuensanta</li>
+        <li class="lane-route-name">3: Fuensanta -&gt; Renfe -&gt; Albaida</li>
+    </ul>
+  </header>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 3"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas (48)</h2>
+      <div class="lane-directions">
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Albaida -&gt; Renfe -&gt; Fuensanta</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">José Aguilar de Dios</span> <span class="lane-stop-code">500</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">José Aguilar de Dios 2ª</span> <span class="lane-stop-code">501</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra (Anna Pavlova) DC</span> <span class="lane-stop-code">402</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Isla Formentera</span> <span class="lane-stop-code">315</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Isla Mallorca DC</span> <span class="lane-stop-code">329</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Arroyo del Moro DC</span> <span class="lane-stop-code">330</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escritor Mercado Solís D.C.</span> <span class="lane-stop-code">099</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Francisco Azorín</span> <span class="lane-stop-code">342</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Renfe - Estación de Autobuses (Vía Augusta)</span> <span class="lane-stop-code">442</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida América</span> <span class="lane-stop-code">051</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Gran Capitán</span> <span class="lane-stop-code">338</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Calle Caño)</span> <span class="lane-stop-code">459</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Claudio Marcelo (Tendillas)</span> <span class="lane-stop-code">516</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Diario Córdoba</span> <span class="lane-stop-code">83</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">San Fernando</span> <span class="lane-stop-code">261</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">El Potro (La Ribera) DC</span> <span class="lane-stop-code">093</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cuesta de la Pólvora</span> <span class="lane-stop-code">170</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Periodista Eduardo Baro</span> <span class="lane-stop-code">069</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Periodista José Luis de Córdoba</span> <span class="lane-stop-code">327</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Calderón de la Barca</span> <span class="lane-stop-code">361</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen de la Fuensanta</span> <span class="lane-stop-code">363</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">San Martín de Porres</span> <span class="lane-stop-code">357</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen del Mar</span> <span class="lane-stop-code">295</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Alonso G. Figueroa</span> <span class="lane-stop-code">004</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Santa Emilia de Rodat (Gago Jiménez)</span> <span class="lane-stop-code">269</span></li>
+        </ol>
+      </section>
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Fuensanta -&gt; Renfe -&gt; Albaida</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Santa Emilia de Rodat (Gago Jiménez)</span> <span class="lane-stop-code">269</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ministerio de la Vivienda</span> <span class="lane-stop-code">208</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen de la Fuensanta 1ª</span> <span class="lane-stop-code">381</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Nuestra Señora de la Fuensanta (Calderón de la Barca)</span> <span class="lane-stop-code">443</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Campo Madre de Dios (Agustín Moreno)</span> <span class="lane-stop-code">171</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">El Potro (La Ribera)</span> <span class="lane-stop-code">326</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Puerta del Puente</span> <span class="lane-stop-code">282</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Parada</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Puerta Sevilla DC</span> <span class="lane-stop-code">240</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Vallellano (Comisaría)</span> <span class="lane-stop-code">283</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta de la Cruz Roja</span> <span class="lane-stop-code">074</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Paseo Victoria (Puerta Gallegos)</span> <span class="lane-stop-code">236</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida de Cervantes</span> <span class="lane-stop-code">380</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta de las Tres Culturas</span> <span class="lane-stop-code">207</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Renfe - Estación de Autobuses</span> <span class="lane-stop-code">313</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Huerta del Recuero</span> <span class="lane-stop-code">435</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escritor Mercado Solís</span> <span class="lane-stop-code">098</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Arroyo del Moro</span> <span class="lane-stop-code">325</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra (Anna Pavlova)</span> <span class="lane-stop-code">401</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Albaida</span> <span class="lane-stop-code">244</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">San Rafael de la Albaida</span> <span class="lane-stop-code">494</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Juan Vacas</span> <span class="lane-stop-code">499</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">José Aguilar de Dios</span> <span class="lane-stop-code">500</span></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>

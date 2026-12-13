@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Línea 9 · Cordoboard</title>
+  <meta name="description" content="Línea 9 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="9" data-colour="#ed207b">
+  <header class="lane-top">
+    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:#ed207b;color:#fffdf8">9</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea 9</h1>
+        <ul class="lane-chips">
+        <li class="lane-chip"><span class="lane-chip-label">Figueroa -&gt; Tejares -&gt; Sector Sur</span></li>
+        <li class="lane-chip"><span class="lane-chip-label">Sector Sur -&gt; Tejares -&gt; Figueroa</span></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="lane-routes">
+        <li class="lane-route-name">9: Figueroa -&gt; Tejares -&gt; Sector Sur</li>
+        <li class="lane-route-name">9: Sector Sur -&gt; Tejares -&gt; Figueroa</li>
+    </ul>
+  </header>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 9"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas (54)</h2>
+      <div class="lane-directions">
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Figueroa -&gt; Tejares -&gt; Sector Sur</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Mediterráneo</span> <span class="lane-stop-code">028</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Figueroa (Cine)</span> <span class="lane-stop-code">109</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Isla Graciosa</span> <span class="lane-stop-code">346</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Isla Fuerteventura DC</span> <span class="lane-stop-code">355</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Figueroa (Club)</span> <span class="lane-stop-code">110</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Isla Mallorca DC</span> <span class="lane-stop-code">329</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 1ª DC</span> <span class="lane-stop-code">413</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 2ª DC</span> <span class="lane-stop-code">189</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 3ª DC</span> <span class="lane-stop-code">077</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Músico Tomás de Victoria DC</span> <span class="lane-stop-code">192</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Goya 1ª</span> <span class="lane-stop-code">129</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Goya 2ª</span> <span class="lane-stop-code">130</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Llanos del Pretorio</span> <span class="lane-stop-code">345</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Diputación</span> <span class="lane-stop-code">084</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Doce Octubre)</span> <span class="lane-stop-code">117</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Gran Capitán)</span> <span class="lane-stop-code">343</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">República Argentina</span> <span class="lane-stop-code">251</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Media Luna</span> <span class="lane-stop-code">146</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Vallellano (Juzgados)</span> <span class="lane-stop-code">126</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Puerta Sevilla D Sector Sur</span> <span class="lane-stop-code">241</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Úbeda</span> <span class="lane-stop-code">379</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Algeciras 1ª</span> <span class="lane-stop-code">431</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Algeciras 2ª</span> <span class="lane-stop-code">430</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Juan Rafael Mora 1ª</span> <span class="lane-stop-code">432</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Juan Rafael Mora 1ª DC</span> <span class="lane-stop-code">165</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Andrés de Santa Cruz</span> <span class="lane-stop-code">163</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Andrés de Santa Cruz</span> <span class="lane-stop-code">163</span></li>
+        </ol>
+      </section>
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Sector Sur -&gt; Tejares -&gt; Figueroa</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Andrés de Santa Cruz</span> <span class="lane-stop-code">163</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Andrés de Santa Cruz</span> <span class="lane-stop-code">163</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Juan Rafael Mora 2ª</span> <span class="lane-stop-code">433</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Juan Rafael Mora 2ª DC</span> <span class="lane-stop-code">166</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Libertador Joaquín Da Silva</span> <span class="lane-stop-code">167</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Loja</span> <span class="lane-stop-code">169</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Plaza Mediodia</span> <span class="lane-stop-code">221</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Jerez</span> <span class="lane-stop-code">153</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Huelva (Ambulatorio)</span> <span class="lane-stop-code">006</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Puerta Sevilla DC</span> <span class="lane-stop-code">240</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Vallellano (Comisaría)</span> <span class="lane-stop-code">283</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta de la Cruz Roja</span> <span class="lane-stop-code">073</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Paseo Victoria (Puerta Gallegos)</span> <span class="lane-stop-code">235</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Cruz Conde)</span> <span class="lane-stop-code">115</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Colón (Acera de Guerrita)</span> <span class="lane-stop-code">065</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Llanos del Pretorio</span> <span class="lane-stop-code">354</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Nogal</span> <span class="lane-stop-code">193</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Colombia</span> <span class="lane-stop-code">057</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Goya</span> <span class="lane-stop-code">127</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Músico Tomás de Victoria</span> <span class="lane-stop-code">191</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 1ª</span> <span class="lane-stop-code">076</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 3ª</span> <span class="lane-stop-code">409</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Isla Formentera</span> <span class="lane-stop-code">315</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Isla Mallorca</span> <span class="lane-stop-code">450</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ramón Toledano</span> <span class="lane-stop-code">376</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Albaida</span> <span class="lane-stop-code">244</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Mediterráneo</span> <span class="lane-stop-code">028</span></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>

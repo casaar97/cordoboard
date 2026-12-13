@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Línea 5 · Cordoboard</title>
+  <meta name="description" content="Línea 5 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="5" data-colour="#00498f">
+  <header class="lane-top">
+    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:#00498f;color:#fffdf8">5</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea 5</h1>
+        <ul class="lane-chips">
+        <li class="lane-chip"><span class="lane-chip-label">Ciudad Sanitaria -&gt; Renfe -&gt; Valdeolleros</span></li>
+        <li class="lane-chip"><span class="lane-chip-label">Valdeolleros -&gt; Renfe -&gt; Ciudad Sanitaria</span></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="lane-routes">
+        <li class="lane-route-name">5: Ciudad Sanitaria -&gt; Renfe -&gt; Valdeolleros</li>
+        <li class="lane-route-name">5: Valdeolleros -&gt; Renfe -&gt; Ciudad Sanitaria</li>
+    </ul>
+  </header>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 5"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas (48)</h2>
+      <div class="lane-directions">
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Ciudad Sanitaria -&gt; Renfe -&gt; Valdeolleros</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Reina Sofía</span> <span class="lane-stop-code">143</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Colegios Mayores D Reina Sofía</span> <span class="lane-stop-code">056</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">José de Tapia (Hospital Provincial)</span> <span class="lane-stop-code">141</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Pintor Espinosa (Zurbarán)</span> <span class="lane-stop-code">211</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Pintor Espinosa DC</span> <span class="lane-stop-code">210</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen de los Dolores D.C.</span> <span class="lane-stop-code">292</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Parque de las Avenidas DC</span> <span class="lane-stop-code">334</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Aeropuerto (Polideportivo)</span> <span class="lane-stop-code">012</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Aeropuerto (Juzgados)</span> <span class="lane-stop-code">156</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta de la Cruz Roja</span> <span class="lane-stop-code">073</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Paseo Victoria (Puerta Gallegos)</span> <span class="lane-stop-code">236</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida de Cervantes</span> <span class="lane-stop-code">380</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta de las Tres Culturas</span> <span class="lane-stop-code">207</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 1ª</span> <span class="lane-stop-code">076</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 2ª</span> <span class="lane-stop-code">078</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 3ª</span> <span class="lane-stop-code">409</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cañito Bazán</span> <span class="lane-stop-code">314</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Dolores Ibárruri 1ª</span> <span class="lane-stop-code">311</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Dolores Ibárruri 2ª</span> <span class="lane-stop-code">312</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Poeta Emilio Prados</span> <span class="lane-stop-code">229</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Arruzafilla</span> <span class="lane-stop-code">502</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escultor Fernández Márquez 1ª</span> <span class="lane-stop-code">503</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Angustias 1ª DC</span> <span class="lane-stop-code">286</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Angustias 2ª DC</span> <span class="lane-stop-code">287</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Almogávares DC</span> <span class="lane-stop-code">014</span></li>
+        </ol>
+      </section>
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Valdeolleros -&gt; Renfe -&gt; Ciudad Sanitaria</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Almogávares DC</span> <span class="lane-stop-code">014</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">La Higuera</span> <span class="lane-stop-code">157</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">La Palmera</span> <span class="lane-stop-code">159</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Arruzafilla DC Sanitaria</span> <span class="lane-stop-code">504</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">María La Judía 1ª</span> <span class="lane-stop-code">424</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">María La Judía 2ª</span> <span class="lane-stop-code">425</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">María Zambrano</span> <span class="lane-stop-code">449</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 1ª DC</span> <span class="lane-stop-code">413</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 2ª DC</span> <span class="lane-stop-code">189</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera Trassierra 3ª DC</span> <span class="lane-stop-code">077</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Renfe - Estación de Autobuses</span> <span class="lane-stop-code">246</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Gran Capitán</span> <span class="lane-stop-code">338</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Gran Capitán)</span> <span class="lane-stop-code">088</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">República Argentina</span> <span class="lane-stop-code">250</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Media Luna</span> <span class="lane-stop-code">146</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Aeropuerto 1ª</span> <span class="lane-stop-code">010</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Aeropuerto 2ª</span> <span class="lane-stop-code">011</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen de los Dolores</span> <span class="lane-stop-code">291</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Pintor Espinosa</span> <span class="lane-stop-code">209</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Provincial D Reina Sofía</span> <span class="lane-stop-code">139</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Colegios Mayores D Reina Sofía</span> <span class="lane-stop-code">055</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Reina Sofía (Maternal)</span> <span class="lane-stop-code">328</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Reina Sofía</span> <span class="lane-stop-code">143</span></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>

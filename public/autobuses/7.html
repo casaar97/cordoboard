@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Línea 7 · Cordoboard</title>
+  <meta name="description" content="Línea 7 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="7" data-colour="#f47a27">
+  <header class="lane-top">
+    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:#f47a27;color:#fffdf8">7</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea 7</h1>
+        <ul class="lane-chips">
+        <li class="lane-chip"><span class="lane-chip-label">Zoco -&gt; Ciudad Jardín -&gt; Cañero</span></li>
+        <li class="lane-chip"><span class="lane-chip-label">Cañero -&gt; Ciudad Jardín -&gt; Zoco</span></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="lane-routes">
+        <li class="lane-route-name">7: Zoco -&gt; Ciudad Jardín -&gt; Cañero</li>
+        <li class="lane-route-name">7: Cañero -&gt; Ciudad Jardín -&gt; Zoco</li>
+    </ul>
+  </header>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 7"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas (39)</h2>
+      <div class="lane-directions">
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Zoco -&gt; Ciudad Jardín -&gt; Cañero</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Quirón</span> <span class="lane-stop-code">513</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escritora Elena Quiroga</span> <span class="lane-stop-code">515</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Manolete 1ª DC</span> <span class="lane-stop-code">301</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Manolete 2ª DC</span> <span class="lane-stop-code">027</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Costasol DC</span> <span class="lane-stop-code">071</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Aeropuerto (Juzgados)</span> <span class="lane-stop-code">156</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta de la Cruz Roja</span> <span class="lane-stop-code">073</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Paseo Victoria (Puerta Gallegos)</span> <span class="lane-stop-code">235</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Gran Capitán)</span> <span class="lane-stop-code">255</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Calle Caño)</span> <span class="lane-stop-code">459</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Alfaros (Alfonso XIII)</span> <span class="lane-stop-code">517</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Claudio Marcelo (Tendillas)</span> <span class="lane-stop-code">516</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Diario Córdoba</span> <span class="lane-stop-code">83</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">San Fernando</span> <span class="lane-stop-code">261</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">El Potro (La Ribera) DC</span> <span class="lane-stop-code">093</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cuesta de la Pólvora</span> <span class="lane-stop-code">170</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Milagrosa (Cementerio)</span> <span class="lane-stop-code">048</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Milagrosa 1ª</span> <span class="lane-stop-code">299</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Milagrosa 2ª</span> <span class="lane-stop-code">297</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Santa Emilia de Rodat</span> <span class="lane-stop-code">268</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Plaza de Cañero</span> <span class="lane-stop-code">217</span></li>
+        </ol>
+      </section>
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Cañero -&gt; Ciudad Jardín -&gt; Zoco</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Plaza de Cañero</span> <span class="lane-stop-code">217</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Santa Emilia de Rodat (Gago Jiménez)</span> <span class="lane-stop-code">269</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Milagrosa 1ª DC</span> <span class="lane-stop-code">298</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Milagrosa 2ª DC</span> <span class="lane-stop-code">208</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Barcelona D.C.</span> <span class="lane-stop-code">017</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Marrubial (Puerta Plasencia)</span> <span class="lane-stop-code">179</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda del Marrubial D.C.</span> <span class="lane-stop-code">2022</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ollerías (San Cayetano)</span> <span class="lane-stop-code">260</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Terminal de Colón</span> <span class="lane-stop-code">062</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Doce Octubre)</span> <span class="lane-stop-code">118</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Gran Capitán)</span> <span class="lane-stop-code">335</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">República Argentina</span> <span class="lane-stop-code">250</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Costasol</span> <span class="lane-stop-code">421</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Antonio Maura (Gran Vía Parque)</span> <span class="lane-stop-code">536</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Guerrita 1ª</span> <span class="lane-stop-code">135</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Guerrita 2ª</span> <span class="lane-stop-code">136</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Conde Zamora (Emilia Pardo Bazán)</span> <span class="lane-stop-code">514</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Quirón</span> <span class="lane-stop-code">513</span></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>

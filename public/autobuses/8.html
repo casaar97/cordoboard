@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Línea 8 · Cordoboard</title>
+  <meta name="description" content="Línea 8 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="8" data-colour="#ffd103">
+  <header class="lane-top">
+    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:#ffd103;color:#1a1a1a">8</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea 8</h1>
+        <ul class="lane-chips">
+        <li class="lane-chip"><span class="lane-chip-label">Valdeolleros -&gt; Colón -&gt; Palmeras</span></li>
+        <li class="lane-chip"><span class="lane-chip-label">Palmeras -&gt; Colón -&gt; Valdeolleros</span></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="lane-routes">
+        <li class="lane-route-name">8: Valdeolleros -&gt; Colón -&gt; Palmeras</li>
+        <li class="lane-route-name">8: Palmeras -&gt; Colón -&gt; Valdeolleros</li>
+    </ul>
+  </header>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 8"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas (37)</h2>
+      <div class="lane-directions">
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Valdeolleros -&gt; Colón -&gt; Palmeras</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cruz de Juárez</span> <span class="lane-stop-code">072</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Angustias 1ª DC</span> <span class="lane-stop-code">286</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Angustias 2ª DC</span> <span class="lane-stop-code">287</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Angustias 3ª DC</span> <span class="lane-stop-code">288</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Fuente de la Salud D.C.</span> <span class="lane-stop-code">447</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida Al-Nasir</span> <span class="lane-stop-code">446</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Diputación</span> <span class="lane-stop-code">084</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Doce Octubre)</span> <span class="lane-stop-code">118</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Gran Capitán)</span> <span class="lane-stop-code">335</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Medina Azahara 1ª</span> <span class="lane-stop-code">200</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Medina Azahara 2ª</span> <span class="lane-stop-code">181</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Huerta de la Marquesa</span> <span class="lane-stop-code">319</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Barriada Occidente</span> <span class="lane-stop-code">030</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Electromecánicas (Miralbaida)</span> <span class="lane-stop-code">095</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Miralbaida (Paseo de los Verdiales)</span> <span class="lane-stop-code">186</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Paseo de los Verdiales</span> <span class="lane-stop-code">451</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ingeniero Benito Arana (Parque Azahara)</span> <span class="lane-stop-code">029</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ingeniero Alfonso de Churruca</span> <span class="lane-stop-code">204</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ingeniero Antonio Carbonell</span> <span class="lane-stop-code">161</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Las Palmeras</span> <span class="lane-stop-code">162</span></li>
+        </ol>
+      </section>
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Palmeras -&gt; Colón -&gt; Valdeolleros</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Las Palmeras</span> <span class="lane-stop-code">162</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Parque Joyero</span> <span class="lane-stop-code">505</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carretera de Palma de Río</span> <span class="lane-stop-code">399</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Parque Azahara</span> <span class="lane-stop-code">205</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Electromecánicas</span> <span class="lane-stop-code">096</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Barriada Occidente D.C.</span> <span class="lane-stop-code">031</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Huerta de la Marquesa D.C.</span> <span class="lane-stop-code">320</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Medina Azahara 1ª DC</span> <span class="lane-stop-code">182</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Medina Azahara 2ª DC</span> <span class="lane-stop-code">284</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Paseo Victoria (Puerta Gallegos)</span> <span class="lane-stop-code">236</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Gran Capitán)</span> <span class="lane-stop-code">255</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Cruz Conde)</span> <span class="lane-stop-code">115</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Colón (Acera de Guerrita)</span> <span class="lane-stop-code">065</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avenida de los Piconeros</span> <span class="lane-stop-code">463</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Fuente de la Salud</span> <span class="lane-stop-code">416</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Virgen Angustias 1ª</span> <span class="lane-stop-code">418</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cruz de Juárez</span> <span class="lane-stop-code">072</span></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>

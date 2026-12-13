@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Línea 2 · Cordoboard</title>
+  <meta name="description" content="Línea 2 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="2" data-colour="#eb2227">
+  <header class="lane-top">
+    <a class="lane-back" href="../autobuses.html">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:#eb2227;color:#fffdf8">2</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea 2</h1>
+        <ul class="lane-chips">
+        <li class="lane-chip"><span class="lane-chip-label">Fátima -&gt; Tejares -&gt; Ciudad Sanitaria</span></li>
+        <li class="lane-chip"><span class="lane-chip-label">Ciudad Sanitaria -&gt; Tejares -&gt; Fátima</span></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="lane-routes">
+        <li class="lane-route-name">2: Fátima -&gt; Tejares -&gt; Ciudad Sanitaria</li>
+        <li class="lane-route-name">2: Ciudad Sanitaria -&gt; Tejares -&gt; Fátima</li>
+    </ul>
+  </header>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 2"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas (43)</h2>
+      <div class="lane-directions">
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Fátima -&gt; Tejares -&gt; Ciudad Sanitaria</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Fátima</span> <span class="lane-stop-code">105</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Arcos de la Frontera 1ª</span> <span class="lane-stop-code">008</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Arcos de la Frontera 2ª</span> <span class="lane-stop-code">009</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Platero Pedro de Bares</span> <span class="lane-stop-code">151</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Sagunto</span> <span class="lane-stop-code">256</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Sagunto (Los Apóstoles)</span> <span class="lane-stop-code">173</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Sagunto (Centro Salud) D.C.</span> <span class="lane-stop-code">081</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ollerías D.C.</span> <span class="lane-stop-code">113</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ollerías (San Cayetano)</span> <span class="lane-stop-code">260</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Terminal de Colón</span> <span class="lane-stop-code">064</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Doce Octubre)</span> <span class="lane-stop-code">118</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Gran Capitán)</span> <span class="lane-stop-code">068</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">República Argentina</span> <span class="lane-stop-code">250</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Vallellano (Juzgados)</span> <span class="lane-stop-code">126</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Puerta Sevilla</span> <span class="lane-stop-code">323</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Pintor Espinosa (Ángeles Custodios)</span> <span class="lane-stop-code">007</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Pintor Espinosa</span> <span class="lane-stop-code">209</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Doctor Julián Ruiz Martín</span> <span class="lane-stop-code">086</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Provincial D Reina Sofía</span> <span class="lane-stop-code">139</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Colegios Mayores D Reina Sofía</span> <span class="lane-stop-code">055</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Reina Sofía (Maternal)</span> <span class="lane-stop-code">328</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Reina Sofía</span> <span class="lane-stop-code">143</span></li>
+        </ol>
+      </section>
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Ciudad Sanitaria -&gt; Tejares -&gt; Fátima</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Reina Sofía</span> <span class="lane-stop-code">143</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Colegios Mayores D Reina Sofía</span> <span class="lane-stop-code">056</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Hospital Provincial</span> <span class="lane-stop-code">140</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Menéndez Pidal</span> <span class="lane-stop-code">185</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Instituto Séneca</span> <span class="lane-stop-code">152</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Puerta Sevilla DC</span> <span class="lane-stop-code">240</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Vallellano (Comisaría)</span> <span class="lane-stop-code">283</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta de la Cruz Roja</span> <span class="lane-stop-code">074</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Paseo Victoria (Puerta Gallegos)</span> <span class="lane-stop-code">237</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Paseo Victoria (Ronda Tejares)</span> <span class="lane-stop-code">239</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ronda Tejares (Cruz Conde)</span> <span class="lane-stop-code">116</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Colón (Gasolinera)</span> <span class="lane-stop-code">058</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ollerías (Puerta Colodro)</span> <span class="lane-stop-code">259</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ollerías</span> <span class="lane-stop-code">112</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Caravaca de la Cruz</span> <span class="lane-stop-code">047</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Sagunto (Centro de Salud)</span> <span class="lane-stop-code">080</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Sagunto (Fernando IV)</span> <span class="lane-stop-code">172</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Fernando IV</span> <span class="lane-stop-code">106</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Carlos III</span> <span class="lane-stop-code">048</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Fátima (Arcos de la Frontera)</span> <span class="lane-stop-code">104</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Fátima</span> <span class="lane-stop-code">105</span></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>

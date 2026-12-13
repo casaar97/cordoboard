@@ -1,0 +1,332 @@
+/* Cordoboard per-line page.
+   Uses the variables of styles.css. Own component classes use the lane-
+   prefix so the dashboard styles can change without breaking this page. */
+
+.lane-top {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.2rem 1.5rem 0.4rem;
+}
+
+.lane-back {
+  display: inline-block;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--teal);
+  text-decoration: none;
+}
+.lane-back:hover { color: var(--terracotta); }
+
+.lane-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.lane-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.4rem;
+  padding: 0.35rem 0.7rem;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1.2;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.lane-head-text { min-width: 0; }
+
+.lane-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  font-size: var(--fs-section);
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.lane-chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.lane-chip {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  border-left: 2px solid var(--line);
+  padding-left: 0.5rem;
+}
+
+.lane-chip-label { white-space: nowrap; }
+
+.lane-routes {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+}
+
+.lane-route-name {
+  font-size: var(--fs-sm);
+  color: #5d4f42;
+}
+
+.lane-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 2.5rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.lane-block {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+}
+
+.lane-h2 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  font-size: var(--fs-entry);
+  letter-spacing: -0.01em;
+  margin: 0 0 0.9rem;
+}
+
+.lane-map {
+  height: 460px;
+  border-radius: 8px;
+  z-index: 0;
+}
+
+.lane-note {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+.lane-error { color: var(--terracotta-dark); }
+
+/* Live buses */
+.lane-live-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.lane-live-count {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.lane-live-updated {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.lane-live {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.lane-bus {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--muted);
+  border-radius: 8px;
+  padding: 0.75rem 0.85rem;
+  background: var(--card);
+}
+
+.lane-bus.moving { border-left-color: var(--teal); }
+
+.lane-bus-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.lane-bus-id {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+
+.lane-bus-state {
+  font-size: var(--fs-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.lane-bus.moving .lane-bus-state { color: var(--teal); }
+
+.lane-bus-meta {
+  margin: 0 0 0.55rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.lane-bus-meta > div {
+  display: flex;
+  gap: 0.5rem;
+  font-size: var(--fs-sm);
+}
+
+.lane-bus-meta dt {
+  min-width: 6.4rem;
+  color: var(--muted);
+}
+
+.lane-bus-meta dd { margin: 0; }
+
+.lane-bus-next {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+  font-size: var(--fs-sm);
+}
+
+.lane-bus-next-label {
+  display: block;
+  font-size: var(--fs-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.lane-bus-next-value { font-weight: 500; }
+
+/* Stops timeline */
+.lane-directions {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.lane-direction { min-width: 0; }
+
+.lane-direction-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  font-size: var(--fs-base);
+  margin: 0 0 0.7rem;
+}
+
+.lane-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.35rem;
+  position: relative;
+}
+
+.lane-timeline::before {
+  content: "";
+  position: absolute;
+  left: calc(0.35rem + 5px);
+  top: 0.55rem;
+  bottom: 0.55rem;
+  width: 2px;
+  background: var(--line);
+}
+
+.lane-stop {
+  position: relative;
+  padding: 0.32rem 0 0.32rem 1.5rem;
+  font-size: var(--fs-sm);
+}
+
+.lane-dot {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+
+.lane-stop:first-child .lane-dot { background: var(--terracotta); border-color: var(--terracotta); }
+.lane-stop:last-child .lane-dot { background: var(--teal); border-color: var(--teal); }
+
+.lane-stop-name { color: var(--ink); }
+
+.lane-stop-code {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Alerts */
+.lane-alerts {
+  font-size: var(--fs-sm);
+}
+
+.lane-alert {
+  border-top: 1px solid var(--line);
+  padding: 0.6rem 0;
+}
+.lane-alert:first-child { border-top: 0; padding-top: 0; }
+
+.lane-alert-title {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  margin: 0 0 0.2rem;
+}
+
+.lane-alert-text {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: #5d4238;
+}
+
+.lane-site {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  border-top: 1px solid var(--line);
+}
+
+/* Map markers */
+.lane-bus-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--terracotta);
+  color: #fffdf8;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(36, 26, 18, 0.45);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.lane-bus-marker.stopped { background: #fffdf8; color: var(--terracotta); }
+
+@media (max-width: 640px) {
+  .lane-top, .lane-main, .lane-site { padding-left: 1rem; padding-right: 1rem; }
+  .lane-map { height: 340px; }
+  .lane-badge { font-size: 1.35rem; min-width: 2.9rem; }
+  .lane-live { grid-template-columns: 1fr; }
+  .lane-directions { grid-template-columns: 1fr; }
+  .lane-bus-meta > div { flex-direction: column; gap: 0; }
+}
