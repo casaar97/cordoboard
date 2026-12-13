@@ -5,6 +5,15 @@
 const UPSTREAM =
   "https://api.aucorsa.es/GTFSRTapi/api/vehicleposition/debug";
 
+function pickFields(source, fields) {
+  if (!source || typeof source !== "object") return source;
+  return Object.fromEntries(
+    fields
+      .filter((field) => Object.hasOwn(source, field))
+      .map((field) => [field, source[field]]),
+  );
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
@@ -18,12 +27,37 @@ export default async function handler(req, res) {
     });
     if (!upstream.ok) throw new Error("upstream HTTP " + upstream.status);
     const feed = JSON.parse(await upstream.text());
-    // Never publish license plates: the dashboard does not use them.
-    for (const entity of feed.entity || []) {
-      const vehicle = entity.vehicle && entity.vehicle.vehicle;
-      if (vehicle) delete vehicle.licensePlate;
-    }
-    const body = JSON.stringify(feed);
+    // Keep only client and motion-ticket fields; never expose license plates.
+    const bodyFeed = {
+      header: pickFields(feed.header, ["timestamp"]),
+      entity: (feed.entity || []).map((entity) => {
+        const result = pickFields(entity, ["id"]);
+        if (entity.vehicle) {
+          const vehicle = pickFields(entity.vehicle, [
+            "trip",
+            "position",
+            "timestamp",
+            "vehicle",
+            "occupancyStatus",
+          ]);
+          if (vehicle.trip) vehicle.trip = pickFields(vehicle.trip, ["routeId"]);
+          if (vehicle.position) {
+            vehicle.position = pickFields(vehicle.position, [
+              "latitude",
+              "longitude",
+              "speed",
+              "odometer",
+            ]);
+          }
+          if (vehicle.vehicle) {
+            vehicle.vehicle = pickFields(vehicle.vehicle, ["id"]);
+          }
+          result.vehicle = vehicle;
+        }
+        return result;
+      }),
+    };
+    const body = JSON.stringify(bodyFeed);
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader(
       "Cache-Control",
