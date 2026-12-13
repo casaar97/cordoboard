@@ -450,6 +450,12 @@ ol.journey li.next .next-kind {
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .alert-more summary { margin-top: 0.45rem; font-size: var(--fs-sm); font-weight: 600; color: var(--teal); cursor: pointer; }
+.alert-stops-label {
+  margin: 0.55rem 0 0; font-size: var(--fs-meta); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+}
+.alert-stops { margin: 0.3rem 0 0; padding-left: 1.15rem; font-size: var(--fs-sm); color: #5d4238; }
+.alert-stops li { margin-top: 0.15rem; }
 .alert-more[open] .alert-desc { -webkit-line-clamp: unset; }
 
 .bus-marker {

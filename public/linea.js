@@ -423,9 +423,24 @@ async function lanePollAlerts() {
         if (effect) html += `<span class="lane-alert-effect">${laneEsc(effect)}</span>`;
         html += `</div>`;
         if (body) {
-          html += body.length > 180
-            ? `<details class="lane-alert-more"><summary>Ver detalle</summary><p class="lane-alert-text">${laneEsc(body)}</p></details>`
-            : `<p class="lane-alert-text">${laneEsc(body)}</p>`;
+          const parts = body.match(/^(.*?)(?:\s*-\s*)?Paradas suprimidas:\s*(.+)$/is);
+          if (!parts && body.length > 180) {
+            html += `<details class="lane-alert-more"><summary>Ver detalle</summary><p class="lane-alert-text">${laneEsc(body)}</p></details>`;
+          } else {
+            const main = parts ? parts[1].trim() : body;
+            const stops = parts
+              ? parts[2].split(",").map((s) => s.trim()).filter(Boolean)
+              : [];
+            html += `<p class="lane-alert-text">${laneEsc(main)}</p>`;
+            if (stops.length) {
+              const list =
+                `<p class="lane-alert-stops-label">Paradas suprimidas</p>` +
+                `<ul class="lane-alert-stops">${stops.map((s) => `<li>${laneEsc(s)}</li>`).join("")}</ul>`;
+              html += body.length > 180
+                ? `<details class="lane-alert-more"><summary>Paradas suprimidas (${stops.length})</summary>${list}</details>`
+                : list;
+            }
+          }
         }
         return html + `</article>`;
       })

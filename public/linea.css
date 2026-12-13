@@ -383,6 +383,24 @@
   overflow: hidden;
 }
 
+.lane-alert-stops-label {
+  margin: 0.55rem 0 0;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.lane-alert-stops {
+  margin: 0.3rem 0 0;
+  padding-left: 1.15rem;
+  font-size: var(--fs-sm);
+  color: #5d4238;
+}
+
+.lane-alert-stops li { margin-top: 0.15rem; }
+
 .lane-alert-more summary {
   margin-top: 0.45rem;
   font-size: var(--fs-sm);
