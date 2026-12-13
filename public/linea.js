@@ -216,7 +216,34 @@ function laneOccupancyText(occupancy) {
   return LANE_OCCUPANCY_ES[occupancy] || String(occupancy);
 }
 
+function laneMarkNextStops(buses) {
+  document.querySelectorAll(".lane-stop.is-next-stop").forEach((li) => {
+    li.classList.remove("is-next-stop");
+    li.style.removeProperty("--c");
+    const tag = li.querySelector(".next-stop-tag");
+    if (tag) tag.remove();
+  });
+  const sections = [...document.querySelectorAll(".lane-direction")];
+  const marked = new Set();
+  for (const bus of buses) {
+    if (bus.nextDirIndex == null || bus.nextIndex == null) continue;
+    const key = `${bus.nextDirIndex}:${bus.nextIndex}`;
+    if (marked.has(key)) continue;
+    marked.add(key);
+    const section = sections[bus.nextDirIndex];
+    const li = section ? section.querySelectorAll(".lane-stop")[bus.nextIndex] : null;
+    if (!li) continue;
+    li.classList.add("is-next-stop");
+    li.style.setProperty("--c", laneColour);
+    const tag = document.createElement("span");
+    tag.className = "next-stop-tag";
+    tag.textContent = "siguiente parada";
+    li.appendChild(tag);
+  }
+}
+
 function laneRenderBuses(buses) {
+  laneMarkNextStops(buses);
   if (!laneLiveList) return;
   if (!buses.length) {
     laneLiveList.innerHTML = '<p class="lane-note">No hay autobuses de esta línea en el feed ahora mismo.</p>';
@@ -275,6 +302,8 @@ function laneUpdateVehicles(feed) {
       occupancy: vehicle.occupancyStatus || null,
       direction: direction ? direction.label : null,
       nextStop: next ? next.stop : null,
+      nextDirIndex: direction ? laneDirections.indexOf(direction) : null,
+      nextIndex: next ? next.index : null,
     });
 
     let entry = laneMarkers.get(vehicleId);
