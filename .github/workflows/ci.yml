@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check JavaScript syntax
+        run: |
+          for file in public/autobuses.js public/linea.js public/boards.js api/*.js; do
+            node --check "$file"
+          done
+      - name: Check Python syntax
+        run: python3 -m py_compile scripts/*.py
+      - name: Check JSON files
+        run: |
+          python3 -m json.tool public/routes.json >/dev/null
+          python3 -m json.tool design/tokens.json >/dev/null
+          python3 -m json.tool vercel.json >/dev/null
+      - name: Check generated line pages
+        run: |
+          python3 scripts/generate-line-pages.py
+          git diff --exit-code -- public/autobuses
+      - name: Check line page links
+        run: |
+          python3 -c 'import json, pathlib, sys; routes=json.loads(pathlib.Path("public/routes.json").read_text()); missing=sorted({str(route["ref"]) for route in routes if not pathlib.Path("public/autobuses", str(route["ref"]) + ".html").is_file()}); print("Missing line pages:", ", ".join(missing) if missing else "none"); sys.exit(bool(missing))'
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Smoke test vehicle positions
+        run: curl -fsS https://cordoboard.vercel.app/api/vehicleposition >/dev/null
+        continue-on-error: true
+      - name: Smoke test alerts
+        run: curl -fsS https://cordoboard.vercel.app/api/alert >/dev/null
+        continue-on-error: true
+      - name: Smoke test line page
+        run: curl -fsS https://cordoboard.vercel.app/autobuses/7 >/dev/null
+        continue-on-error: true
