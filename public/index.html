@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cordoboard — Córdoba en datos, en directo</title>
-  <meta name="description" content="Cordoboard: paneles con datos abiertos de Córdoba. Empieza con los autobuses de AUCORSA en tiempo real.">
+  <meta name="description" content="Cordoboard: paneles con datos abiertos de Córdoba. Autobuses en directo, tráfico, clima y más.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -34,19 +34,20 @@
     <div class="hero-inner">
       <h1>Córdoba, en datos y <span class="accent">en directo</span>.</h1>
       <p class="lede">Paneles sencillos con datos abiertos de la ciudad. Sin cuentas y sin ruido: solo lo que está pasando ahora mismo en Córdoba.</p>
-      <a class="cta" href="autobuses.html">Ver los autobuses en directo</a>
-      <p class="hero-meta" id="live-count">Autobuses de AUCORSA, posición en tiempo real.</p>
+      <a class="cta" href="#boards">Ver los paneles</a>
+      <p class="hero-meta">Datos abiertos de Córdoba, en paneles sencillos.</p>
     </div>
     <div class="arch-strip" aria-hidden="true"></div>
   </div>
 
-  <main class="section">
+  <main class="section" id="boards">
     <h2>Paneles</h2>
     <div class="grid">
       <a class="board-card" href="autobuses.html" data-search="autobuses aucorsa bus transporte lineas mapa paradas">
         <span class="board-status live">En directo</span>
         <h3>Autobuses de Córdoba</h3>
         <p>Posición en tiempo real de cada autobús de AUCORSA sobre el mapa, por línea, con paradas, velocidad y ocupación.</p>
+        <p class="board-live-count" id="live-count">Cargando…</p>
       </a>
       <div class="board-card soon" data-search="trafico coches retenciones viales circulacion" aria-disabled="true" title="Próximamente">
         <span class="board-status soon">En preparación</span>
