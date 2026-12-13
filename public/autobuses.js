@@ -521,12 +521,9 @@ function updateVehicles(feed) {
       `<span class="line-chip" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</span>` +
       `<div class="line-info">`;
     if (terminals) inner += `<div class="line-terminals">${esc(terminals)}</div>`;
-    inner += `<div class="line-state ${agg.total > 0 ? "open" : "closed"}">${agg.total > 0 ? "●" : "◌"} ${agg.total > 0 ? "En servicio" : "Sin servicio"}</div>`;
+    inner += `<div class="line-state ${agg.total > 0 ? "open" : "closed"}">${agg.total > 0 ? "●" : "◌"} ${agg.total > 0 ? "En servicio" : "Sin servicio"}${agg.total > 0 ? `<span class="line-state-count"> · ${agg.total} ${agg.total === 1 ? "bus" : "buses"}</span>` : ""}</div>`;
     inner += `</div>` +
-      `<div class="line-counts">` +
-        `<div class="line-count"><span class="line-count-num">${agg.total}</span></div>` +
-        `<a class="line-view-btn" href="autobuses/${esc(ref)}" aria-label="Ver página de la línea ${esc(ref)}" style="background:${esc(colour)};color:${textCol}">Ver</a>` +
-      `</div>`;
+      `<a class="line-view-btn" href="autobuses/${esc(ref)}" aria-label="Ver página de la línea ${esc(ref)}" style="background:${esc(colour)};color:${textCol}">Ver línea</a>`;
     row.innerHTML = inner;
     row.querySelectorAll(".line-view-btn").forEach((el) =>
       el.addEventListener("click", (e) => e.stopPropagation())
