@@ -294,7 +294,7 @@
   height: 26px;
   padding: 0 4px;
   border-radius: 999px;
-  background: var(--terracotta);
+  background: var(--c, var(--terracotta));
   color: #fffdf8;
   border: 2px solid #fff;
   box-shadow: 0 1px 4px rgba(36, 26, 18, 0.45);
@@ -302,7 +302,8 @@
   font-weight: 700;
   text-align: center;
 }
-.lane-bus-marker.stopped { background: #fffdf8; color: var(--terracotta); }
+.lane-bus-marker.stopped { background: var(--c, var(--terracotta)); }
+.lane-bus-marker.unknown { background: var(--c, var(--terracotta)); border-style: dashed; }
 
 @media (max-width: 640px) {
   .lane-top, .lane-main, .lane-site { padding-left: 1rem; padding-right: 1rem; }

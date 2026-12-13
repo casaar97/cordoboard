@@ -192,10 +192,20 @@ async function laneLoadRoutes() {
   }
 }
 
+function laneTextColour(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+  if (!m) return "#fffdf8";
+  const n = parseInt(m[1], 16);
+  const r = ((n >> 16) & 255) / 255;
+  const g = ((n >> 8) & 255) / 255;
+  const b = (n & 255) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6 ? "#1a1a1a" : "#fffdf8";
+}
+
 function laneBusIcon(state) {
   return L.divIcon({
     className: "",
-    html: `<div class="lane-bus-marker ${state}"><span>${laneEsc(laneRef)}</span></div>`,
+    html: `<div class="lane-bus-marker ${state}" style="--c:${laneColour};color:${laneTextColour(laneColour)}"><span>${laneEsc(laneRef)}</span></div>`,
     iconSize: null,
     iconAnchor: [13, 13],
   });
@@ -287,7 +297,7 @@ function laneUpdateVehicles(feed) {
 
   const movingCount = buses.filter((bus) => bus.moving).length;
   if (laneLiveSummary) {
-    laneLiveSummary.textContent = `${buses.length} en la línea · ${movingCount} en marcha`;
+    laneLiveSummary.textContent = `${buses.length ? "Abierta ahora" : "Cerrada ahora"} · ${buses.length} en la línea · ${movingCount} en marcha`;
   }
   laneRenderBuses(buses);
 }

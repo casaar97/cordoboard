@@ -285,7 +285,7 @@ function busIcon(ref, state) {
   const textCol = textColourFor(colour);
   return L.divIcon({
     className: "",
-    html: `<div class="bus-marker ${state}" style="color:${textCol}"><span>${esc(ref)}</span></div>`,
+    html: `<div class="bus-marker ${state}" style="--c:${colour};color:${textCol}"><span>${esc(ref)}</span></div>`,
     iconSize: null,
     iconAnchor: [13, 13],
   });
@@ -328,6 +328,7 @@ function vehicleState(vehicle) {
 function updateVehicles(feed) {
   const seen = new Set();
   const byLine = new Map();
+  for (const ref of routesByRef.keys()) byLine.set(ref, { total: 0, moving: 0 });
   lastVehicles = [];
 
   for (const entity of feed.entity || []) {
@@ -381,7 +382,8 @@ function updateVehicles(feed) {
   document.getElementById("st-total").textContent = total;
   document.getElementById("st-moving").textContent = moving;
   document.getElementById("st-stopped").textContent = stopped;
-  document.getElementById("st-lines").textContent = byLine.size;
+  document.getElementById("st-lines").textContent =
+    [...byLine.values()].filter((agg) => agg.total > 0).length;
 
   const container = document.getElementById("lines-body");
   const emptyEl = document.getElementById("lines-empty");
@@ -404,6 +406,7 @@ function updateVehicles(feed) {
       `<a class="line-chip" href="autobuses/${esc(ref)}" title="Ver línea ${esc(ref)}" aria-label="Ver página de la línea ${esc(ref)}" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</a>` +
       `<div class="line-info">`;
     if (terminals) inner += `<div class="line-terminals">${esc(terminals)}</div>`;
+    inner += `<div class="line-state ${agg.total > 0 ? "open" : "closed"}">${agg.total > 0 ? "Abierta ahora" : "Cerrada ahora"}</div>`;
     inner += `</div>` +
       `<div class="line-counts">` +
         `<div class="line-count"><span class="line-count-num">${agg.total}</span><span class="line-count-lbl">total</span></div>` +
@@ -429,6 +432,15 @@ function updateVehicles(feed) {
       document.getElementById("bus-panel-body").innerHTML = BUS_PANEL_DEFAULT;
     }
   }
+}
+
+function updateLiveClock() {
+  const el = document.getElementById("live-clock");
+  if (!el) return;
+  el.textContent = new Intl.DateTimeFormat("es-ES", {
+    hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit",
+    timeZone: "Europe/Madrid",
+  }).format(new Date());
 }
 
 async function pollVehicles() {
@@ -486,5 +498,7 @@ loadRoutes().then(() => {
   pollVehicles();
 });
 pollAlerts();
+updateLiveClock();
+setInterval(updateLiveClock, 1000);
 setInterval(pollVehicles, POLL_MS);
 setInterval(pollAlerts, ALERTS_POLL_MS);
