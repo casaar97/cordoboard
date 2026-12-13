@@ -416,34 +416,6 @@ footer.site {
 a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
 .note { color: var(--muted); font-size: var(--fs-sm); margin: 0.6rem 0 0; }
 
-/* Selected bus + stops journey */
-.bus-title { font-size: var(--fs-entry); font-weight: 600; margin: 0 0 0.2rem; }
-.bus-meta { font-size: var(--fs-sm); color: #5d4f42; margin: 0 0 1rem; }
-ol.journey { list-style: none; margin: 0; padding: 0 0 0 0.25rem; position: relative; }
-ol.journey::before {
-  content: ""; position: absolute; left: calc(0.25rem + 5px); top: 0.6rem; bottom: 0.6rem;
-  width: 2px; background: var(--line);
-}
-ol.journey li { position: relative; padding: 0.25rem 0 0.25rem 1.5rem; font-size: var(--fs-sm); color: var(--muted); }
-ol.journey li::before {
-  content: ""; position: absolute; left: 0; top: 0.55rem;
-  width: 12px; height: 12px; border-radius: 50%;
-  background: var(--card); border: 2px solid var(--line);
-}
-ol.journey li .stop-kind { font-size: var(--fs-meta); text-transform: uppercase; letter-spacing: 0.05em; display: block; }
-ol.journey li.current { color: var(--ink); font-weight: 600; }
-ol.journey li.current::before { background: var(--terracotta); border-color: var(--terracotta); }
-ol.journey li.current .stop-kind { color: var(--terracotta-dark); }
-ol.journey li.next::before { background: var(--c, var(--teal)); border-color: var(--c, var(--teal)); }
-ol.journey li.next .next-kind {
-  display: inline;
-  margin-left: 0.5rem;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--terracotta-dark);
-  font-weight: 600;
-}
-
 .alert-card {
   border: 1px solid var(--line);
   border-left: 3px solid var(--terracotta);
