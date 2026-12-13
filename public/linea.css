@@ -164,8 +164,8 @@
 .lane-bus {
   border: 1px solid var(--line);
   border-left: 3px solid var(--muted);
-  border-radius: 8px;
-  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  padding: 1rem;
   background: var(--card);
 }
 
@@ -181,7 +181,7 @@
 
 .lane-bus-id {
   font-weight: 600;
-  font-size: var(--fs-sm);
+  font-size: 1.0625rem;
 }
 
 .lane-bus-state {
@@ -194,28 +194,41 @@
 .lane-bus.moving .lane-bus-state { color: var(--teal); }
 
 .lane-bus-meta {
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.5rem;
   display: grid;
-  gap: 0.2rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
 }
 
 .lane-bus-meta > div {
   display: flex;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
   font-size: var(--fs-sm);
 }
 
+.lane-bus-meta > div:last-child { grid-column: 1 / -1; }
+
 .lane-bus-meta dt {
-  min-width: 6.4rem;
+  font-size: var(--fs-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--muted);
 }
 
-.lane-bus-meta dd { margin: 0; }
+.lane-bus-meta dd { margin: 0; font-weight: 600; color: var(--ink); }
 
 .lane-bus-next {
   margin: 0;
-  border-top: 1px solid var(--line);
-  padding-top: 0.5rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
   font-size: var(--fs-sm);
 }
 
@@ -227,7 +240,7 @@
   color: var(--muted);
 }
 
-.lane-bus-next-value { font-weight: 500; }
+.lane-bus-next-value { display: block; margin-top: 0.15rem; font-weight: 600; color: var(--ink); }
 
 /* Stops timeline */
 .lane-directions {

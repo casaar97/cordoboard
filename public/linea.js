@@ -259,7 +259,7 @@ function laneRenderBuses(buses) {
   const html = buses
     .map((bus) => {
       const speed =
-        bus.speed == null ? "Velocidad sin dato" : `${Math.round(bus.speed * 3.6)} km/h`;
+        bus.speed == null ? "Sin dato" : `${Math.round(bus.speed * 3.6)} km/h`;
       const nextStop = bus.nextStop
         ? laneEsc(bus.nextStop.name) +
           (bus.nextStop.ref ? ` · ${laneEsc(bus.nextStop.ref)}` : "")
