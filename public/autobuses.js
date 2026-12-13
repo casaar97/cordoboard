@@ -345,7 +345,6 @@ function updateVehicles(feed) {
     inner += `</div>` +
       `<div class="line-counts">` +
         `<div class="line-count"><span class="line-count-num">${agg.total}</span></div>` +
-        `<div class="line-count"><span class="line-count-num">${agg.moving}</span></div>` +
         `<a class="line-view-btn" href="autobuses/${esc(ref)}" aria-label="Ver página de la línea ${esc(ref)}" style="background:${esc(colour)};color:${textCol}">Ver</a>` +
       `</div>`;
     row.innerHTML = inner;

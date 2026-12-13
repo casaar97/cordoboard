@@ -375,8 +375,7 @@ footer.site {
   align-items: flex-end;
   line-height: 1.15;
 }
-.line-count:first-child { width: 5ch; }
-.line-count:nth-child(2) { width: 6.5ch; }
+.line-count { width: 5ch; }
 .line-count-num { font-weight: 600; }
 .line-list-head {
   display: grid;
@@ -399,7 +398,6 @@ footer.site {
 }
 .line-head-view { width: 3.4rem; flex: none; }
 .line-head-counts > span:first-child { width: 5ch; text-align: right; white-space: nowrap; }
-.line-head-counts > span:nth-child(2) { width: 6.5ch; text-align: right; white-space: nowrap; }
 .line-view-btn {
   display: inline-flex;
   align-items: center;
