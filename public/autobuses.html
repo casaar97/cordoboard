@@ -36,12 +36,24 @@
     <h1>Autobuses de Córdoba</h1>
   </div>
 
-  <div class="stats">
-    <div class="stat"><div class="num" id="st-total">–</div><div class="lbl">En servicio</div></div>
-    <div class="stat"><div class="num" id="st-moving">–</div><div class="lbl">En marcha</div></div>
-    <div class="stat"><div class="num" id="st-lines">–</div><div class="lbl">Líneas activas</div></div>
-    <div class="stat"><div class="num" id="st-stopped">–</div><div class="lbl">Parados</div></div>
-    <div class="updated" id="st-updated">Cargando datos…</div>
+  <div class="stats-band">
+    <div class="stats-band-item">
+      <div class="stats-band-num" id="st-total">–</div>
+      <div class="stats-band-lbl">En servicio</div>
+    </div>
+    <div class="stats-band-item">
+      <div class="stats-band-num" id="st-moving">–</div>
+      <div class="stats-band-lbl">En marcha</div>
+    </div>
+    <div class="stats-band-item">
+      <div class="stats-band-num" id="st-lines">–</div>
+      <div class="stats-band-lbl">Líneas activas</div>
+    </div>
+    <div class="stats-band-item">
+      <div class="stats-band-num" id="st-stopped">–</div>
+      <div class="stats-band-lbl">Parados</div>
+    </div>
+    <div class="stats-band-meta" id="st-updated">Cargando datos…</div>
   </div>
 
   <div class="dash-body">
@@ -49,16 +61,8 @@
       <section class="panel">
         <h2>Líneas ahora mismo</h2>
         <button class="clear-btn" id="clear-selection" hidden>Ver todas las líneas</button>
-        <table class="lines">
-          <thead>
-            <tr>
-              <th>Línea</th>
-              <th class="num-r">Autobuses</th>
-              <th class="num-r">En marcha</th>
-            </tr>
-          </thead>
-          <tbody id="lines-body"></tbody>
-        </table>
+        <div class="line-list" id="lines-body"></div>
+        <p class="line-list-empty" id="lines-empty" hidden>Sin líneas activas ahora mismo.</p>
         <p class="note">Pulsa una línea para aislar su trazado. «En marcha»: velocidad de al menos 4 km/h. El sentido se estima por proximidad al trazado de cada dirección.</p>
       </section>
 

@@ -64,6 +64,24 @@ function refSort(a, b) {
   return n(a) - n(b) || String(a).localeCompare(String(b));
 }
 
+function luminance(hex) {
+  if (!hex || hex[0] !== "#" || hex.length < 7) return 0.5;
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function textColourFor(bgHex) {
+  return luminance(bgHex) > 0.6 ? "var(--ink)" : "#fffdf8";
+}
+
+function terminalsFor(ref) {
+  const routes = routesByRef.get(ref) || [];
+  const labels = routes.map((r) => directionLabel(r.name)).filter(Boolean);
+  return labels.length ? labels.join(" ↔ ") : "";
+}
+
 function directionLabel(routeName) {
   const idx = routeName.indexOf(": ");
   return idx >= 0 ? routeName.slice(idx + 2) : routeName;
@@ -165,8 +183,8 @@ function applyRouteStyles() {
     }
   }
   document.getElementById("clear-selection").hidden = !selectedRef;
-  document.querySelectorAll("#lines-body tr").forEach((tr) => {
-    tr.classList.toggle("selected", tr.dataset.ref === selectedRef);
+  document.querySelectorAll("#lines-body .line-row").forEach((el) => {
+    el.classList.toggle("selected", el.dataset.ref === selectedRef);
   });
   for (const { marker } of markers.values()) {
     const ref = marker._cordoboardRef;
@@ -179,7 +197,9 @@ const BUS_PANEL_DEFAULT =
   `<p class="note">Pulsa un autobús en el mapa para ver su parada anterior, la más cercana y la siguiente.</p>`;
 
 function stopName(stop) {
-  return stop ? (stop.name || "Parada sin nombre") : null;
+  if (!stop) return null;
+  const name = stop.name || "Parada sin nombre";
+  return stop.ref ? `${name} · ${stop.ref}` : name;
 }
 
 function renderBusPanel(data) {
@@ -353,17 +373,39 @@ function updateVehicles(feed) {
   document.getElementById("st-stopped").textContent = stopped;
   document.getElementById("st-lines").textContent = byLine.size;
 
-  const tbody = document.getElementById("lines-body");
-  tbody.innerHTML = "";
-  for (const ref of [...byLine.keys()].sort(refSort)) {
+  const container = document.getElementById("lines-body");
+  const emptyEl = document.getElementById("lines-empty");
+  container.innerHTML = "";
+  const refs = [...byLine.keys()].sort(refSort);
+  if (emptyEl) emptyEl.hidden = refs.length > 0;
+  for (const ref of refs) {
     const agg = byLine.get(ref);
-    const tr = document.createElement("tr");
-    tr.dataset.ref = ref;
-    tr.innerHTML =
-      `<td><span class="dot" style="--c:${esc(routeColour(ref))}"></span>${esc(ref)}</td>` +
-      `<td class="num-r">${agg.total}</td><td class="num-r">${agg.moving}</td>`;
-    tr.addEventListener("click", () => selectRef(ref === selectedRef ? null : ref));
-    tbody.appendChild(tr);
+    const colour = routeColour(ref);
+    const textCol = textColourFor(colour);
+    const pct = agg.total ? Math.round((agg.moving / agg.total) * 100) : 0;
+    const terminals = terminalsFor(ref);
+    const row = document.createElement("div");
+    row.className = "line-row" + (ref === selectedRef ? " selected" : "");
+    row.dataset.ref = ref;
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-pressed", ref === selectedRef ? "true" : "false");
+    let inner =
+      `<span class="line-chip" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</span>` +
+      `<div class="line-info">`;
+    if (terminals) inner += `<div class="line-terminals">${esc(terminals)}</div>`;
+    inner += `</div>` +
+      `<div class="line-counts">` +
+        `<div class="line-count"><span class="line-count-num">${agg.total}</span><span class="line-count-lbl">total</span></div>` +
+        `<div class="line-count"><span class="line-count-num">${agg.moving}</span><span class="line-count-lbl">marcha</span></div>` +
+        `<div class="line-bar" style="--c:${esc(colour)}"><div class="line-bar-fill" style="width:${pct}%"></div></div>` +
+      `</div>`;
+    row.innerHTML = inner;
+    row.addEventListener("click", () => selectRef(ref === selectedRef ? null : ref));
+    row.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectRef(ref === selectedRef ? null : ref); }
+    });
+    container.appendChild(row);
   }
   applyRouteStyles();
 

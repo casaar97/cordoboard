@@ -7,9 +7,9 @@
   --terracotta-dark: #93391a;
   --teal: #12594f;
   --muted: #7a6f61;
-  --fs-meta: 0.78rem;
+  --fs-meta: 0.75rem;
   --fs-sm: 0.875rem;
-  --fs-base: 0.9375rem;
+  --fs-base: 1rem;
   --fs-entry: 1.0625rem;
   --fs-section: 1.375rem;
   --fs-display: clamp(2.3rem, 5.5vw, 3.6rem);
@@ -190,26 +190,47 @@ footer.site {
 /* Dashboard */
 .dash-head { max-width: 1400px; margin: 0 auto; padding: 1.4rem 1.5rem 0.2rem; }
 .dash-head h1 { font-size: var(--fs-section); letter-spacing: -0.015em; margin: 0; }
-.stats {
+/* Editorial stats band */
+.stats-band {
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
-  gap: 0.7rem;
+  align-items: baseline;
+  gap: 0;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 0.9rem 1.5rem 1.1rem;
+  padding: 1.2rem 1.5rem 1.4rem;
+  border-bottom: 1px solid var(--line);
 }
-.stat {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.6rem 1.1rem;
-  min-width: 9rem;
+.stats-band-item {
+  display: flex;
+  flex-direction: column;
+  align-items: baseline;
+  padding: 0 1.5rem;
+  border-right: 1px solid var(--line);
 }
-.stat .num { font-family: "Fraunces", Georgia, serif; font-size: 1.5rem; font-weight: 500; line-height: 1.15; }
-.stat .lbl { font-size: var(--fs-meta); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-.updated { align-self: center; color: var(--muted); font-size: var(--fs-sm); }
-.updated.error { color: var(--terracotta-dark); font-weight: 600; }
+.stats-band-item:first-child { padding-left: 0; }
+.stats-band-item:last-child { border-right: none; }
+.stats-band-num {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stats-band-lbl {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 0.25rem;
+}
+.stats-band-meta {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  align-self: center;
+}
+.stats-band-meta.error { color: var(--terracotta-dark); font-weight: 600; }
 
 .dash-body {
   display: grid;
@@ -253,16 +274,83 @@ footer.site {
 .switch input:checked + .track::after { left: 19px; }
 .switch input:focus-visible + .track { outline: 2px solid var(--teal); outline-offset: 2px; }
 
-table.lines { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-table.lines th, table.lines td { text-align: left; padding: 0.45rem 0.3rem; }
-table.lines tbody tr { cursor: pointer; border-top: 1px solid #efe6d6; }
-table.lines tbody tr:hover { background: var(--paper); }
-table.lines tr.selected { background: #eef5f2; font-weight: 600; }
-.dot {
-  display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 50%;
-  background: var(--c, #999); margin-right: 0.45rem; vertical-align: -0.05rem;
+/* Line list component */
+.line-list { display: grid; gap: 0; }
+.line-list-empty { color: var(--muted); font-size: var(--fs-sm); margin: 0.6rem 0 0; }
+.line-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.65rem 0.5rem;
+  border-top: 1px solid #efe6d6;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background 0.12s;
 }
-.num-r { text-align: right !important; font-variant-numeric: tabular-nums; }
+.line-row:first-child { border-top: none; }
+.line-row:hover { background: var(--paper); }
+.line-row:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.line-row.selected {
+  background: #fbe9e1;
+  border-left-color: var(--terracotta);
+}
+.line-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2rem;
+  height: 1.6rem;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  flex: none;
+}
+.line-info { min-width: 0; }
+.line-name {
+  font-size: var(--fs-sm);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.line-terminals {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.line-counts {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-sm);
+}
+.line-count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+.line-count-num { font-weight: 600; }
+.line-count-lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.line-bar {
+  width: 3rem;
+  height: 4px;
+  background: #efe6d6;
+  border-radius: 2px;
+  overflow: hidden;
+  flex: none;
+}
+.line-bar-fill {
+  height: 100%;
+  background: var(--c, #666);
+  transition: width 0.2s;
+}
 .clear-btn {
   border: 1px solid var(--line); background: var(--paper); border-radius: 999px;
   padding: 0.3rem 0.8rem; cursor: pointer; font: inherit; font-size: var(--fs-sm); margin-bottom: 0.6rem;
@@ -303,3 +391,26 @@ ol.journey li.current .stop-kind { color: var(--terracotta-dark); }
 .bus-marker.stopped { background: #fffdf8; color: var(--c, #666); }
 .bus-marker.unknown { background: #fffdf8; color: #666; border-style: dashed; }
 .leaflet-div-icon { background: transparent; border: none; }
+
+/* Responsive: stats band and line list */
+@media (max-width: 640px) {
+  .stats-band { padding: 1rem 1rem 1.1rem; }
+  .stats-band-item { padding: 0 0.9rem; }
+  .stats-band-num { font-size: 1.5rem; }
+  .stats-band-meta { margin-left: 0; margin-top: 0.6rem; width: 100%; }
+  .line-row { gap: 0.5rem; padding: 0.55rem 0.35rem; }
+  .line-terminals { display: none; }
+  .line-bar { width: 2rem; }
+}
+
+@media (max-width: 320px) {
+  .stats-band { padding: 0.8rem 0.75rem 0.9rem; }
+  .stats-band-item { padding: 0 0.6rem; }
+  .stats-band-num { font-size: 1.3rem; }
+  .stats-band-lbl { font-size: 0.65rem; }
+  .line-row { grid-template-columns: auto 1fr auto; gap: 0.4rem; padding: 0.5rem 0.25rem; }
+  .line-chip { min-width: 1.8rem; height: 1.4rem; padding: 0 0.4rem; font-size: 0.75rem; }
+  .line-count-lbl { display: none; }
+  .line-counts { gap: 0.4rem; }
+  .line-bar { width: 1.5rem; }
+}
