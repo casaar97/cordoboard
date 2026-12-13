@@ -341,7 +341,7 @@ function laneUpdateVehicles(feed) {
   const movingCount = buses.filter((bus) => bus.moving).length;
   if (laneLiveSummary) {
     const statusClass = buses.length ? "lane-live-status-open" : "lane-live-status-closed";
-    const statusText = buses.length ? "Abierta ahora" : "Cerrada ahora";
+    const statusText = buses.length ? "En servicio" : "Sin servicio";
     laneLiveSummary.innerHTML =
       `<span class="lane-live-cell"><span class="lane-live-cell-label">Estado</span><span class="lane-live-cell-value lane-live-status ${statusClass}">${statusText}</span></span>` +
       `<span class="lane-live-cell"><span class="lane-live-cell-label">En la línea</span><span class="lane-live-cell-value">${buses.length}</span></span>` +

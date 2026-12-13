@@ -417,7 +417,7 @@ function updateVehicles(feed) {
       `<span class="line-chip" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</span>` +
       `<div class="line-info">`;
     if (terminals) inner += `<div class="line-terminals">${esc(terminals)}</div>`;
-    inner += `<div class="line-state ${agg.total > 0 ? "open" : "closed"}">${agg.total > 0 ? "●" : "◌"} ${agg.total > 0 ? "Abierta ahora" : "Cerrada ahora"}</div>`;
+    inner += `<div class="line-state ${agg.total > 0 ? "open" : "closed"}">${agg.total > 0 ? "●" : "◌"} ${agg.total > 0 ? "En servicio" : "Sin servicio"}</div>`;
     inner += `</div>` +
       `<div class="line-counts">` +
         `<div class="line-count"><span class="line-count-num">${agg.total}</span><span class="line-count-lbl">total</span></div>` +
