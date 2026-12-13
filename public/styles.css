@@ -388,6 +388,15 @@ ol.journey li .stop-kind { font-size: var(--fs-meta); text-transform: uppercase;
 ol.journey li.current { color: var(--ink); font-weight: 600; }
 ol.journey li.current::before { background: var(--terracotta); border-color: var(--terracotta); }
 ol.journey li.current .stop-kind { color: var(--terracotta-dark); }
+ol.journey li.next::before { background: var(--c, var(--teal)); border-color: var(--c, var(--teal)); }
+ol.journey li.next .next-kind {
+  display: inline;
+  margin-left: 0.5rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--terracotta-dark);
+  font-weight: 600;
+}
 
 .alerts .alert-item { border-top: 1px solid #efe6d6; padding: 0.55rem 0; font-size: var(--fs-sm); }
 .alerts .alert-item b { display: block; font-weight: 600; }

@@ -230,10 +230,13 @@ function renderBusPanel(data) {
     const dist = current ? formatDistance(metersBetween(data.lat, data.lon, current.lat, current.lon)) : "";
     const item = (kind, name, cls) =>
       `<li class="${cls || ""}"><span class="stop-kind">${kind}</span>${esc(name || "—")}</li>`;
-    html += `<ol class="journey">` +
+    const nextItem = next
+      ? `<li class="next"><span>${esc(stopName(next))}</span><span class="stop-kind next-kind">siguiente parada</span></li>`
+      : item("Siguiente", "Fin de la línea");
+    html += `<ol class="journey" style="--c:${esc(route.colour)}">` +
       item("Anterior", stopName(prev) || "Inicio de la línea") +
       item("Más cercana", current ? `${stopName(current)} · a ${dist}` : "—", "current") +
-      item("Siguiente", stopName(next) || "Fin de la línea") +
+      nextItem +
       `</ol>`;
   }
   body.innerHTML = html;
