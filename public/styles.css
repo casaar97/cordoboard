@@ -392,8 +392,8 @@ ol.journey li.current .stop-kind { color: var(--terracotta-dark); }
   box-shadow: 0 1px 4px rgba(36,26,18,0.45);
   font-size: 11px; font-weight: 700; text-align: center;
 }
-.bus-marker.stopped { background: #fffdf8; color: var(--c, #666); }
-.bus-marker.unknown { background: #fffdf8; color: #666; border-style: dashed; }
+.bus-marker.stopped { background: var(--c, #666); color: #fff; }
+.bus-marker.unknown { background: var(--c, #666); color: #fff; border-style: dashed; }
 .leaflet-div-icon { background: transparent; border: none; }
 
 /* Responsive: stats band and line list */

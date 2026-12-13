@@ -119,10 +119,8 @@ def render_page(ref, directions, colour):
         f'{esc(label)}</span></li>'
         for label in direction_names
     )
-    long_names = "\n".join(
-        f'        <li class="lane-route-name">{esc(direction["full"])}</li>'
-        for direction in directions
-    )
+    symmetric = direction_label(directions[0]["full"]).replace(" -> ", " - ") if directions else ""
+    long_names = f'        <li class="lane-route-name">{esc(symmetric)}</li>'
     stop_total = sum(len(direction["stops"]) for direction in directions)
     return f"""<!doctype html>
 <html lang="es">

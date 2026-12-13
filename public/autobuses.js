@@ -78,8 +78,9 @@ function textColourFor(bgHex) {
 
 function terminalsFor(ref) {
   const routes = routesByRef.get(ref) || [];
-  const labels = routes.map((r) => directionLabel(r.name)).filter(Boolean);
-  return labels.length ? labels.join(" ↔ ") : "";
+  if (!routes.length) return "";
+  // One symmetric name per line: "Fátima - Tendillas", never both directions.
+  return directionLabel(routes[0].name).replace(/\s*->\s*/g, " - ");
 }
 
 function directionLabel(routeName) {
