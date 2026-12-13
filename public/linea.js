@@ -8,6 +8,15 @@ const LANE_POLL_MS = 15000;
 const LANE_ALERTS_POLL_MS = 60000;
 const LANE_MOVING_MIN_MS = 1; // m/s: at or above this a bus counts as moving
 
+// Motion tuning. The marker travels the whole poll interval, so it never
+// jumps in a burst. The window keeps the projection on the same branch of the
+// route: a small step back, a full step forward.
+const LANE_MOTION_BACK_M = 30; // metres behind the last fix we still accept
+const LANE_MOTION_FWD_M = 260; // metres ahead of the last fix we still accept
+const LANE_MOTION_MAX_OFF_M = 30; // lateral offset above this keeps the anchor
+const LANE_MOTION_MIN_STEP_MS = 1500; // never animate faster than this
+const LANE_MOTION_MAX_STEP_MS = 30000; // never animate slower than this
+
 // Same-origin /api first. The absolute Vercel origin is the fallback.
 const LANE_API_BASES = ["", "https://cordoboard.vercel.app"];
 let laneWorkingBase = -1;
@@ -79,6 +88,88 @@ function laneMetersBetween(lat1, lon1, lat2, lon2) {
   return Math.sqrt(dLat * dLat + dLon * dLon);
 }
 
+// One direction of a line is a path: the traced points in travel order with
+// the running distance along them. The points come from several OSM ways, so
+// the path can touch the same street twice. The distance along the path is
+// what tells the two apart.
+function laneBuildPath(direction) {
+  if (direction.path) return direction.path;
+  const points = [];
+  for (const segment of direction.segments || []) {
+    for (const point of segment) {
+      const last = points[points.length - 1];
+      if (!last || last[0] !== point[0] || last[1] !== point[1]) {
+        points.push([point[0], point[1]]);
+      }
+    }
+  }
+  const cum = [0];
+  for (let i = 1; i < points.length; i += 1) {
+    const d = laneMetersBetween(
+      points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]
+    );
+    cum.push(cum[i - 1] + d);
+  }
+  direction.path = { points, cum, length: cum[cum.length - 1] || 0 };
+  return direction.path;
+}
+
+// Project a fix onto the path. Only the part of the path near the last known
+// position is searched, so a route that reuses a street keeps its branch.
+// A near value of null searches the whole path. Returns the distance along
+// the path and the distance to the path.
+function laneProjectOnPath(path, lat, lon, near) {
+  const { points, cum } = path;
+  if (points.length < 2) return null;
+  const lo = near == null ? 0 : Math.max(0, near - LANE_MOTION_BACK_M);
+  const hi = near == null
+    ? cum[cum.length - 1]
+    : Math.min(cum[cum.length - 1], near + LANE_MOTION_FWD_M);
+  let best = null;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    if (cum[i] > hi) break;
+    if (cum[i + 1] < lo) continue;
+    const [aLat, aLon] = points[i];
+    const [bLat, bLon] = points[i + 1];
+    const kx = 111320 * Math.cos((lat * Math.PI) / 180);
+    const ax = (aLon - lon) * kx;
+    const ay = (aLat - lat) * 111320;
+    const bx = (bLon - lon) * kx;
+    const by = (bLat - lat) * 111320;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let t = 0;
+    if (len2 > 1e-9) t = Math.max(0, Math.min(1, (-ax * dx - ay * dy) / len2));
+    const off = Math.hypot(ax + t * dx, ay + t * dy);
+    if (!best || off < best.off) {
+      best = { off, along: cum[i] + t * (cum[i + 1] - cum[i]) };
+    }
+  }
+  return best;
+}
+
+// The point of the path at a distance along it.
+function lanePointAt(path, along) {
+  const { points, cum } = path;
+  if (points.length === 0) return null;
+  if (points.length === 1) return points[0];
+  const s = Math.max(0, Math.min(cum[cum.length - 1], along));
+  let lo = 0;
+  let hi = cum.length - 1;
+  while (lo < hi - 1) {
+    const mid = (lo + hi) >> 1;
+    if (cum[mid] <= s) lo = mid;
+    else hi = mid;
+  }
+  const span = cum[lo + 1] - cum[lo];
+  const t = span > 0 ? (s - cum[lo]) / span : 0;
+  return [
+    points[lo][0] + (points[lo + 1][0] - points[lo][0]) * t,
+    points[lo][1] + (points[lo + 1][1] - points[lo][1]) * t,
+  ];
+}
+
 // Nearest stop of one direction by distance to the stop point.
 function laneNearestStopIndex(direction, lat, lon) {
   const stops = direction.stops || [];
@@ -94,33 +185,65 @@ function laneNearestStopIndex(direction, lat, lon) {
   return { index: best, distance: bestDist };
 }
 
-// Nearest stop along the drawn geometry, not only at the stop points.
-function laneNearestPointOnDirection(direction, lat, lon) {
-  const points = direction.points || [];
-  let best = -1;
-  let bestDist = Infinity;
-  for (let i = 0; i < points.length; i += 1) {
-    const d = laneMetersBetween(lat, lon, points[i][0], points[i][1]);
-    if (d < bestDist) {
-      bestDist = d;
-      best = i;
-    }
-  }
-  return { index: best, distance: bestDist };
-}
-
-// The direction whose geometry passes closest to the bus position.
-function laneClosestDirection(lat, lon) {
-  let best = null;
-  let bestDist = Infinity;
+// Track the bus against every direction of the line.
+// Each direction keeps its own chain of projected positions along its path.
+// The two directions of a line share the same streets, so the position alone
+// cannot tell them apart. The chain can: the right direction keeps moving
+// forward along its path, the wrong one sticks or runs backwards.
+// Returns the direction and the position of the fix along its path.
+function laneTrackDirections(entry, lat, lon) {
+  if (!entry.chains) entry.chains = new Map();
+  let travel = 0;
   for (const direction of laneDirections) {
-    const near = laneNearestPointOnDirection(direction, lat, lon);
-    if (near.distance < bestDist) {
-      bestDist = near.distance;
+    const path = laneBuildPath(direction);
+    let chain = entry.chains.get(direction);
+    if (!chain) {
+      chain = { anchor: null, along: null, back: 0, offset: 0, maxOffset: 0, stuck: false };
+      entry.chains.set(direction, chain);
+    }
+    const proj = laneProjectOnPath(path, lat, lon, chain.anchor);
+    if (!proj) continue;
+    if (chain.along != null) {
+      const step = proj.along - chain.along;
+      if (step < -1) chain.back += 1;
+      if (step > travel) travel = step;
+    }
+    // A fix far from the path does not move the chain. The chain keeps its
+    // place, so the next fix is searched from the same branch.
+    if (proj.off <= LANE_MOTION_MAX_OFF_M) {
+      chain.previous = chain.along;
+      chain.along = proj.along;
+      chain.anchor = proj.along;
+    }
+    chain.offset = proj.off;
+    if (proj.off > chain.maxOffset) chain.maxOffset = proj.off;
+  }
+  // A chain that stops moving forward while the bus drives on is the wrong
+  // path. The bus is still going, so that path is finished.
+  for (const direction of laneDirections) {
+    const chain = entry.chains.get(direction);
+    if (!chain) continue;
+    chain.stuck = travel > 20 && chain.along != null && chain.previous != null
+      ? chain.along - chain.previous < 5
+      : false;
+  }
+  let best = null;
+  let bestScore = Infinity;
+  for (const direction of laneDirections) {
+    const chain = entry.chains.get(direction);
+    if (!chain) continue;
+    const score = (chain.stuck ? 1000000 : 0) +
+      chain.back * 1000 +
+      chain.offset * 3 +
+      chain.maxOffset;
+    if (score < bestScore) {
+      bestScore = score;
       best = direction;
     }
   }
-  return best;
+  if (!best) return null;
+  const chain = entry.chains.get(best);
+  return { direction: best, from: chain.previous, to: chain.along, offset: chain.offset };
 }
 
 // The next stop of the direction: the nearest stop, then the one after it.
@@ -158,7 +281,6 @@ async function laneLoadRoutes() {
         colour: route.colour || laneColour,
         stops: route.stops || [],
         segments: route.segments || [],
-        points: (route.segments || []).flat(),
       };
       laneDirections.push(direction);
       for (const segment of direction.segments) {
@@ -292,6 +414,63 @@ function laneRenderBuses(buses) {
   laneLiveList.innerHTML = html;
 }
 
+// Move the marker to a new fix over the whole poll interval.
+// When the direction route is known, the marker travels along its polyline:
+// both fixes are projected onto the path and the marker slides by distance
+// along the path. Without a route, or when the projection fails, the marker
+// moves in a straight line over the same interval.
+// The two positions along the path come from the direction tracker, so the
+// marker and the tracker always agree on where the bus is.
+function laneMoveMarker(entry, toLat, toLon, direction, fromAlong, toAlong, routeOffset) {
+  const fromLat = entry.lat;
+  const fromLon = entry.lon;
+  entry.lat = toLat;
+  entry.lon = toLon;
+  if (entry.anim) {
+    cancelAnimationFrame(entry.anim);
+    entry.anim = 0;
+  }
+
+  const duration = Math.max(
+    LANE_MOTION_MIN_STEP_MS,
+    Math.min(LANE_MOTION_MAX_STEP_MS, LANE_POLL_MS)
+  );
+  const start = performance.now();
+
+  // Try to move along the route polyline.
+  // The first fix has no previous position on the path. A route can reuse a
+  // street, so the nearest point of the path is not enough to tell the
+  // branches apart. The first move goes in a straight line.
+  // A fix that sits far from the route also goes in a straight line: the
+  // route does not know where the bus is there.
+  let path = null;
+  let startAlong = null;
+  let endAlong = null;
+  if (direction && fromAlong != null && toAlong != null && routeOffset <= LANE_MOTION_MAX_OFF_M) {
+    path = laneBuildPath(direction);
+    startAlong = fromAlong;
+    endAlong = toAlong;
+  }
+
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    let lat;
+    let lon;
+    if (path) {
+      const point = lanePointAt(path, startAlong + (endAlong - startAlong) * t);
+      lat = point[0];
+      lon = point[1];
+    } else {
+      lat = fromLat + (toLat - fromLat) * t;
+      lon = fromLon + (toLon - fromLon) * t;
+    }
+    entry.marker.setLatLng([lat, lon]);
+    if (t < 1) entry.anim = requestAnimationFrame(step);
+    else entry.anim = 0;
+  };
+  entry.anim = requestAnimationFrame(step);
+}
+
 function laneUpdateVehicles(feed) {
   const buses = [];
   const seen = new Set();
@@ -305,7 +484,17 @@ function laneUpdateVehicles(feed) {
     const moving = speed != null && speed >= LANE_MOVING_MIN_MS;
     seen.add(vehicleId);
 
-    const direction = laneClosestDirection(lat, lon);
+    let entry = laneMarkers.get(vehicleId);
+    if (!entry) {
+      const marker = L.marker([lat, lon], { icon: laneBusIcon(moving ? "moving" : "stopped") })
+        .addTo(laneBusLayer);
+      entry = { marker, lat, lon, anim: 0, direction: null, chains: null };
+      laneMarkers.set(vehicleId, entry);
+    }
+
+    const tracked = laneTrackDirections(entry, lat, lon);
+    const direction = tracked ? tracked.direction : null;
+    entry.direction = direction;
     const next = direction ? laneNextStop(direction, lat, lon) : null;
     buses.push({
       vehicleId,
@@ -320,15 +509,10 @@ function laneUpdateVehicles(feed) {
       nextIndex: next ? next.index : null,
     });
 
-    let entry = laneMarkers.get(vehicleId);
-    if (!entry) {
-      const marker = L.marker([lat, lon], { icon: laneBusIcon(moving ? "moving" : "stopped") })
-        .addTo(laneBusLayer);
-      entry = { marker };
-      laneMarkers.set(vehicleId, entry);
-    }
-    entry.marker.setLatLng([lat, lon]);
     entry.marker.setIcon(laneBusIcon(moving ? "moving" : "stopped"));
+    laneMoveMarker(entry, lat, lon, direction,
+      tracked ? tracked.from : null, tracked ? tracked.to : null,
+      tracked ? tracked.offset : null);
   }
 
   for (const [vehicleId, entry] of laneMarkers) {
