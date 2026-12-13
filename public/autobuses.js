@@ -8,6 +8,44 @@ const POLL_MS = 12000;
 const ALERTS_POLL_MS = 60000;
 const MOVING_MIN_MS = 1; // m/s, about 4 km/h: below this a bus counts as stopped
 
+// The dashboard can run on Cloudflare (same-origin /api) or on GitHub Pages
+// (static only). In Spain the *.workers.dev and *.pages.dev zones are
+// often unreachable, so the API is also proxied on Vercel. Try the
+// same-origin first, then the alternatives; remember whichever answers.
+const API_BASES = [
+  "",
+  "https://cordoboard-api.vercel.app",
+  "https://cordoboard.pages.dev",
+  "https://cordoboard.cordoboard.workers.dev",
+];
+let workingApiBase = -1;
+
+async function fetchApi(path) {
+  const order = API_BASES.map((_, i) => i);
+  if (workingApiBase >= 0) {
+    order.splice(order.indexOf(workingApiBase), 1);
+    order.unshift(workingApiBase);
+  }
+  let lastError = null;
+  for (const idx of order) {
+    const base = API_BASES[idx];
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      const res = await fetch(base + path, { cache: "no-store", signal: controller.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      workingApiBase = idx;
+      return data;
+    } catch (err) {
+      lastError = err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastError || new Error("all API bases failed");
+}
+
 const map = L.map("map").setView([37.888, -4.779], 13);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
@@ -99,7 +137,7 @@ function selectRef(ref) {
 
 async function loadRoutes() {
   try {
-    const res = await fetch("/routes.json");
+    const res = await fetch("routes.json");
     if (!res.ok) throw new Error("HTTP " + res.status);
     const routes = await res.json();
     for (const route of routes) {
@@ -235,9 +273,7 @@ function updateVehicles(feed) {
 async function pollVehicles() {
   const el = document.getElementById("st-updated");
   try {
-    const res = await fetch("/api/vehicleposition", { cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const feed = await res.json();
+    const feed = await fetchApi("/api/vehicleposition");
     updateVehicles(feed);
     const ts = Number(feed.header && feed.header.timestamp);
     if (ts) {
@@ -264,9 +300,7 @@ function translationText(node) {
 async function pollAlerts() {
   const list = document.getElementById("alerts-list");
   try {
-    const res = await fetch("/api/alert", { cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const feed = await res.json();
+    const feed = await fetchApi("/api/alert");
     const alerts = (feed.entity || []).map((e) => e.alert).filter(Boolean);
     if (!alerts.length) {
       list.innerHTML = `<p class="note">Sin avisos activos.</p>`;
