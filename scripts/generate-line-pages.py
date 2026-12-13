@@ -137,7 +137,15 @@ def render_page(ref, directions, colour):
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 21 V11 a8 8 0 0 1 16 0 V21" stroke="#b34a24" stroke-width="2"/><path d="M8.5 21 V12 a3.5 3.5 0 0 1 7 0 V21" stroke="#12594f" stroke-width="1.6"/></svg>
       <span class="brand-name">Cordo<em>board</em></span>
     </a>
-    <nav><a href="../autobuses">Autobuses</a></nav>
+    <form class="board-search" role="search" onsubmit="return false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20 L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="board-search-input" type="search" placeholder="Buscar paneles: autobuses, tráfico, clima…" aria-label="Buscar paneles">
+      <kbd>/</kbd>
+    </form>
+    <nav><a href="../">Paneles</a><a href="../autobuses">Autobuses</a></nav>
   </header>
   <div class="lane-top">
     <a class="lane-back" href="../autobuses">&#8592; Volver a los autobuses</a>
@@ -164,6 +172,7 @@ def render_page(ref, directions, colour):
         <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
         <span class="lane-live-updated" id="lane-live-updated"></span>
       </div>
+      <a class="lane-next-stop-link" id="next-stop-anchor" href="#next-stop" hidden>Ir a la siguiente parada</a>
       <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
     </section>
 
@@ -187,6 +196,7 @@ def render_page(ref, directions, colour):
 
   <script src="{LEAFLET_JS}"
           integrity="{LEAFLET_JS_INTEGRITY}" crossorigin=""></script>
+  <script src="../boards.js" defer></script>
   <script src="../linea.js" defer></script>
 </body>
 </html>

@@ -241,6 +241,21 @@ function selectBus(vehicleId) {
   selectedBusId = vehicleId;
   const entry = markers.get(vehicleId);
   if (entry && entry.data) renderBusPanel(entry.data);
+  if (window.innerWidth < 900) {
+    const busPanel = document.getElementById("bus-panel");
+    if (busPanel) busPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function showLineToast(text) {
+  const el = document.getElementById("line-toast");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add("visible");
+  if (el._hideTimer) clearTimeout(el._hideTimer);
+  el._hideTimer = setTimeout(() => {
+    el.classList.remove("visible");
+  }, 2500);
 }
 
 function selectRef(ref) {
@@ -252,6 +267,9 @@ function selectRef(ref) {
       for (const line of route.polylines) bounds.extend(line.getBounds());
     }
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.05));
+    showLineToast("Mostrando línea " + ref);
+  } else {
+    showLineToast("Mostrando todas las líneas");
   }
 }
 
@@ -400,7 +418,7 @@ function updateVehicles(feed) {
       `<a class="line-chip" href="autobuses/${esc(ref)}" title="Ver línea ${esc(ref)}" aria-label="Ver página de la línea ${esc(ref)}" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</a>` +
       `<div class="line-info">`;
     if (terminals) inner += `<div class="line-terminals">${esc(terminals)}</div>`;
-    inner += `<div class="line-state ${agg.total > 0 ? "open" : "closed"}">${agg.total > 0 ? "Abierta ahora" : "Cerrada ahora"}</div>`;
+    inner += `<div class="line-state ${agg.total > 0 ? "open" : "closed"}">${agg.total > 0 ? "●" : "◌"} ${agg.total > 0 ? "Abierta ahora" : "Cerrada ahora"}</div>`;
     inner += `</div>` +
       `<div class="line-counts">` +
         `<div class="line-count"><span class="line-count-num">${agg.total}</span><span class="line-count-lbl">total</span></div>` +

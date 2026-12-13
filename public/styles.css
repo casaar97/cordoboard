@@ -280,21 +280,21 @@ footer.site {
 @media (max-width: 900px) { #map { height: 480px; } }
 
 /* Stops toggle switch */
-.switch { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
+.switch { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; min-height: 44px; }
 .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
 .switch .track {
-  width: 38px; height: 22px; border-radius: 999px;
+  width: 44px; height: 26px; border-radius: 999px;
   background: #ddd2c0; position: relative; transition: background 0.15s;
   flex: none;
 }
 .switch .track::after {
   content: "";
   position: absolute; top: 3px; left: 3px;
-  width: 16px; height: 16px; border-radius: 50%;
+  width: 20px; height: 20px; border-radius: 50%;
   background: #fffdf8; transition: left 0.15s;
 }
 .switch input:checked + .track { background: var(--teal); }
-.switch input:checked + .track::after { left: 19px; }
+.switch input:checked + .track::after { left: 21px; }
 .switch input:focus-visible + .track { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 /* Line list component */
@@ -424,9 +424,32 @@ ol.journey li.next .next-kind {
   box-shadow: 0 1px 4px rgba(36,26,18,0.45);
   font-size: 11px; font-weight: 700; text-align: center;
 }
-.bus-marker.stopped { background: var(--c, #666); color: #fff; }
+.bus-marker.stopped { background: var(--c, #666); color: #fff; border-radius: 5px; }
 .bus-marker.unknown { background: var(--c, #666); color: #fff; border-style: dashed; }
 .leaflet-div-icon { background: transparent; border: none; }
+
+/* Toast for selection feedback */
+.line-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 1100;
+  white-space: nowrap;
+}
+.line-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
 
 /* Responsive: stats band and line list */
 @media (max-width: 640px) {

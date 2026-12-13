@@ -220,11 +220,13 @@ function laneMarkNextStops(buses) {
   document.querySelectorAll(".lane-stop.is-next-stop").forEach((li) => {
     li.classList.remove("is-next-stop");
     li.style.removeProperty("--c");
+    li.removeAttribute("id");
     const tag = li.querySelector(".next-stop-tag");
     if (tag) tag.remove();
   });
   const sections = [...document.querySelectorAll(".lane-direction")];
   const marked = new Set();
+  let firstMarked = null;
   for (const bus of buses) {
     if (bus.nextDirIndex == null || bus.nextIndex == null) continue;
     const key = `${bus.nextDirIndex}:${bus.nextIndex}`;
@@ -239,6 +241,16 @@ function laneMarkNextStops(buses) {
     tag.className = "next-stop-tag";
     tag.textContent = "siguiente parada";
     li.appendChild(tag);
+    if (!firstMarked) firstMarked = li;
+  }
+  // Anchor: id on the first next stop (no auto-scroll).
+  document.querySelectorAll("[id='next-stop']").forEach((el) => el.removeAttribute("id"));
+  const anchor = document.getElementById("next-stop-anchor");
+  if (firstMarked) {
+    firstMarked.id = "next-stop";
+    if (anchor) anchor.hidden = false;
+  } else if (anchor) {
+    anchor.hidden = true;
   }
 }
 

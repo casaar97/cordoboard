@@ -66,7 +66,7 @@
         <p class="note">Pulsa una línea para aislar su trazado. «En marcha»: velocidad de al menos 3,6 km/h. El sentido se estima por proximidad al trazado de cada dirección.</p>
       </section>
 
-      <section class="panel">
+      <section class="panel" id="bus-panel">
         <h2>Bus seleccionado</h2>
         <div id="bus-panel-body">
           <p class="note">Pulsa un autobús en el mapa para ver su parada anterior, la más cercana y la siguiente.</p>
@@ -96,6 +96,8 @@
     Posiciones: AUCORSA GTFS Realtime (datos abiertos).
     Mapa, líneas y paradas: © OpenStreetMap contributors.
   </footer>
+
+  <div id="line-toast" class="line-toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>

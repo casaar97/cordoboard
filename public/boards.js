@@ -23,6 +23,14 @@ function filterBoards(query) {
   return visible;
 }
 
+// Compute the path to the landing page from the current URL.
+// On the landing it is "./". On /autobuses.html it is "./". On /autobuses/<ref> it is "../".
+function homePath() {
+  const path = location.pathname.replace(/\/+$/, "");
+  if (path.endsWith("/autobuses") || /\/autobuses\/[^/]+$/.test(path)) return "../";
+  return "./";
+}
+
 if (searchInput) {
   const params = new URLSearchParams(location.search);
   const isLanding = Boolean(document.querySelector(".board-card"));
@@ -38,7 +46,7 @@ if (searchInput) {
       const first = document.querySelector(".board-card:not([style*='none'])");
       if (first && first.getAttribute("href")) location.href = first.getAttribute("href");
     } else {
-      location.href = "./?q=" + encodeURIComponent(searchInput.value);
+      location.href = homePath() + "?q=" + encodeURIComponent(searchInput.value);
     }
   });
   document.addEventListener("keydown", (event) => {
@@ -58,17 +66,24 @@ if (liveCount) {
     () => fetch("https://cordoboard.vercel.app/api/vehicleposition", { cache: "no-store" }),
   ];
   (async () => {
+    let anyOk = false;
     for (const attempt of tries) {
       try {
         const res = await attempt();
         if (!res.ok) continue;
+        anyOk = true;
         const feed = await res.json();
         const count = (feed.entity || []).length;
         if (count > 0) {
           liveCount.textContent = `${count} autobuses en servicio ahora mismo`;
           return;
         }
+        liveCount.textContent = "Sin autobuses en servicio ahora";
+        return;
       } catch (err) { /* try next source */ }
+    }
+    if (!anyOk) {
+      liveCount.textContent = "No se pudo cargar el conteo en directo";
     }
   })();
 }
