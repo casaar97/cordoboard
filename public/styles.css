@@ -360,6 +360,7 @@ footer.site {
   padding: 0.3rem 0.8rem; cursor: pointer; font: inherit; font-size: var(--fs-sm); margin-bottom: 0.6rem;
 }
 .clear-btn:hover { border-color: var(--terracotta); }
+a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.4rem; }
 .note { color: var(--muted); font-size: var(--fs-sm); margin: 0.6rem 0 0; }
 
 /* Selected bus + stops journey */

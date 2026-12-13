@@ -184,6 +184,11 @@ function applyRouteStyles() {
     }
   }
   document.getElementById("clear-selection").hidden = !selectedRef;
+  const viewLine = document.getElementById("view-line");
+  if (viewLine) {
+    viewLine.hidden = !selectedRef;
+    if (selectedRef) viewLine.setAttribute("href", `autobuses/${selectedRef}`);
+  }
   document.querySelectorAll("#lines-body .line-row").forEach((el) => {
     el.classList.toggle("selected", el.dataset.ref === selectedRef);
   });
