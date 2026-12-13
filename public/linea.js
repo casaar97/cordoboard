@@ -405,15 +405,29 @@ async function lanePollAlerts() {
       laneAlerts.innerHTML = '<p class="lane-note">Sin avisos en esta línea.</p>';
       return;
     }
+    const EFFECT_ES = {
+      NO_SERVICE: "Sin servicio", REDUCED_SERVICE: "Servicio reducido",
+      SIGNIFICANT_DELAYS: "Retrasos importantes", DETOUR: "Desvío",
+      ADDITIONAL_SERVICE: "Servicio adicional", MODIFIED_SERVICE: "Servicio modificado",
+      STOP_MOVED: "Parada trasladada", OTHER_EFFECT: "Incidencia", UNKNOWN_EFFECT: "Incidencia",
+    };
     laneAlerts.innerHTML = alerts
       .map((alert) => {
         const title = laneTranslation(alert.headerText) || "Aviso de servicio";
         const body = laneTranslation(alert.descriptionText);
-        return (
-          `<article class="lane-alert"><h3 class="lane-alert-title">${laneEsc(title)}</h3>` +
-          (body ? `<p class="lane-alert-text">${laneEsc(body)}</p>` : "") +
-          `</article>`
-        );
+        const effect = EFFECT_ES[alert.effect] || "";
+        let html =
+          `<article class="lane-alert"><div class="lane-alert-head">` +
+          `<span class="lane-badge lane-alert-badge" style="background:${laneColour};color:${laneTextColour(laneColour)}">${laneEsc(laneRef)}</span>` +
+          `<h3 class="lane-alert-title">${laneEsc(title)}</h3>`;
+        if (effect) html += `<span class="lane-alert-effect">${laneEsc(effect)}</span>`;
+        html += `</div>`;
+        if (body) {
+          html += body.length > 180
+            ? `<details class="lane-alert-more"><summary>Ver detalle</summary><p class="lane-alert-text">${laneEsc(body)}</p></details>`
+            : `<p class="lane-alert-text">${laneEsc(body)}</p>`;
+        }
+        return html + `</article>`;
       })
       .join("");
   } catch (err) {

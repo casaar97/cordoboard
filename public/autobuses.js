@@ -498,11 +498,31 @@ async function pollAlerts() {
     if (!alerts.length) {
       list.innerHTML = `<p class="note">Sin avisos activos.</p>`;
     } else {
+      const EFFECT_ES = {
+        NO_SERVICE: "Sin servicio", REDUCED_SERVICE: "Servicio reducido",
+        SIGNIFICANT_DELAYS: "Retrasos importantes", DETOUR: "Desvío",
+        ADDITIONAL_SERVICE: "Servicio adicional", MODIFIED_SERVICE: "Servicio modificado",
+        STOP_MOVED: "Parada trasladada", OTHER_EFFECT: "Incidencia", UNKNOWN_EFFECT: "Incidencia",
+      };
       list.innerHTML = alerts.map((alert) => {
         const title = translationText(alert.headerText) || "Aviso de servicio";
         const body = translationText(alert.descriptionText);
-        return `<div class="alert-item"><b>${esc(title)}</b>` +
-          (body ? `<span>${esc(body)}</span>` : "") + `</div>`;
+        const routeEntity = (alert.informedEntity || []).find((e) => e.routeId);
+        const routeId = routeEntity ? String(routeEntity.routeId) : "";
+        const effect = EFFECT_ES[alert.effect] || "";
+        let html = `<article class="alert-card"><div class="alert-head">`;
+        if (routeId) {
+          html += `<span class="alert-route-chip" style="background:${esc(routeColour(routeId))};color:${textColourFor(routeColour(routeId))}">${esc(routeId)}</span>`;
+        }
+        html += `<b class="alert-title">${esc(title)}</b>`;
+        if (effect) html += `<span class="alert-effect">${esc(effect)}</span>`;
+        html += `</div>`;
+        if (body) {
+          html += body.length > 180
+            ? `<details class="alert-more"><summary>Ver detalle</summary><p class="alert-desc">${esc(body)}</p></details>`
+            : `<p class="alert-desc">${esc(body)}</p>`;
+        }
+        return html + `</article>`;
       }).join("");
     }
     alertsLastOk = true;

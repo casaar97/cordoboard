@@ -335,23 +335,63 @@
 }
 
 .lane-alert {
-  border-top: 1px solid var(--line);
-  padding: 0.6rem 0;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--terracotta);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 0.75rem 0.85rem;
+  margin-top: 0.6rem;
 }
-.lane-alert:first-child { border-top: 0; padding-top: 0; }
+.lane-alert:first-child { margin-top: 0; }
+
+.lane-alert-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+.lane-alert-badge {
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  min-width: 2.2rem;
+  height: 1.6rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  border: none;
+}
 
 .lane-alert-title {
   font-family: inherit;
   font-weight: 600;
   font-size: var(--fs-sm);
-  margin: 0 0 0.2rem;
+  margin: 0;
+}
+
+.lane-alert-effect {
+  margin-left: auto;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--terracotta-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .lane-alert-text {
-  margin: 0;
+  margin: 0.45rem 0 0;
   font-size: var(--fs-sm);
   color: #5d4238;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
+
+.lane-alert-more summary {
+  margin-top: 0.45rem;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--teal);
+  cursor: pointer;
+}
+
+.lane-alert-more[open] .lane-alert-text { -webkit-line-clamp: unset; }
 
 .lane-site {
   max-width: 1100px;
