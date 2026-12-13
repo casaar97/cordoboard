@@ -172,7 +172,6 @@ def render_page(ref, directions, colour):
         <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
         <span class="lane-live-updated" id="lane-live-updated"></span>
       </div>
-      <a class="lane-next-stop-link" id="next-stop-anchor" href="#next-stop" hidden>Ir a la siguiente parada</a>
       <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
     </section>
 

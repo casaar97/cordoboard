@@ -368,15 +368,4 @@
   .lane-map .leaflet-control-attribution { font-size: 9px; }
 }
 
-/* Anchor button to jump to the next stop */
-.lane-next-stop-link {
-  display: block;
-  margin-top: 0.75rem;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--terracotta-dark);
-  text-decoration: none;
-  border-bottom: 1px solid var(--terracotta);
-}
-.lane-next-stop-link:hover { color: var(--terracotta); }
-.lane-next-stop-link[hidden] { display: none; }
+
