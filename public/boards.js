@@ -73,7 +73,7 @@ if (liveCount) {
         if (!res.ok) continue;
         anyOk = true;
         const feed = await res.json();
-        const count = (feed.entity || []).length;
+        const count = (feed.entity || []).filter((e) => e.vehicle).length;
         if (count > 0) {
           liveCount.textContent = `${count} autobuses en servicio ahora mismo`;
           return;

@@ -412,10 +412,9 @@ function updateVehicles(feed) {
     row.className = "line-row" + (ref === selectedRef ? " selected" : "");
     row.dataset.ref = ref;
     row.tabIndex = 0;
-    row.setAttribute("role", "button");
-    row.setAttribute("aria-pressed", ref === selectedRef ? "true" : "false");
+    row.setAttribute("aria-label", "Línea " + ref);
     let inner =
-      `<a class="line-chip" href="autobuses/${esc(ref)}" title="Ver línea ${esc(ref)}" aria-label="Ver página de la línea ${esc(ref)}" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</a>` +
+      `<span class="line-chip" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</span>` +
       `<div class="line-info">`;
     if (terminals) inner += `<div class="line-terminals">${esc(terminals)}</div>`;
     inner += `<div class="line-state ${agg.total > 0 ? "open" : "closed"}">${agg.total > 0 ? "●" : "◌"} ${agg.total > 0 ? "Abierta ahora" : "Cerrada ahora"}</div>`;
@@ -426,7 +425,7 @@ function updateVehicles(feed) {
         `<a class="line-view-btn" href="autobuses/${esc(ref)}" aria-label="Ver página de la línea ${esc(ref)}" style="background:${esc(colour)};color:${textCol}">Ver</a>` +
       `</div>`;
     row.innerHTML = inner;
-    row.querySelectorAll(".line-chip, .line-view-btn").forEach((el) =>
+    row.querySelectorAll(".line-view-btn").forEach((el) =>
       el.addEventListener("click", (e) => e.stopPropagation())
     );
     row.addEventListener("click", () => selectRef(ref === selectedRef ? null : ref));
@@ -448,12 +447,18 @@ function updateVehicles(feed) {
 }
 
 function updateLiveClock() {
-  const el = document.getElementById("live-clock");
-  if (!el) return;
-  el.textContent = new Intl.DateTimeFormat("es-ES", {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-GB", {
     hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit",
     timeZone: "Europe/Madrid",
-  }).format(new Date());
+  }).formatToParts(now);
+  const get = (type) => (parts.find((p) => p.type === type) || {}).value || "00";
+  const h = document.getElementById("clock-h");
+  const m = document.getElementById("clock-m");
+  const s = document.getElementById("clock-s");
+  if (h) h.textContent = get("hour").padStart(2, "0");
+  if (m) m.textContent = get("minute").padStart(2, "0");
+  if (s) s.textContent = get("second").padStart(2, "0");
 }
 
 async function pollVehicles() {
@@ -483,6 +488,8 @@ function translationText(node) {
   return es ? es.text || "" : "";
 }
 
+let alertsLastOk = true;
+
 async function pollAlerts() {
   const list = document.getElementById("alerts-list");
   try {
@@ -490,15 +497,18 @@ async function pollAlerts() {
     const alerts = (feed.entity || []).map((e) => e.alert).filter(Boolean);
     if (!alerts.length) {
       list.innerHTML = `<p class="note">Sin avisos activos.</p>`;
-      return;
+    } else {
+      list.innerHTML = alerts.map((alert) => {
+        const title = translationText(alert.headerText) || "Aviso de servicio";
+        const body = translationText(alert.descriptionText);
+        return `<div class="alert-item"><b>${esc(title)}</b>` +
+          (body ? `<span>${esc(body)}</span>` : "") + `</div>`;
+      }).join("");
     }
-    list.innerHTML = alerts.map((alert) => {
-      const title = translationText(alert.headerText) || "Aviso de servicio";
-      const body = translationText(alert.descriptionText);
-      return `<div class="alert-item"><b>${esc(title)}</b>` +
-        (body ? `<span>${esc(body)}</span>` : "") + `</div>`;
-    }).join("");
+    alertsLastOk = true;
   } catch (err) {
+    alertsLastOk = false;
+    list.innerHTML = `<p class="note lane-error">No se pudieron cargar los avisos.</p>`;
     console.warn(err);
   }
 }

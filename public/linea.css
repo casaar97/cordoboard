@@ -31,9 +31,9 @@
   justify-content: center;
   min-width: 3.4rem;
   padding: 0.25rem 0.7rem;
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 1.6rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
   border-radius: 8px;
   border: 1px solid var(--line);
@@ -42,8 +42,8 @@
 .lane-head-text { min-width: 0; }
 
 .lane-title {
-  font-family: "Fraunces", Georgia, serif;
-  font-weight: 500;
+  font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 600;
   font-size: var(--fs-section);
   letter-spacing: -0.015em;
   margin: 0;
@@ -76,8 +76,8 @@
 }
 
 .lane-h2 {
-  font-family: "Fraunces", Georgia, serif;
-  font-weight: 500;
+  font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 600;
   font-size: var(--fs-entry);
   letter-spacing: -0.01em;
   margin: 0 0 0.9rem;
@@ -96,6 +96,24 @@
 }
 .lane-error { color: var(--terracotta-dark); }
 
+.lane-retry-btn {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--terracotta);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--terracotta-dark);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lane-retry-btn:hover {
+  background: var(--paper);
+}
+
 /* Live buses */
 .lane-live-meta {
   display: flex;
@@ -106,13 +124,29 @@
 }
 
 .lane-live-count {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 1.15rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .lane-live-updated {
   font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.lane-live-status {
+  font-weight: 600;
+}
+
+.lane-live-status-open {
+  color: var(--teal);
+}
+
+.lane-live-status-closed {
+  color: var(--muted);
+}
+
+.lane-live-sep {
   color: var(--muted);
 }
 
@@ -200,8 +234,8 @@
 .lane-direction { min-width: 0; }
 
 .lane-direction-title {
-  font-family: "Fraunces", Georgia, serif;
-  font-weight: 500;
+  font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 600;
   font-size: var(--fs-base);
   margin: 0 0 0.7rem;
 }
@@ -242,6 +276,7 @@
 }
 
 .lane-stop.is-next-stop .lane-dot { background: var(--c, var(--terracotta)); border-color: var(--c, var(--terracotta)); }
+.lane-stop.is-next-stop { scroll-margin-top: 72px; }
 .next-stop-tag {
   margin-left: 0.5rem;
   font-size: var(--fs-meta);

@@ -185,8 +185,13 @@ async function laneLoadRoutes() {
     console.warn("routes.json unavailable", err);
     if (laneMapEl) {
       const note = document.createElement("p");
-      note.className = "lane-note";
-      note.textContent = "No se pudo cargar el trazado de la línea.";
+      note.className = "lane-note lane-error";
+      note.innerHTML = "No se pudo cargar el trazado de la línea. " +
+        '<button type="button" class="lane-retry-btn">Reintentar</button>';
+      const retryBtn = note.querySelector("button");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => window.location.reload());
+      }
       laneMapEl.parentNode.insertBefore(note, laneMapEl);
     }
   }
@@ -274,7 +279,7 @@ function laneRenderBuses(buses) {
         `<article class="lane-bus${bus.moving ? " moving" : ""}">` +
         `<div class="lane-bus-head">` +
         `<span class="lane-bus-id">Bus ${laneEsc(bus.vehicleId)}</span>` +
-        `<span class="lane-bus-state">${bus.moving ? "En marcha" : "Parado"}</span>` +
+        `<span class="lane-bus-state">${bus.moving ? "▶ En marcha" : "■ Parado"}</span>` +
         `</div>` +
         `<dl class="lane-bus-meta">` +
         `<div><dt>Velocidad</dt><dd>${laneEsc(speed)}</dd></div>` +
@@ -338,7 +343,14 @@ function laneUpdateVehicles(feed) {
 
   const movingCount = buses.filter((bus) => bus.moving).length;
   if (laneLiveSummary) {
-    laneLiveSummary.textContent = `${buses.length ? "Abierta ahora" : "Cerrada ahora"} · ${buses.length} en la línea · ${movingCount} en marcha`;
+    const statusClass = buses.length ? "lane-live-status-open" : "lane-live-status-closed";
+    const statusText = buses.length ? "Abierta ahora" : "Cerrada ahora";
+    laneLiveSummary.innerHTML =
+      `<span class="lane-live-status ${statusClass}">${statusText}</span>` +
+      `<span class="lane-live-sep">·</span>` +
+      `<span class="lane-live-total">${buses.length} en la línea</span>` +
+      `<span class="lane-live-sep">·</span>` +
+      `<span class="lane-live-moving">${movingCount} en marcha</span>`;
   }
   laneRenderBuses(buses);
 }
@@ -357,6 +369,9 @@ async function lanePollVehicles() {
         laneLiveUpdated.textContent = "Datos recibidos";
       }
       laneLiveUpdated.classList.remove("lane-error");
+    }
+    if (laneLiveSummary) {
+      laneLiveSummary.classList.remove("lane-error");
     }
   } catch (err) {
     if (laneLiveSummary) {
