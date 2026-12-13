@@ -9,14 +9,14 @@ Cordoboard makes Córdoba's public data legible as a set of focused city boards.
 The first board answers one local question: where are AUCORSA buses now, and which stops are near them?
 
 Use cal paper `#faf6ee`, ink `#241a12`, terracotta albero `#b34a24`, and azulejo teal `#12594f`.
-Use Fraunces 500 for headings and Inter 400 for body text.
+Use Public Sans throughout: 400 for body text and 600 for headings (owner decision, 2026-12-13, replacing the original Fraunces/Inter pairing).
 Use the existing double Mezquita arch SVG and repeating arch strip as the Córdoba signature.
 
 **Swap test:** a LiveBus logo would clash with the Mezquita arches, AUCORSA names, Córdoba stop names,
 and the board catalogue. These details make the product local rather than a generic transit dashboard.
 The arch motif comes from the Cordoboard brand SVG and Córdoba's Mezquita architecture.
 
-**Signature move:** selecting a bus places its nearest stop between the previous and next stops on its route.
+**Signature move:** on each line page, every live bus marks its next stop in the stops list, tagged with its bus number.
 The local route and stop data make this useful for Córdoba, not just visually distinctive.
 
 ## Reference and design rules
@@ -42,7 +42,7 @@ Apply the 13-rule pass:
 9. Keep open space between hero, boards, and dashboard sections.
 10. Balance wrapped hero headings.
 11. Remove labels that repeat visible status or destination.
-12. Keep Inter for body and Fraunces for all headings.
+12. Keep Public Sans for body and headings (one family).
 13. Use real Córdoba data and map geometry; do not add generated or stock imagery.
 
 ## Tokens
@@ -52,13 +52,11 @@ Keep the current palette, families, card and panel radius, map radius, and respo
 Use a small scale: meta, small, base, entry, section, and display.
 Use consistent spacing values from the current CSS; add no decorative shadows or gradients.
 
-Proposed token changes for a later implementation:
+Applied token changes (2026-12-13):
 
-- Change meta from `0.78rem` to `0.75rem` for a clear 12px step.
-- Change base from `0.9375rem` to `1rem` for a clear 16px reading size.
+- Meta is `0.75rem` and base is `1rem` (see `design/tokens.json`).
+- `--muted` is `#726657`; the board search radius is `8px`, not a pill.
 - Keep other sizes unless a rendered review finds a real wrapping or hierarchy problem.
-
-Do not make these changes in this documentation-only ticket.
 The existing CSS already provides warm surfaces, modest borders, focus outlines, and a compact type hierarchy.
 
 ## Components and states
@@ -70,20 +68,22 @@ The existing CSS already provides warm surfaces, modest borders, focus outlines,
   Keep the strip as a brand boundary, not a repeating decoration elsewhere.
 - **Board cards:** show the board name, concise purpose, and truthful live or upcoming status.
   Do not make upcoming boards look interactive.
-- **Stats:** use service count, moving count, active lines, stopped count, and a timestamp.
-  Keep data age visible; use an error state when fresh data is unavailable.
-- **Lines table:** retain route colour, bus count, and moving count. Selecting a line isolates its geometry.
-  Keep a clear action to restore all lines.
-- **Bus markers:** retain the current route-colour label markers as the legible baseline.
-  Candidate from LiveBus: side-profile SVG buses in route colours, with travel-direction orientation.
-  Trade-off: route colours improve recognition, but vehicle profiles need more map space and a reliable bearing.
-  Keep the current marker when direction is uncertain.
+- **Stats:** editorial band in a four-column grid (two columns on mobile) with service count, moving count, active lines and stopped count.
+  The live Europe/Madrid clock renders as three white panels (HH MM SS) with the data age below it; use an error state when fresh data is unavailable.
+- **Lines list:** rows with route-colour chip (plain span, not a link), the line name once in symmetric form (Fátima - Tendillas),
+  an En servicio / Sin servicio state with a glyph, and Total/Marcha column headers shown once above the counts.
+  Selecting a row isolates its geometry; the clear-selection action stays sticky while the list scrolls; the per-row Ver button is the only navigation to the line page.
+- **Bus markers:** numbered circles filled with the route colour and a white border on both boards.
+  Number colour follows luminance (dark on light route colours); stopped markers differ by shape, not colour alone.
+  Side-profile SVG buses stay deferred: they need more map space and a reliable bearing the feed does not provide.
 - **Stops toggle and layer:** keep the explicit toggle and existing OSM stops.
   Emphasize stops for the selected line; avoid drawing every stop at every zoom if the map becomes crowded.
-- **Selected-bus journey panel:** show previous, nearest, and next stop, plus distance to the nearest stop.
-  Keep speed, direction, and occupancy secondary to the stop sequence.
-- **Service alerts:** show the translated alert title first, then its description.
-  Show a clear empty state and the time of the last successful refresh.
+- **Selected-bus journey panel:** removed from the dashboard by owner decision. Bus details (line, direction, speed, occupancy) stay in the map popup.
+  Previous/nearest/next stop indication lives on the line pages, where each live bus marks its next stop in the stops list.
+- **Service alerts:** cards with a route-colour chip, translated title, a text effect label (Desvío, Retrasos…) and the description split into
+  its main message plus the suppressed-stops list (collapsed behind a count summary when long). Show a clear empty state and an error state after failed polls.
+- **Per-line pages:** generated static pages at `/autobuses/<ref>` (scripts/generate-line-pages.py): shared topbar, line map and stops,
+  live summary panels (Estado, En la línea, En marcha), live bus panels with inner data cells, next-stop marks tagged with the bus number, and line alerts.
 - **Future arrivals board:** show arrivals for one selected stop, with scheduled time and data freshness.
 - **Future planner board:** plan a direct trip or one transfer only when static schedules and route shapes are available.
 
@@ -104,8 +104,8 @@ Skip Vercel Insights and other analytics; they add no transit value.
 
 At **320px**, keep the brand and search on one row; hide the nav link and keyboard hint.
 Use 12px page gutters, one board card per row, and no horizontal scrolling.
-Show stats in two columns, then the line list, map, selected bus, and alerts.
-Keep the map controls reachable and retain a minimum map height of 420px.
+Show stats in two columns, then the map, the line list, and alerts.
+Keep the map controls reachable; dashboard map height is 280px at 320px (360px at 640px, 480px at 900px, 640px above).
 
 At **1440px**, cap the dashboard at 1400px and keep the 350px side column beside the map.
 Keep the landing content near 1100px. Allow the board grid to use available width without stretching cards.
@@ -117,21 +117,16 @@ Revisit this only with a free, reachable map source and a contrast review.
 
 ## Hosting and data constraints
 
-GitHub Pages serves static files only. The Actions snapshot refreshes `data/*.json` every five minutes.
-It is a resilient fallback, not real-time service.
-The AUCORSA GTFS Realtime JSON endpoints have no CORS headers, so browser requests need a proxy.
-Cloudflare `workers.dev` and `pages.dev` time out on the owner's Spanish Wi-Fi and mobile networks.
+Vercel is the only hosting (https://cordoboard.vercel.app, free Hobby plan): static output from `public/`
+plus serverless functions in `api/` proxying AUCORSA vehicle positions and alerts.
+The AUCORSA GTFS Realtime JSON endpoints have no CORS headers, so browser requests need that proxy;
+vehicleposition responses are field-pruned server-side and never carry license plates.
+Cloudflare and GitHub Pages deployments were removed on 2026-12-13 at the owner's request:
+`*.workers.dev` and `*.pages.dev` time out from Spanish networks, while `vercel.app` loads fine.
 
-**Recommendation:** serve the static site and same-origin API from an existing, free Vercel deployment.
-Use a serverless proxy for AUCORSA vehicle positions and alerts; retain the five-minute GitHub Pages snapshot
-as the static fallback. Do not make Cloudflare the primary route.
 Use only free platform features. Do not add a paid plan, paid map tiles, analytics, or a new account.
-Confirm that the existing Vercel project and free limits support this before implementation.
-The `vercel.app` domain is reachable in Spain according to the Orchestrator's 2026-12-13 check.
-
-Today, `worker/index.js` proxies GTFS Realtime and `public/autobuses.js` tries several API bases,
-then falls back to snapshots. Preserve that fallback if the API is unavailable.
-Do not use credentials in this design task.
+`public/autobuses.js` tries same-origin `/api` first, then the absolute Vercel origin.
+Do not use credentials in design tasks; API keys live only in environment variables, never in the repo.
 
 ## Prioritized backlog
 
@@ -140,9 +135,9 @@ not changes in this ticket.
 
 | Priority | Work | Files | Data source needed |
 |---|---|---|---|
-| P0 | Make the reachable, same-origin real-time proxy the primary API; retain honest snapshot and stale-data states. | `worker/index.js`, `public/autobuses.js`, `public/boards.js` | AUCORSA GTFS-RT vehicleposition and alert; no upstream CORS |
+| P0 | Same-origin real-time proxy as the primary API, with honest stale-data states (live on Vercel). | `api/vehicleposition.js`, `api/alert.js`, `public/autobuses.js`, `public/boards.js` | AUCORSA GTFS-RT vehicleposition and alert; no upstream CORS |
 | P0 | Keep line geometry and stop markers usable while official static data is unavailable. | `public/routes.json`, `public/autobuses.js`, `scripts/fetch-osm-routes.py` | OSM route relations and stops, already used today |
-| P1 | Import official route, trip, stop, shape, and schedule data; replace OSM approximations where coverage is better. | `scripts/import-gtfs-static.py` (new), `public/routes.json`, `public/autobuses.js` | AUCORSA/NAP GTFS static feed; requires NAP ApiKey |
+| P1 | Import official route, trip, stop, shape, and schedule data; replace OSM approximations where coverage is better. Import script ready and synthetic-tested, pending the real feed. | `scripts/import-gtfs-static.py`, `public/data.json` (output), `public/autobuses.js` | AUCORSA/NAP GTFS static feed; requires NAP ApiKey |
 | P1 | Add route-colour bus profiles and optional schedule interpolation with GPS correction. | `public/styles.css`, `public/autobuses.js`, `scripts/import-gtfs-static.py` | GTFS static shapes and schedules plus GTFS-RT vehicleposition |
 | P1 | Add per-stop arrivals after static stop times exist; preserve OSM stop data as fallback. | `public/autobuses.html`, `public/autobuses.js`, `public/styles.css` | GTFS static stops and stop_times; GTFS-RT vehicleposition; OSM stops today |
 | P2 | Add line and stop favourites, then follow-bus state in a shareable URL. | `public/autobuses.html`, `public/autobuses.js`, `public/styles.css` | Current GTFS-RT vehicleposition and OSM stops; no new feed for favourites |
@@ -150,13 +145,13 @@ not changes in this ticket.
 
 The official static feed is a dependency, not an assumed credential.
 Do not block the OSM-based v1 on access to the NAP ApiKey.
-The Vercel function adapter path remains undecided; `worker/index.js` documents the current API contract.
+The Vercel functions in `api/` are the current adapter; `api/vehicleposition.js` documents the current API contract.
 
 ## Review checklist
 
 - **Named references:** Mezquita arches use the Cordoboard mark and Córdoba architecture.
   Shared list/map selection and optional bus profiles cite LiveBus Córdoba.
-- **One-sentence signature:** selecting a bus places its nearest stop between the previous and next stops.
+- **One-sentence signature:** each live bus marks its next stop in the line's stops list, tagged with its bus number.
 - **Swap test:** the arch, AUCORSA names, Córdoba stops, and board catalogue do not fit a generic competitor.
 - **No decoration-only UI:** status, search, route colours, map markers, and journey nodes all carry information.
 - **Consistent tokens:** the proposal uses two font families, six size tokens, a narrow palette, and documented spacing.
