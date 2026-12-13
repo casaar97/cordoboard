@@ -127,7 +127,12 @@
   font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 1.15rem;
   font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
+
+.lane-live-sep { display: none; }
 
 .lane-live-updated {
   font-size: var(--fs-meta);
@@ -365,8 +370,8 @@
 
 /* Anchor button to jump to the next stop */
 .lane-next-stop-link {
-  display: inline-block;
-  margin-top: 0.5rem;
+  display: block;
+  margin-top: 0.75rem;
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--terracotta-dark);
