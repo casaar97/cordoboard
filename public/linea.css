@@ -241,8 +241,6 @@
   border: 2px solid var(--line);
 }
 
-.lane-stop:first-child .lane-dot { background: var(--terracotta); border-color: var(--terracotta); }
-.lane-stop:last-child .lane-dot { background: var(--teal); border-color: var(--teal); }
 .lane-stop.is-next-stop .lane-dot { background: var(--c, var(--terracotta)); border-color: var(--c, var(--terracotta)); }
 .next-stop-tag {
   margin-left: 0.5rem;
