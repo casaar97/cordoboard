@@ -412,7 +412,7 @@ function updateVehicles(feed) {
     row.className = "line-row" + (ref === selectedRef ? " selected" : "");
     row.dataset.ref = ref;
     row.tabIndex = 0;
-    row.setAttribute("aria-label", "Línea " + ref);
+    row.setAttribute("aria-label", `Línea ${ref}: ${agg.total} autobuses, ${agg.moving} en marcha`);
     let inner =
       `<span class="line-chip" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</span>` +
       `<div class="line-info">`;
@@ -420,8 +420,8 @@ function updateVehicles(feed) {
     inner += `<div class="line-state ${agg.total > 0 ? "open" : "closed"}">${agg.total > 0 ? "●" : "◌"} ${agg.total > 0 ? "En servicio" : "Sin servicio"}</div>`;
     inner += `</div>` +
       `<div class="line-counts">` +
-        `<div class="line-count"><span class="line-count-num">${agg.total}</span><span class="line-count-lbl">total</span></div>` +
-        `<div class="line-count"><span class="line-count-num">${agg.moving}</span><span class="line-count-lbl">marcha</span></div>` +
+        `<div class="line-count"><span class="line-count-num">${agg.total}</span></div>` +
+        `<div class="line-count"><span class="line-count-num">${agg.moving}</span></div>` +
         `<a class="line-view-btn" href="autobuses/${esc(ref)}" aria-label="Ver página de la línea ${esc(ref)}" style="background:${esc(colour)};color:${textCol}">Ver</a>` +
       `</div>`;
     row.innerHTML = inner;
