@@ -230,21 +230,28 @@ function laneMarkNextStops(buses) {
     if (tag) tag.remove();
   });
   const sections = [...document.querySelectorAll(".lane-direction")];
-  const marked = new Set();
-
+  const byStop = new Map();
   for (const bus of buses) {
     if (bus.nextDirIndex == null || bus.nextIndex == null) continue;
     const key = `${bus.nextDirIndex}:${bus.nextIndex}`;
-    if (marked.has(key)) continue;
-    marked.add(key);
-    const section = sections[bus.nextDirIndex];
-    const li = section ? section.querySelectorAll(".lane-stop")[bus.nextIndex] : null;
+    if (!byStop.has(key)) {
+      byStop.set(key, { dirIndex: bus.nextDirIndex, stopIndex: bus.nextIndex, ids: [] });
+    }
+    byStop.get(key).ids.push(bus.vehicleId);
+  }
+
+  for (const { dirIndex, stopIndex, ids } of byStop.values()) {
+    const section = sections[dirIndex];
+    const li = section ? section.querySelectorAll(".lane-stop")[stopIndex] : null;
     if (!li) continue;
     li.classList.add("is-next-stop");
     li.style.setProperty("--c", laneColour);
     const tag = document.createElement("span");
     tag.className = "next-stop-tag";
-    tag.textContent = "siguiente parada";
+    tag.textContent =
+      ids.length === 1
+        ? `siguiente parada · Bus ${ids[0]}`
+        : `siguiente parada · Buses ${ids.join(", ")}`;
     li.appendChild(tag);
   }
 }

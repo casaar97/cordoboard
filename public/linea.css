@@ -318,7 +318,7 @@
   font-size: var(--fs-meta);
   font-weight: 600;
   color: var(--terracotta-dark);
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .lane-stop-name { color: var(--ink); }
