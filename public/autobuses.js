@@ -8,16 +8,9 @@ const POLL_MS = 12000;
 const ALERTS_POLL_MS = 60000;
 const MOVING_MIN_MS = 1; // m/s, about 4 km/h: below this a bus counts as stopped
 
-// The dashboard can run on Cloudflare (same-origin /api) or on GitHub Pages
-// (static only). In Spain the *.workers.dev and *.pages.dev zones are
-// often unreachable, so the API is also proxied on Vercel. Try the
-// same-origin first, then the alternatives; remember whichever answers.
-const API_BASES = [
-  "",
-  "https://cordoboard.vercel.app",
-  "https://cordoboard.pages.dev",
-  "https://cordoboard.cordoboard.workers.dev",
-];
+// Same-origin /api on Vercel first; the absolute Vercel origin is the
+// fallback if the dashboard is ever served from somewhere else.
+const API_BASES = ["", "https://cordoboard.vercel.app"];
 let workingApiBase = -1;
 
 async function fetchApi(path) {
@@ -387,15 +380,7 @@ function updateVehicles(feed) {
 async function pollVehicles() {
   const el = document.getElementById("st-updated");
   try {
-    let feed;
-    try {
-      feed = await fetchApi("/api/vehicleposition");
-    } catch (apiError) {
-      // GitHub Actions snapshot fallback (see .github/workflows/data.yml).
-      const res = await fetch("data/vehicleposition.json", { cache: "no-store" });
-      if (!res.ok) throw apiError;
-      feed = await res.json();
-    }
+    const feed = await fetchApi("/api/vehicleposition");
     updateVehicles(feed);
     const ts = Number(feed.header && feed.header.timestamp);
     if (ts) {
@@ -422,14 +407,7 @@ function translationText(node) {
 async function pollAlerts() {
   const list = document.getElementById("alerts-list");
   try {
-    let feed;
-    try {
-      feed = await fetchApi("/api/alert");
-    } catch (apiError) {
-      const res = await fetch("data/alert.json", { cache: "no-store" });
-      if (!res.ok) throw apiError;
-      feed = await res.json();
-    }
+    const feed = await fetchApi("/api/alert");
     const alerts = (feed.entity || []).map((e) => e.alert).filter(Boolean);
     if (!alerts.length) {
       list.innerHTML = `<p class="note">Sin avisos activos.</p>`;

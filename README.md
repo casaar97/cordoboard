@@ -7,7 +7,7 @@ Paneles con datos abiertos de Córdoba. V1: autobuses de AUCORSA en tiempo real 
 - Landing (`public/index.html`) and dashboard (`public/autobuses.html`).
 - The browser polls `/api/vehicleposition` and `/api/alert` every 12 s and 60 s.
 - Vercel serverless functions (`api/vehicleposition.js`, `api/alert.js`) proxy the AUCORSA GTFS Realtime JSON endpoints, because upstream sends no CORS headers. Edge cache: 10 s for vehicles, 30 s for alerts. No database, no API key.
-- Hosting: Vercel is primary (https://cordoboard.vercel.app, `vercel deploy --prod`). GitHub Pages is the static fallback with a 5-minute Actions data snapshot (`data/*.json`). Cloudflare Workers/Pages deployments remain as tertiary mirrors; `*.workers.dev` and `*.pages.dev` time out from Spanish networks, so they are not the public address in Spain.
+- Hosting: Vercel only (https://cordoboard.vercel.app, `vercel deploy --prod`). The earlier Cloudflare Workers/Pages and GitHub Pages deployments were removed on 2026-12-13: `*.workers.dev` and `*.pages.dev` time out from Spanish networks.
 - Route traces come from OpenStreetMap route relations, baked into `public/routes.json` by `scripts/fetch-osm-routes.py`. The official GTFS static feed needs NAP/AUCORSA credentials, so OSM is the v1 source for the drawn lines.
 - Direction (ida/vuelta) is inferred per bus by closeness to each direction trace. There is no bearing field in the feed.
 
@@ -20,7 +20,7 @@ Paneles con datos abiertos de Córdoba. V1: autobuses de AUCORSA en tiempo real 
 
 ```bash
 vercel deploy --prod   # Vercel: static output from public/ plus api/ functions
-npm run dev            # wrangler dev (legacy Cloudflare mirror in worker/)
+npm run dev            # vercel dev, local development
 ```
 
 ## Refresh route traces
