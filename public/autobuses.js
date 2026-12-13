@@ -14,7 +14,7 @@ const MOVING_MIN_MS = 1; // m/s, about 4 km/h: below this a bus counts as stoppe
 // same-origin first, then the alternatives; remember whichever answers.
 const API_BASES = [
   "",
-  "https://cordoboard-api.vercel.app",
+  "https://cordoboard.vercel.app",
   "https://cordoboard.pages.dev",
   "https://cordoboard.cordoboard.workers.dev",
 ];

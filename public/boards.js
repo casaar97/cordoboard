@@ -54,8 +54,9 @@ if (searchInput) {
 const liveCount = document.getElementById("live-count");
 if (liveCount) {
   const tries = [
+    () => fetch("api/vehicleposition", { cache: "no-store" }),
     () => fetch("data/vehicleposition.json", { cache: "no-store" }),
-    () => fetch("https://cordoboard-api.vercel.app/api/vehicleposition", { cache: "no-store" }),
+    () => fetch("https://cordoboard.vercel.app/api/vehicleposition", { cache: "no-store" }),
   ];
   (async () => {
     for (const attempt of tries) {
