@@ -36,12 +36,15 @@ def fetch_relation(relation_id):
 
 def stitch(root):
     nodes = {}
+    node_tags = {}
     ways = {}
     relation = None
     for el in root:
         if el.tag == "node":
             nodes[el.get("id")] = (round(float(el.get("lat")), 5),
                                    round(float(el.get("lon")), 5))
+            node_tags[el.get("id")] = {t.get("k"): t.get("v")
+                                       for t in el.findall("tag")}
         elif el.tag == "way":
             ways[el.get("id")] = [nd.get("ref") for nd in el.findall("nd")]
         elif el.tag == "relation":
@@ -49,6 +52,24 @@ def stitch(root):
     tags = {t.get("k"): t.get("v") for t in relation.findall("tag")}
     member_ways = [m.get("ref") for m in relation.findall("member")
                    if m.get("type") == "way"]
+    stops = []
+    for member in relation.findall("member"):
+        if member.get("type") != "node":
+            continue
+        node_id = member.get("ref")
+        if node_id not in nodes:
+            continue
+        if stops and stops[-1]["nodeId"] == int(node_id):
+            continue
+        stop_tags = node_tags.get(node_id, {})
+        lat, lon = nodes[node_id]
+        stops.append({
+            "nodeId": int(node_id),
+            "name": stop_tags.get("name", ""),
+            "ref": stop_tags.get("ref", ""),
+            "lat": lat,
+            "lon": lon,
+        })
 
     segments_ids = []
     current = []
@@ -86,6 +107,7 @@ def stitch(root):
         "colour": tags.get("colour") or "#555555",
         "relationId": int(relation.get("id")),
         "segments": segments,
+        "stops": stops,
     }
 
 

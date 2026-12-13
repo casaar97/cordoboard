@@ -5,46 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cordoboard — Córdoba en datos, en directo</title>
   <meta name="description" content="Cordoboard: paneles con datos abiertos de Córdoba. Empieza con los autobuses de AUCORSA en tiempo real.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <div class="brand">Cordoboard</div>
-      <h1>Córdoba, en datos y en directo.</h1>
-      <p>Paneles sencillos con datos abiertos de la ciudad. Sin cuentas, sin ruido: solo lo que pasa ahora mismo en Córdoba.</p>
-      <a class="cta" href="autobuses.html">Ver los autobuses en directo</a>
-    </div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Cordoboard, inicio">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 21 V11 a8 8 0 0 1 16 0 V21" stroke="#b34a24" stroke-width="2"/>
+        <path d="M8.5 21 V12 a3.5 3.5 0 0 1 7 0 V21" stroke="#12594f" stroke-width="1.6"/>
+      </svg>
+      <span class="brand-name">Cordo<em>board</em></span>
+    </a>
+    <form class="board-search" role="search" onsubmit="return false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20 L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="board-search-input" type="search" placeholder="Buscar boards: autobuses, tráfico, clima…" aria-label="Buscar boards">
+      <kbd>/</kbd>
+    </form>
+    <nav><a href="autobuses.html">Autobuses</a></nav>
   </header>
 
+  <div class="hero">
+    <div class="hero-inner">
+      <h1>Córdoba, en datos y <span class="accent">en directo</span>.</h1>
+      <p class="lede">Paneles sencillos con datos abiertos de la ciudad. Sin cuentas y sin ruido: solo lo que está pasando ahora mismo en Córdoba.</p>
+      <a class="cta" href="autobuses.html">Ver los autobuses en directo</a>
+      <p class="hero-meta" id="live-count">Autobuses de AUCORSA, posición en tiempo real.</p>
+    </div>
+    <div class="arch-strip" aria-hidden="true"></div>
+  </div>
+
   <main class="section">
+    <h2>Boards</h2>
     <div class="grid">
-      <a class="card" href="autobuses.html">
-        <span class="tag tag-live">En directo</span>
+      <a class="board-card" href="autobuses.html" data-search="autobuses aucorsa bus transporte lineas mapa paradas">
+        <span class="board-status live">En directo</span>
         <h3>Autobuses de Córdoba</h3>
-        <p>Posición en tiempo real de cada autobús de AUCORSA sobre el mapa, por línea, con velocidad y ocupación.</p>
+        <p>Posición en tiempo real de cada autobús de AUCORSA sobre el mapa, por línea, con paradas, velocidad y ocupación.</p>
       </a>
-      <div class="card soon">
-        <span class="tag tag-soon">En preparación</span>
+      <div class="board-card soon" data-search="trafico coches retenciones viales circulacion">
+        <span class="board-status soon">En preparación</span>
         <h3>Tráfico</h3>
-        <p>Retenciones y incidencias en los principales viales de la ciudad.</p>
+        <p>Retenciones e incidencias en los principales viales de la ciudad.</p>
       </div>
-      <div class="card soon">
-        <span class="tag tag-soon">En preparación</span>
+      <div class="board-card soon" data-search="aparcamiento parking plazas centro coche">
+        <span class="board-status soon">En preparación</span>
         <h3>Aparcamiento</h3>
         <p>Plazas libres en los aparcamientos públicos del centro.</p>
       </div>
-      <div class="card soon">
-        <span class="tag tag-soon">En preparación</span>
+      <div class="board-card soon" data-search="clima tiempo aire temperatura calidad contaminacion meteo">
+        <span class="board-status soon">En preparación</span>
         <h3>Clima y aire</h3>
         <p>Temperatura, calidad del aire y avisos meteorológicos.</p>
       </div>
     </div>
+    <p class="no-results" id="no-results" hidden>Sin boards con ese nombre todavía.</p>
   </main>
 
   <footer class="site">
     Datos de autobuses: AUCORSA (GTFS Realtime, datos abiertos).
-    Mapa y trazados de líneas: © OpenStreetMap contributors.
+    Mapa, líneas y paradas: © OpenStreetMap contributors.
   </footer>
+  <script src="boards.js"></script>
 </body>
 </html>

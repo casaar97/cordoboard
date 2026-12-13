@@ -53,6 +53,8 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 }).addTo(map);
 
 const busLayer = L.layerGroup().addTo(map);
+const stopsLayer = L.layerGroup();
+let selectedBusId = null;
 const markers = new Map(); // vehicle id -> { marker, lat, lon, anim }
 let routesByRef = new Map(); // ref -> [{ name, colour, lines, points, polylines }]
 let selectedRef = null;
@@ -86,16 +88,72 @@ function minDist2(lat, lon, points) {
 }
 
 // Guess ida/vuelta: the direction whose traced route passes closest.
-function inferDirection(ref, lat, lon) {
+function inferRoute(ref, lat, lon) {
   const routes = routesByRef.get(ref) || [];
-  if (routes.length < 2) return null;
+  if (!routes.length) return null;
+  if (routes.length === 1) return routes[0];
   let best = null;
   let bestDist = Infinity;
   for (const route of routes) {
     const d = minDist2(lat, lon, route.points);
     if (d < bestDist) { bestDist = d; best = route; }
   }
-  return best ? directionLabel(best.name) : null;
+  return best;
+}
+
+function inferDirection(ref, lat, lon) {
+  const route = inferRoute(ref, lat, lon);
+  return route ? directionLabel(route.name) : null;
+}
+
+function metersBetween(lat1, lon1, lat2, lon2) {
+  const dLat = (lat2 - lat1) * 111320;
+  const dLon = (lon2 - lon1) * 111320 * Math.cos((lat1 * Math.PI) / 180);
+  return Math.sqrt(dLat * dLat + dLon * dLon);
+}
+
+function nearestStopIndex(route, lat, lon) {
+  let best = -1;
+  let bestDist = Infinity;
+  (route.stops || []).forEach((stop, i) => {
+    const d = metersBetween(lat, lon, stop.lat, stop.lon);
+    if (d < bestDist) { bestDist = d; best = i; }
+  });
+  return best;
+}
+
+function formatDistance(meters) {
+  if (meters < 1000) return `${Math.round(meters)} m`;
+  return `${(meters / 1000).toFixed(1).replace(".", ",")} km`;
+}
+
+function rebuildStops() {
+  stopsLayer.clearLayers();
+  const toggle = document.getElementById("toggle-stops");
+  if (!toggle || !toggle.checked) {
+    if (map.hasLayer(stopsLayer)) map.removeLayer(stopsLayer);
+    return;
+  }
+  const routes = selectedRef
+    ? (routesByRef.get(selectedRef) || [])
+    : [...routesByRef.values()].flat();
+  const seen = new Map();
+  for (const route of routes) {
+    for (const stop of route.stops || []) {
+      seen.set(`${stop.lat},${stop.lon}`, stop);
+    }
+  }
+  for (const stop of seen.values()) {
+    L.circleMarker([stop.lat, stop.lon], {
+      radius: selectedRef ? 4.5 : 3,
+      color: selectedRef ? "#b34a24" : "#12594f",
+      weight: 1.2,
+      fillColor: "#fffdf8",
+      fillOpacity: 0.95,
+    }).bindTooltip(esc(stop.name || "Parada"), { direction: "top", offset: [0, -2] })
+      .addTo(stopsLayer);
+  }
+  if (!map.hasLayer(stopsLayer)) stopsLayer.addTo(map);
 }
 
 function routeColour(ref) {
@@ -121,6 +179,51 @@ function applyRouteStyles() {
     const ref = marker._cordoboardRef;
     marker.setOpacity(!selectedRef || ref === selectedRef ? 1 : 0.25);
   }
+  rebuildStops();
+}
+
+const BUS_PANEL_DEFAULT =
+  `<p class="note">Pulsa un autobús en el mapa para ver su parada anterior, la más cercana y la siguiente.</p>`;
+
+function stopName(stop) {
+  return stop ? (stop.name || "Parada sin nombre") : null;
+}
+
+function renderBusPanel(data) {
+  const body = document.getElementById("bus-panel-body");
+  if (!body || !data) return;
+  const route = inferRoute(data.ref, data.lat, data.lon);
+  const speedTxt = data.speed == null ? "sin dato de velocidad" : `${Math.round(data.speed * 3.6)} km/h`;
+  const occ = OCCUPANCY_ES[data.occupancy] || data.occupancy || "sin dato de ocupación";
+  let html = `<p class="bus-title">Línea ${esc(data.ref)} · Bus ${esc(data.vehicleId)}</p>`;
+  html += `<p class="bus-meta">`;
+  if (route) html += `Sentido ${esc(directionLabel(route.name))} · `;
+  html += `${speedTxt} · ${esc(occ)}</p>`;
+
+  const stops = route ? route.stops || [] : [];
+  if (!stops.length) {
+    html += `<p class="note">Esta línea todavía no tiene paradas dibujadas.</p>`;
+  } else {
+    const idx = nearestStopIndex(route, data.lat, data.lon);
+    const prev = idx > 0 ? stops[idx - 1] : null;
+    const current = idx >= 0 ? stops[idx] : null;
+    const next = idx >= 0 && idx < stops.length - 1 ? stops[idx + 1] : null;
+    const dist = current ? formatDistance(metersBetween(data.lat, data.lon, current.lat, current.lon)) : "";
+    const item = (kind, name, cls) =>
+      `<li class="${cls || ""}"><span class="stop-kind">${kind}</span>${esc(name || "—")}</li>`;
+    html += `<ol class="journey">` +
+      item("Anterior", stopName(prev) || "Inicio de la línea") +
+      item("Más cercana", current ? `${stopName(current)} · a ${dist}` : "—", "current") +
+      item("Siguiente", stopName(next) || "Fin de la línea") +
+      `</ol>`;
+  }
+  body.innerHTML = html;
+}
+
+function selectBus(vehicleId) {
+  selectedBusId = vehicleId;
+  const entry = markers.get(vehicleId);
+  if (entry && entry.data) renderBusPanel(entry.data);
 }
 
 function selectRef(ref) {
@@ -223,9 +326,11 @@ function updateVehicles(feed) {
     let entry = markers.get(vehicleId);
     if (!entry) {
       const marker = L.marker([lat, lon], { icon: busIcon(ref, state) }).addTo(busLayer);
-      entry = { marker, lat, lon, anim: 0 };
+      marker.on("click", () => selectBus(vehicleId));
+      entry = { marker, lat, lon, anim: 0, data: null };
       markers.set(vehicleId, entry);
     }
+    entry.data = { ref, vehicleId, lat, lon, speed, state, occupancy: vehicle.occupancyStatus || null };
     entry.marker._cordoboardRef = ref;
     entry.marker.setIcon(busIcon(ref, state));
     moveMarker(entry, lat, lon);
@@ -268,6 +373,15 @@ function updateVehicles(feed) {
     tbody.appendChild(tr);
   }
   applyRouteStyles();
+
+  if (selectedBusId) {
+    const entry = markers.get(selectedBusId);
+    if (entry && entry.data) renderBusPanel(entry.data);
+    else {
+      selectedBusId = null;
+      document.getElementById("bus-panel-body").innerHTML = BUS_PANEL_DEFAULT;
+    }
+  }
 }
 
 async function pollVehicles() {
@@ -333,6 +447,7 @@ async function pollAlerts() {
 }
 
 document.getElementById("clear-selection").addEventListener("click", () => selectRef(null));
+document.getElementById("toggle-stops").addEventListener("change", rebuildStops);
 
 loadRoutes().then(() => {
   applyRouteStyles();
