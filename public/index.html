@@ -81,11 +81,12 @@
         <h3>Aparcamiento</h3>
         <p>Plazas libres en los aparcamientos públicos del centro.</p>
       </div>
-      <div class="board-card soon" data-search="clima tiempo aire temperatura calidad contaminacion meteo" aria-disabled="true" title="Próximamente">
-        <span class="board-status soon">En preparación</span>
-        <h3>Clima y aire</h3>
-        <p>Temperatura, calidad del aire y avisos meteorológicos.</p>
-      </div>
+      <a class="board-card" href="clima.html" data-search="clima tiempo aire temperatura calidad contaminacion meteo">
+        <span class="board-status live">En directo</span>
+        <h3>Clima de Córdoba</h3>
+        <p>Temperatura actual, pronóstico por horas y a 10 días, viento, índice UV y precipitación.</p>
+        <p class="board-live-count" id="weather-live">Cargando…</p>
+      </a>
     </div>
     <p class="no-results" id="no-results" hidden>Sin paneles con ese nombre todavía.</p>
   </main>
