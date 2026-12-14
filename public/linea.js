@@ -815,7 +815,10 @@ async function lanePollAlerts() {
       .map((entity) => entity.alert)
       .filter(Boolean)
       .filter((alert) =>
-        (alert.informedEntity || []).some((entity) => String(entity.routeId) === String(laneRef))
+        (alert.informedEntity || []).some((entity) => {
+          const raw = String(entity.routeId || "");
+          return (lanePublicRefByGtfsId.get(raw) || raw) === String(laneRef);
+        })
       );
     if (!alerts.length) {
       laneAlerts.innerHTML = '<p class="lane-note">Sin avisos en esta línea.</p>';
@@ -872,8 +875,8 @@ function laneStart() {
   laneBuildMap();
   laneLoadRoutes().then(() => {
     lanePollVehicles();
+    lanePollAlerts(); // after routes load, so alert route ids map to public names
   });
-  lanePollAlerts();
   setInterval(lanePollVehicles, LANE_POLL_MS);
   setInterval(lanePollAlerts, LANE_ALERTS_POLL_MS);
 }

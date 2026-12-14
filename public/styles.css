@@ -267,19 +267,27 @@ footer.site {
 
 .dash-body {
   display: grid;
-  grid-template-columns: 350px 1fr;
   gap: 1.25rem;
+  grid-template-areas: "map" "controls" "lines" "alerts";
+  grid-template-columns: minmax(0, 1fr);
   max-width: 1400px;
   margin: 0 auto;
   padding: 0 1.5rem 1.5rem;
   align-items: start;
 }
-@media (max-width: 900px) {
-  .dash-body { grid-template-columns: 1fr; }
-  .dash-body > section.panel { order: -1; }
+.map-panel { grid-area: map; min-width: 0; }
+.map-controls-panel { grid-area: controls; }
+.lines-panel { grid-area: lines; }
+.dash-body .alerts { grid-area: alerts; }
+@media (min-width: 1100px) {
+  .dash-body {
+    grid-template-areas: "controls map alerts" "lines lines lines";
+    grid-template-columns: 290px minmax(0, 1fr) 320px;
+  }
 }
 
-.side { display: grid; gap: 1.25rem; align-content: start; }
+/* The aside children take grid areas of their own. */
+.side { display: contents; }
 .panel {
   background: var(--card);
   border: 1px solid var(--line);
@@ -314,9 +322,8 @@ footer.site {
 .map-controls {
   display: grid;
   gap: 1rem;
-  margin-top: 0.75rem;
 }
-@media (min-width: 700px) {
+@media (min-width: 700px) and (max-width: 1099px) {
   .map-controls { grid-template-columns: minmax(180px, 1fr) 2fr; }
 }
 .map-control-group {
@@ -343,8 +350,10 @@ footer.site {
   min-height: 44px;
 }
 .switch-row .switch { flex: none; }
+.switch-row > span { min-width: 0; }
 .switch-row .switch-state {
   color: var(--muted);
+  flex: none;
   font-size: var(--fs-meta);
   font-weight: 600;
   margin-left: auto;
@@ -352,7 +361,7 @@ footer.site {
 }
 .map-control-group--lines { grid-column: 1 / -1; }
 .line-toggles { display: grid; }
-@media (min-width: 700px) {
+@media (min-width: 700px) and (max-width: 1099px) {
   .line-toggles { gap: 0 1.5rem; grid-template-columns: 1fr 1fr; }
 }
 
@@ -367,6 +376,13 @@ footer.site {
   text-transform: uppercase;
 }
 .line-group-title:first-child { margin-top: 0; }
+@media (min-width: 700px) {
+  .line-list {
+    column-gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+  .line-group-title { grid-column: 1 / -1; }
+}
 .line-list-empty { color: var(--muted); font-size: var(--fs-sm); margin: 0.6rem 0 0; }
 .line-row {
   display: grid;

@@ -947,7 +947,8 @@ async function pollAlerts() {
         const title = translationText(alert.headerText) || "Aviso de servicio";
         const body = translationText(alert.descriptionText);
         const routeEntity = (alert.informedEntity || []).find((e) => e.routeId);
-        const routeId = routeEntity ? String(routeEntity.routeId) : "";
+        const rawRouteId = routeEntity ? String(routeEntity.routeId) : "";
+        const routeId = publicRefByGtfsId.get(rawRouteId) || rawRouteId;
         const effect = EFFECT_ES[alert.effect] || "";
         let html = `<article class="alert-card"><div class="alert-head">`;
         if (routeId) {
@@ -1041,8 +1042,8 @@ syncToggleStates();
 loadRoutes().then(() => {
   applyRouteStyles();
   pollVehicles();
+  pollAlerts(); // after routes load, so alert route ids map to public names
 });
-pollAlerts();
 updateLiveClock();
 setInterval(updateLiveClock, 1000);
 setInterval(pollVehicles, POLL_MS);
