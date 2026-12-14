@@ -167,3 +167,86 @@ const retryButton = document.getElementById("air-retry");
 if (retryButton) retryButton.addEventListener("click", loadAir);
 
 loadAir();
+
+// Coloured zone map: one CAMS grid point every ~20 km around Cordoba,
+// each drawn as a circle coloured by its European AQI band.
+const AQ_GRID_LATS = [37.55, 37.75, 37.95, 38.15];
+const AQ_GRID_LONS = [-5.15, -4.95, -4.75, -4.55];
+const AQ_GRID_URL = (() => {
+  const points = [];
+  for (const lat of AQ_GRID_LATS) for (const lon of AQ_GRID_LONS) points.push([lat, lon]);
+  return (
+    "https://air-quality-api.open-meteo.com/v1/air-quality" +
+    "?latitude=" + points.map((p) => p[0]).join(",") +
+    "&longitude=" + points.map((p) => p[1]).join(",") +
+    "&domains=cams_global&current=european_aqi,pm2_5&timezone=Europe%2FMadrid"
+  );
+})();
+
+function initAirMap() {
+  const el = document.getElementById("aq-map");
+  if (!el || typeof L === "undefined") return;
+  const map = L.map("aq-map").setView([37.85, -4.85], 9);
+
+  const navigation = L.layerGroup([
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      { attribution: "Tiles &copy; Esri", maxZoom: 18 }
+    ),
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community",
+        maxZoom: 18,
+      }
+    ),
+  ]);
+  const classic = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  });
+  let saved = null;
+  try { saved = localStorage.getItem("cordoboard-map-style"); } catch (err) { /* private mode */ }
+  (saved === "classic" ? classic : navigation).addTo(map);
+  L.control.layers(
+    { "Navegación": navigation, "Clásico": classic },
+    null,
+    { position: "topright", collapsed: true }
+  ).addTo(map);
+  map.on("baselayerchange", (e) => {
+    try {
+      localStorage.setItem("cordoboard-map-style", e.name === "Clásico" ? "classic" : "navigation");
+    } catch (err) { /* private mode */ }
+  });
+
+  fetch(AQ_GRID_URL, { cache: "no-store" })
+    .then((res) => {
+      if (!res.ok) throw new Error("Open-Meteo AQ grid HTTP " + res.status);
+      return res.json();
+    })
+    .then((items) => {
+      const list = Array.isArray(items) ? items : [items];
+      for (const item of list) {
+        const current = item && item.current;
+        const band = current ? aqiBand(current.european_aqi) : null;
+        if (!band || !isNumber(item.latitude) || !isNumber(item.longitude)) continue;
+        const pm25 = isNumber(current.pm2_5) ? formatValue(current.pm2_5) : "–";
+        L.circle([item.latitude, item.longitude], {
+          radius: 10000,
+          color: "#fffdf8",
+          weight: 1.5,
+          fillColor: band.color,
+          fillOpacity: 0.55,
+        })
+          .bindTooltip(
+            `Índice ${Math.round(current.european_aqi)} · ${band.label}<br>PM2.5 ${pm25} µg/m³`,
+            { sticky: true }
+          )
+          .addTo(map);
+      }
+    })
+    .catch(() => {
+      el.innerHTML = '<p class="panel-note">No se pudo cargar el mapa de la zona.</p>';
+    });
+}
+initAirMap();

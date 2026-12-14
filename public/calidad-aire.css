@@ -30,6 +30,27 @@
   margin: 0.5rem 0 0.4rem;
   max-width: 36rem;
 }
+.aq-map {
+  border-radius: 8px;
+  height: 340px;
+  z-index: 0;
+}
+@media (max-width: 640px) {
+  .aq-map { height: 300px; }
+}
+.aq-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.aq-legend-chip {
+  border-radius: 999px;
+  color: #fffdf8;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+}
 
 /* Hourly AQI bars: horizontal scroll with snap, like the weather strip. */
 .aqi-bars {

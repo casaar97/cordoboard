@@ -20,6 +20,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="clima.css">
   <link rel="stylesheet" href="calidad-aire.css">
@@ -74,6 +76,20 @@
           <span class="aqi-band" id="aqi-band">Sin dato</span>
         </div>
         <p class="aqi-advice" id="aqi-advice">–</p>
+      </section>
+
+      <section class="panel" aria-labelledby="aq-map-heading">
+        <h2 id="aq-map-heading">Mapa de la zona</h2>
+        <p class="panel-note">Cada círculo es un punto del modelo CAMS coloreado por su índice europeo. Toca un círculo para ver su valor.</p>
+        <div id="aq-map" class="aq-map" role="application" aria-label="Mapa de calidad del aire alrededor de Córdoba"></div>
+        <div class="aq-legend" aria-label="Escala del índice europeo">
+          <span class="aq-legend-chip" style="background:#12594f">Buena</span>
+          <span class="aq-legend-chip" style="background:#6e8b1f">Aceptable</span>
+          <span class="aq-legend-chip" style="background:#b7791f">Moderada</span>
+          <span class="aq-legend-chip" style="background:#df6a1f">Mala</span>
+          <span class="aq-legend-chip" style="background:#d92b2b">Muy mala</span>
+          <span class="aq-legend-chip" style="background:#8e1f4f">Extremadamente mala</span>
+        </div>
       </section>
 
       <section class="panel" aria-labelledby="aqi-hourly-heading">
@@ -134,6 +150,8 @@
     Datos: modelo CAMS de Copernicus vía Open-Meteo (estimación por rejilla, no medición de estación local). Coordenadas fijas de Córdoba.
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="boards.js"></script>
   <script src="calidad-aire.js"></script>
 </body>
