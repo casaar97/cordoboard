@@ -259,7 +259,6 @@ def render_page(ref, directions, colour, line_name=""):
     <span class="topbar-clock" aria-label="Hora actual">--:--:--</span>
   </header>
   <div class="lane-top">
-    <a class="panel-back" href="../" aria-label="Volver a la portada"><span class="panel-back-arrow" aria-hidden="true">&larr;</span> Portada</a>
     <a class="lane-back" href="../autobuses">&#8592; Volver a los autobuses</a>
     <div class="lane-head">
       <span class="lane-badge" style="background:{esc(colour)};color:{esc(text_colour)}">{esc(ref)}</span>

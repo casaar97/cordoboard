@@ -16,7 +16,6 @@
   text-decoration: none;
 }
 .lane-back:hover { color: var(--terracotta); }
-.lane-top .lane-back { margin-left: 1rem; }
 
 .lane-head {
   display: flex;
