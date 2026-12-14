@@ -281,8 +281,8 @@ footer.site {
 .dash-body .alerts { grid-area: alerts; }
 @media (min-width: 1100px) {
   .dash-body {
-    grid-template-areas: "controls map alerts" "lines lines lines";
-    grid-template-columns: 290px minmax(0, 1fr) 320px;
+    grid-template-areas: "controls map" "lines lines" "alerts alerts";
+    grid-template-columns: 290px minmax(0, 1fr);
   }
 }
 
@@ -299,6 +299,7 @@ footer.site {
 .panel-head h2 { margin-bottom: 0; }
 #map { height: 640px; border-radius: 8px; z-index: 0; }
 @media (max-width: 900px) { #map { height: 480px; } }
+@media (min-width: 1100px) { #map { height: 720px; } }
 
 /* Stops toggle switch */
 .switch { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; min-height: 44px; }
@@ -463,6 +464,15 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
   margin-top: 0.6rem;
 }
 .alert-card:first-child { margin-top: 0; }
+/* Alerts sit full width below the lines list: cards flow in columns. */
+#alerts-list {
+  display: grid;
+  gap: 0.6rem;
+}
+#alerts-list .alert-card { margin-top: 0; }
+@media (min-width: 700px) {
+  #alerts-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+}
 .alert-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .alert-route-chip {
   display: inline-flex; align-items: center; justify-content: center;

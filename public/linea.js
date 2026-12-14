@@ -852,12 +852,10 @@ async function lanePollAlerts() {
               : [];
             html += `<p class="lane-alert-text">${laneEsc(main)}</p>`;
             if (stops.length) {
-              const list =
+              // Always expanded: the full suppressed-stops list stays visible.
+              html +=
                 `<p class="lane-alert-stops-label">Paradas suprimidas</p>` +
                 `<ul class="lane-alert-stops">${stops.map((s) => `<li>${laneEsc(s)}</li>`).join("")}</ul>`;
-              html += body.length > 180
-                ? `<details class="lane-alert-more"><summary>Paradas suprimidas (${stops.length})</summary>${list}</details>`
-                : list;
             }
           }
         }
