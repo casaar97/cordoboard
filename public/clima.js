@@ -254,9 +254,11 @@ function renderWeather(data) {
   setText(
     "tile-feels-sub",
     isNumber(current.apparent_temperature) && isNumber(current.temperature_2m)
-      ? current.apparent_temperature < current.temperature_2m
+      ? current.apparent_temperature < current.temperature_2m - 0.5
         ? "Se siente más frío que la temperatura real"
-        : "Se siente como la temperatura real"
+        : current.apparent_temperature > current.temperature_2m + 0.5
+          ? "Se siente más cálido que la temperatura real"
+          : "Se siente como la temperatura real"
       : "–"
   );
   setText(

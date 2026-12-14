@@ -19,6 +19,10 @@
   display: grid;
   gap: 1.25rem;
 }
+/* Grid items must shrink below content size or the hourly strip
+   blows the whole layout wider than the viewport. */
+.weather-content > *,
+.weather .panel { min-width: 0; }
 .weather-content[hidden],
 .weather-status[hidden] { display: none; }
 .weather-head h1 {
