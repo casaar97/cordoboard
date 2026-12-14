@@ -421,12 +421,12 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
 .bus-marker {
   display: flex; align-items: center; justify-content: center;
   min-width: 26px; height: 26px; padding: 0 4px; border-radius: 999px;
-  background: var(--c, #666); color: #fff; border: 2px solid #fff;
+  background: var(--c, #666); color: var(--tc, #fff); border: 2px solid #fff;
   box-shadow: 0 1px 4px rgba(36,26,18,0.45);
   font-size: 11px; font-weight: 700; text-align: center;
 }
-.bus-marker.stopped { background: var(--c, #666); color: #fff; border-radius: 5px; }
-.bus-marker.unknown { background: var(--c, #666); color: #fff; border-style: dashed; }
+.bus-marker.stopped { background: var(--c, #666); color: var(--tc, #fff); border-radius: 5px; }
+.bus-marker.unknown { background: var(--c, #666); color: var(--tc, #fff); border-style: dashed; }
 .leaflet-div-icon { background: transparent; border: none; }
 
 /* Toast for selection feedback */

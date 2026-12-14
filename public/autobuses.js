@@ -299,6 +299,7 @@ function applyRouteStyles() {
   document.getElementById("clear-selection").hidden = !selectedRef;
   document.querySelectorAll("#lines-body .line-row").forEach((el) => {
     el.classList.toggle("selected", el.dataset.ref === selectedRef);
+    el.setAttribute("aria-pressed", el.dataset.ref === selectedRef ? "true" : "false");
   });
   for (const { marker } of markers.values()) {
     const ref = marker._cordoboardRef;
@@ -357,7 +358,7 @@ function busIcon(ref, state) {
   const textCol = textColourFor(colour);
   return L.divIcon({
     className: "",
-    html: `<div class="bus-marker ${state}" style="--c:${colour};color:${textCol}"><span>${esc(ref)}</span></div>`,
+    html: `<div class="bus-marker ${state}" style="--c:${colour};--tc:${textCol}"><span>${esc(ref)}</span></div>`,
     iconSize: null,
     iconAnchor: [13, 13],
   });
@@ -516,6 +517,8 @@ function updateVehicles(feed) {
     row.className = "line-row" + (ref === selectedRef ? " selected" : "");
     row.dataset.ref = ref;
     row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-pressed", ref === selectedRef ? "true" : "false");
     row.setAttribute("aria-label", `Línea ${ref}: ${agg.total} autobuses, ${agg.moving} en marcha`);
     let inner =
       `<span class="line-chip" style="background:${esc(colour)};color:${textCol}">${esc(ref)}</span>` +
