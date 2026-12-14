@@ -103,6 +103,28 @@ if (weatherLive) {
   })();
 }
 
+// Landing live air quality on its card: European AQI + band (Open-Meteo).
+const airLive = document.getElementById("air-live");
+if (airLive) {
+  const airUrl =
+    "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=37.888&longitude=-4.779" +
+    "&timezone=Europe%2FMadrid&current=european_aqi&forecast_days=1";
+  (async () => {
+    try {
+      const res = await fetch(airUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("Open-Meteo AQ HTTP " + res.status);
+      const data = await res.json();
+      const aqi = data && data.current && data.current.european_aqi;
+      if (!Number.isFinite(aqi)) throw new Error("Sin datos");
+      const band = aqi <= 20 ? "Buena" : aqi <= 40 ? "Aceptable" : aqi <= 60 ? "Moderada"
+        : aqi <= 80 ? "Mala" : aqi <= 100 ? "Muy mala" : "Extremadamente mala";
+      airLive.textContent = "ICA " + Math.round(aqi) + " · " + band + " ahora en Córdoba";
+    } catch (err) {
+      airLive.textContent = "Calidad del aire no disponible ahora";
+    }
+  })();
+}
+
 // Landing live count on the Autobuses card (snapshot first, then APIs).
 const liveCount = document.getElementById("live-count");
 if (liveCount) {

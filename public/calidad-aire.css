@@ -1,0 +1,69 @@
+/* Air quality page: reuses .weather/.panel/detail tiles from clima.css. */
+.aqi-main {
+  align-items: flex-start;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+.aqi-number {
+  font-size: clamp(3.5rem, 12vw, 5.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin: 0.25rem 0;
+}
+.aqi-band {
+  background: var(--teal);
+  border-radius: 999px;
+  color: #fffdf8;
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  margin-top: 0.9rem;
+  padding: 0.35rem 0.85rem;
+  white-space: nowrap;
+}
+.aqi-advice {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  margin: 0.5rem 0 0.4rem;
+  max-width: 36rem;
+}
+
+/* Hourly AQI bars: horizontal scroll with snap, like the weather strip. */
+.aqi-bars {
+  align-items: stretch;
+  display: flex;
+  gap: 0.35rem;
+  height: 9rem;
+  overflow-x: auto;
+  padding: 0 0 0.5rem;
+  -webkit-overflow-scrolling: touch;
+}
+.aqi-bar-col {
+  align-items: center;
+  display: flex;
+  flex: 0 0 1.9rem;
+  flex-direction: column;
+  height: 100%;
+  justify-content: flex-end;
+}
+.aqi-bar-val {
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.aqi-bar {
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  width: 100%;
+}
+.aqi-bar-hour {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.3rem;
+  white-space: nowrap;
+}

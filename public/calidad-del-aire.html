@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calidad del aire en Córdoba — Cordoboard</title>
+  <meta name="description" content="Índice europeo de calidad del aire (AQI), partículas PM2.5 y PM10, ozono y NO₂ en Córdoba. Datos del modelo CAMS vía Open-Meteo.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cordoboard">
+  <meta property="og:title" content="Calidad del aire en Córdoba — Cordoboard">
+  <meta property="og:description" content="Índice europeo de calidad del aire (AQI), partículas PM2.5 y PM10, ozono y NO₂ en Córdoba.">
+  <meta property="og:url" content="https://cordoboard.vercel.app/calidad-del-aire">
+  <meta property="og:image" content="https://cordoboard.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Calidad del aire en Córdoba — Cordoboard">
+  <meta name="twitter:description" content="Índice europeo de calidad del aire (AQI), partículas PM2.5 y PM10, ozono y NO₂ en Córdoba.">
+  <meta property="og:image" content="https://cordoboard.vercel.app/og.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="clima.css">
+  <link rel="stylesheet" href="calidad-aire.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#faf6ee">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Cordoboard, inicio">
+      <svg width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M18 30V52" stroke="#b34a24" stroke-width="6"/>
+        <path d="M46 30V52" stroke="#b34a24" stroke-width="6"/>
+        <path d="M18.00 30.00A14 14 0 0 1 20.67 21.77" stroke="#b34a24" stroke-width="6"/>
+        <path d="M20.67 21.77A14 14 0 0 1 27.67 16.69" stroke="#e7d3ac" stroke-width="6"/>
+        <path d="M27.67 16.69A14 14 0 0 1 36.33 16.69" stroke="#b34a24" stroke-width="6"/>
+        <path d="M36.33 16.69A14 14 0 0 1 43.33 21.77" stroke="#e7d3ac" stroke-width="6"/>
+        <path d="M43.33 21.77A14 14 0 0 1 46.00 30.00" stroke="#b34a24" stroke-width="6"/>
+        <path d="M26 52V32a6 6 0 0 1 12 0v20" stroke="#93391a" stroke-width="4.5" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">Cordo<em>board</em></span>
+    </a>
+    <form class="board-search" role="search" onsubmit="return false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20 L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="board-search-input" type="search" placeholder="Buscar paneles: autobuses, tráfico, clima…" aria-label="Buscar paneles">
+      <kbd>/</kbd>
+    </form>
+    <span class="topbar-clock" aria-label="Hora actual">--:--:--</span>
+  </header>
+
+  <main class="weather">
+    <div class="weather-head">
+      <h1>Calidad del aire en Córdoba</h1>
+      <p class="weather-updated" id="air-updated">Cargando datos…</p>
+    </div>
+
+    <div class="panel weather-status" id="air-status" role="status" aria-live="polite">
+      <p class="weather-status-text" id="air-status-text">Cargando la calidad del aire…</p>
+      <button type="button" class="weather-retry-btn" id="air-retry" hidden>Reintentar</button>
+    </div>
+
+    <div class="weather-content" id="air-content" hidden>
+      <section class="panel" aria-labelledby="aqi-heading">
+        <h2 class="sr-only" id="aqi-heading">Índice de calidad del aire ahora mismo</h2>
+        <p class="current-city">Índice europeo (EAQI)</p>
+        <div class="aqi-main">
+          <p class="aqi-number" id="aqi-value">–</p>
+          <span class="aqi-band" id="aqi-band">Sin dato</span>
+        </div>
+        <p class="aqi-advice" id="aqi-advice">–</p>
+      </section>
+
+      <section class="panel" aria-labelledby="aqi-hourly-heading">
+        <h2 id="aqi-hourly-heading">Índice por horas</h2>
+        <p class="panel-note">Próximas 24 horas. Desliza para verlas todas.</p>
+        <div class="aqi-bars" id="aqi-bars"></div>
+      </section>
+
+      <section aria-labelledby="pollutants-heading">
+        <h2 class="detail-title" id="pollutants-heading">Contaminantes ahora mismo</h2>
+        <div class="detail-grid">
+          <article class="panel detail-tile">
+            <p class="detail-label">Partículas PM2.5</p>
+            <p class="detail-value" id="tile-pm25">–</p>
+            <p class="detail-sub">µg/m³</p>
+          </article>
+          <article class="panel detail-tile">
+            <p class="detail-label">Partículas PM10</p>
+            <p class="detail-value" id="tile-pm10">–</p>
+            <p class="detail-sub">µg/m³</p>
+          </article>
+          <article class="panel detail-tile">
+            <p class="detail-label">Ozono (O₃)</p>
+            <p class="detail-value" id="tile-ozone">–</p>
+            <p class="detail-sub">µg/m³</p>
+          </article>
+          <article class="panel detail-tile">
+            <p class="detail-label">Dióxido de nitrógeno (NO₂)</p>
+            <p class="detail-value" id="tile-no2">–</p>
+            <p class="detail-sub">µg/m³</p>
+          </article>
+          <article class="panel detail-tile">
+            <p class="detail-label">Dióxido de azufre (SO₂)</p>
+            <p class="detail-value" id="tile-so2">–</p>
+            <p class="detail-sub">µg/m³</p>
+          </article>
+          <article class="panel detail-tile">
+            <p class="detail-label">Monóxido de carbono (CO)</p>
+            <p class="detail-value" id="tile-co">–</p>
+            <p class="detail-sub">µg/m³</p>
+          </article>
+          <article class="panel detail-tile">
+            <p class="detail-label">Polvo en suspensión</p>
+            <p class="detail-value" id="tile-dust">–</p>
+            <p class="detail-sub">µg/m³</p>
+          </article>
+          <article class="panel detail-tile">
+            <p class="detail-label">Índice máximo hoy</p>
+            <p class="detail-value" id="tile-aqi-max">–</p>
+            <p class="detail-sub" id="tile-aqi-max-sub">–</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    Datos: modelo CAMS de Copernicus vía Open-Meteo (estimación por rejilla, no medición de estación local). Coordenadas fijas de Córdoba.
+  </footer>
+
+  <script src="boards.js"></script>
+  <script src="calidad-aire.js"></script>
+</body>
+</html>
