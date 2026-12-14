@@ -1,14 +1,12 @@
-// Proxy for the DGT DATEX II feeds (incidents + traffic cameras).
+// Proxy for the DGT DATEX II incidents feed.
 // Upstream sends no CORS headers, so the browser cannot call it directly.
-// The DGT publishes both feeds without a key through its national access
-// point. Only records in the province of Cordoba are kept. The feeds are
-// ~5 MB and ~4 MB of XML, are parsed with plain regex (no XML dependency),
-// and the result is held in module cache for 2 minutes plus edge cache.
+// The DGT publishes the feed without a key through its national access
+// point. Only records in the province of Cordoba are kept. The feed is
+// ~5 MB of XML, is parsed with plain regex (no XML dependency), and the
+// result is held in module cache for 2 minutes plus edge cache.
 
 const INCIDENTS_URL =
   "https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml";
-const CAMERAS_URL =
-  "https://nap.dgt.es/datex2/v3/dgt/DevicePublication/camaras_datex2_v37.xml";
 const CACHE_TTL_MS = 2 * 60 * 1000;
 
 let cache = { at: 0, body: null };
@@ -148,37 +146,6 @@ function parseIncidents(xml) {
   });
 }
 
-function parseCameras(xml) {
-  const deviceRe =
-    /<(?:[A-Za-z0-9]+:)?device\b([^>]*)>([\s\S]*?)<\/(?:[A-Za-z0-9]+:)?device>/g;
-  const cameras = [];
-  for (const match of xml.matchAll(deviceRe)) {
-    const attrs = match[1] || "";
-    const body = match[2] || "";
-    if (!isCordoba(tagValues(body, "province"))) continue;
-    const points = pointCoordinates(body);
-    const url = firstTag(body, "deviceUrl");
-    if (!points.length || !url) continue;
-    const idAttr = /id="([^"]+)"/.exec(attrs);
-    cameras.push({
-      id: idAttr ? idAttr[1] : url,
-      road: firstTag(body, "roadName"),
-      km: toNumber(firstTag(body, "kilometerPoint")),
-      lat: points[0].lat,
-      lon: points[0].lon,
-      direction: firstTag(body, "tpegDirection"),
-      destination: firstTag(body, "roadDestination"),
-      url,
-      updated: firstTag(body, "lastUpdateOfDeviceInformation"),
-    });
-  }
-  return cameras.sort((a, b) => {
-    const byRoad = a.road.localeCompare(b.road, "es");
-    if (byRoad) return byRoad;
-    return (a.km ?? 0) - (b.km ?? 0);
-  });
-}
-
 async function fetchText(url) {
   const upstream = await fetch(url, {
     headers: { "User-Agent": "Cordoboard/0.1" },
@@ -201,18 +168,11 @@ export default async function handler(req, res) {
       res.status(200).send(cache.body);
       return;
     }
-    const [incidentsResult, camerasResult] = await Promise.allSettled([
-      fetchText(INCIDENTS_URL).then(parseIncidents),
-      fetchText(CAMERAS_URL).then(parseCameras),
-    ]);
-    if (incidentsResult.status === "rejected") throw incidentsResult.reason;
-    const camerasFailed = camerasResult.status === "rejected";
+    const incidents = parseIncidents(await fetchText(INCIDENTS_URL));
     const payload = {
       generatedAt: new Date().toISOString(),
-      incidents: incidentsResult.value,
-      cameras: camerasFailed ? [] : camerasResult.value,
-      camerasError: camerasFailed,
-      sources: { incidents: INCIDENTS_URL, cameras: CAMERAS_URL },
+      incidents,
+      sources: { incidents: INCIDENTS_URL },
     };
     const body = JSON.stringify(payload);
     cache = { at: Date.now(), body };

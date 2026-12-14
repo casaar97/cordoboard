@@ -88,11 +88,8 @@
   gap: 0.35rem;
 }
 
-.traffic-dot-camera {
-  background: #fffdf8;
-  border: 3px solid var(--teal);
-  height: 0.55rem;
-  width: 0.55rem;
+.traffic-dot-radar {
+  background: #8e1f4f;
 }
 
 .traffic-dot-city {
@@ -156,60 +153,6 @@
 }
 
 .traffic-list-empty { margin: 0.8rem 0 0; }
-
-.traffic-cameras-title { margin-bottom: 0; }
-
-.traffic-camera-refresh {
-  margin: 0;
-  min-height: 44px;
-}
-
-.panel-head .traffic-cameras-title { margin: 0; }
-.panel-head .traffic-camera-refresh { margin: 0; }
-
-.camera-grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 760px) {
-  .camera-grid { grid-template-columns: repeat(3, 1fr); }
-}
-
-.camera-card {
-  margin: 0;
-  padding: 0.8rem;
-}
-
-.camera-card.flash {
-  outline: 3px solid var(--teal);
-  outline-offset: 1px;
-}
-
-.camera-card-title {
-  font-size: var(--fs-base);
-  font-weight: 600;
-  margin: 0 0 0.6rem;
-}
-
-.camera-card img {
-  background: #efe6d6;
-  border-radius: 6px;
-  display: block;
-  height: auto;
-  width: 100%;
-}
-
-.camera-caption {
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  margin: 0.6rem 0 0;
-}
-
-.camera-caption a { color: var(--teal); font-weight: 600; }
-
-.camera-error-note { color: var(--terracotta-dark); font-weight: 600; }
 
 @media (max-width: 640px) {
   .weather.traffic { padding: 1rem 0.75rem 2.5rem; }

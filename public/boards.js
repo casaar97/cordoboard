@@ -125,8 +125,8 @@ if (airLive) {
   })();
 }
 
-// Landing live count on the Trafico card: active incidents in the province
-// and DGT cameras, from the /api/traffic proxy.
+// Landing live count on the Trafico card: active incidents in the province,
+// from the /api/traffic proxy.
 const trafficLive = document.getElementById("traffic-live");
 if (trafficLive) {
   const trafficTries = [
@@ -140,9 +140,8 @@ if (trafficLive) {
         if (!res.ok) continue;
         const data = await res.json();
         const incidents = Array.isArray(data.incidents) ? data.incidents.length : 0;
-        const cameras = Array.isArray(data.cameras) ? data.cameras.length : 0;
         trafficLive.textContent =
-          `${incidents} incidencias en la provincia ahora mismo · ${cameras} cámaras DGT en la A-4`;
+          `${incidents} incidencias en la provincia ahora mismo`;
         return;
       } catch (err) { /* try next source */ }
     }

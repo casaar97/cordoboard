@@ -1,8 +1,9 @@
 "use strict";
 
-// Traffic for the province of Cordoba from the DGT DATEX II feeds, through
-// the /api/traffic proxy (the DGT sends no CORS headers): active incidents
-// and the DGT cameras on the A-4. No API key; Cordoba province only.
+// Traffic for the province of Cordoba from the DGT DATEX II incidents feed,
+// through the /api/traffic proxy (the DGT sends no CORS headers), plus
+// baked location layers: fixed speed cameras (radares.json) and city
+// traffic-camera locations (camaras-ciudad.json). No API key.
 
 const TRAFFIC_SOURCES = [
   "api/traffic",
@@ -59,11 +60,11 @@ const state = {
   filter: "all",
   map: null,
   incidentLayer: null,
-  cameraLayer: null,
+  radarLayer: null,
+  radars: null,
   cityCameraLayer: null,
   cityCameras: null,
   renderedEntries: [],
-  renderedCameraKey: "",
 };
 
 function escapeHtml(value) {
@@ -197,7 +198,6 @@ function filteredIncidents() {
 
 function renderSummary() {
   const incidents = (state.data && state.data.incidents) || [];
-  const cameras = (state.data && state.data.cameras) || [];
   const cityCount = incidents.filter((i) =>
     (i.municipalities || []).some((m) => normalizeText(m) === "CORDOBA")
   ).length;
@@ -205,7 +205,7 @@ function renderSummary() {
   if (summary) {
     summary.textContent =
       `${incidents.length} incidencias activas en la provincia de Córdoba · ` +
-      `${cityCount} en el municipio de Córdoba · ${cameras.length} cámaras DGT`;
+      `${cityCount} en el municipio de Córdoba`;
   }
   const chips = document.getElementById("traffic-chips");
   if (!chips) return;
@@ -316,26 +316,10 @@ function initMap() {
 
   state.cityCameraLayer = L.layerGroup().addTo(map);
   state.incidentLayer = L.layerGroup().addTo(map);
-  state.cameraLayer = L.layerGroup().addTo(map);
+  state.radarLayer = L.layerGroup().addTo(map);
   renderCityCameraLayer();
-  map.on("popupopen", (event) => {
-    const popupEl = event.popup && event.popup.getElement ? event.popup.getElement() : null;
-    const link = popupEl ? popupEl.querySelector("[data-camera-anchor]") : null;
-    if (!link) return;
-    link.addEventListener("click", (clickEvent) => {
-      clickEvent.preventDefault();
-      focusCamera(link.dataset.cameraAnchor);
-    });
-  });
+  renderRadarLayer();
   state.map = map;
-}
-
-function focusCamera(cameraId) {
-  const card = document.getElementById(`camera-${cameraId}`);
-  if (!card) return;
-  card.scrollIntoView({ behavior: "smooth", block: "center" });
-  card.classList.add("flash");
-  setTimeout(() => card.classList.remove("flash"), 2600);
 }
 
 // City traffic cameras: the Cordoba council publishes only their location
@@ -372,10 +356,45 @@ async function loadCityCameras() {
   } catch (err) { /* the rest of the panel works without this layer */ }
 }
 
+// Fixed speed cameras: the DGT cinemometer inventory (DATEX predefined
+// locations, published 18-12-2025), baked into radares.json for the
+// province of Cordoba. The inventory lists no average-speed (tramo)
+// sections in this province.
+function renderRadarLayer() {
+  if (!state.radarLayer || !state.radars) return;
+  state.radarLayer.clearLayers();
+  for (const radar of state.radars) {
+    if (!isNumber(radar.lat) || !isNumber(radar.lon)) continue;
+    const label = `${radar.road || ""}${isNumber(radar.km) ? ` · km ${formatKm(radar.km)}` : ""}`;
+    L.circleMarker([radar.lat, radar.lon], {
+      radius: 7,
+      color: "#fffdf8",
+      weight: 2,
+      fillColor: "#8e1f4f",
+      fillOpacity: 0.95,
+    })
+      .bindPopup(
+        `<strong>Radar fijo de la DGT</strong><br>${escapeHtml(label)}<br>` +
+        `<span>Inventario DATEX de cinemómetros de la DGT (18-12-2025).</span>`
+      )
+      .addTo(state.radarLayer);
+  }
+}
+
+async function loadRadars() {
+  try {
+    const res = await fetch("radares.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("Radars HTTP " + res.status);
+    const data = await res.json();
+    state.radars = Array.isArray(data) ? data : [];
+    renderRadarLayer();
+  } catch (err) { /* the rest of the panel works without this layer */ }
+}
+
 function renderMap(fitBounds) {
   initMap();
   const map = state.map;
-  if (!map || !state.incidentLayer || !state.cameraLayer) {
+  if (!map || !state.incidentLayer) {
     const el = document.getElementById("traffic-map");
     if (el && typeof L === "undefined") {
       el.innerHTML = '<p class="panel-note">No se pudo cargar el mapa.</p>';
@@ -383,7 +402,6 @@ function renderMap(fitBounds) {
     return;
   }
   state.incidentLayer.clearLayers();
-  state.cameraLayer.clearLayers();
   state.renderedEntries = [];
   const bounds = [];
 
@@ -421,78 +439,8 @@ function renderMap(fitBounds) {
     state.renderedEntries.push({ incident, layer, latLon: midLatLon });
   }
 
-  for (const camera of state.data.cameras || []) {
-    if (!isNumber(camera.lat) || !isNumber(camera.lon)) continue;
-    bounds.push([camera.lat, camera.lon]);
-    const direction = DIRECTION_LABELS[camera.direction];
-    const anchorId = String(camera.id || "").replace(/[^A-Za-z0-9_-]/g, "");
-    L.circleMarker([camera.lat, camera.lon], {
-      radius: 8,
-      color: "#12594f",
-      weight: 3,
-      fillColor: "#fffdf8",
-      fillOpacity: 1,
-    })
-      .bindPopup(
-        `<strong>${escapeHtml(roadKmLabel(camera))}</strong><br>Cámara de la DGT` +
-        (direction ? ` · Sentido ${escapeHtml(direction)}` : "") +
-        (anchorId ? `<br><a href="#camera-${escapeHtml(anchorId)}" data-camera-anchor="${escapeHtml(anchorId)}">Ver la imagen abajo</a>` : "")
-      )
-      .addTo(state.cameraLayer);
-  }
-
   if (fitBounds && bounds.length) {
     map.fitBounds(bounds, { padding: [24, 24] });
-  }
-}
-
-function renderCameras() {
-  const grid = document.getElementById("camera-grid");
-  if (!grid) return;
-  const cameras = (state.data && state.data.cameras) || [];
-  const key = cameras.map((c) => `${c.id}|${c.url}`).join(",");
-  if (key === state.renderedCameraKey) return;
-  state.renderedCameraKey = key;
-  if (!cameras.length) {
-    grid.innerHTML =
-      '<p class="panel-note">Ahora mismo la DGT no publica cámaras en la provincia de Córdoba.</p>';
-    return;
-  }
-  const bust = Date.now();
-  grid.innerHTML = cameras
-    .map((camera) => {
-      const anchorId = String(camera.id || "").replace(/[^A-Za-z0-9_-]/g, "");
-      const direction = DIRECTION_LABELS[camera.direction];
-      const title = roadKmLabel(camera);
-      const separator = String(camera.url).includes("?") ? "&" : "?";
-      return (
-        `<article class="panel camera-card" id="camera-${escapeHtml(anchorId)}">` +
-        `<h3 class="camera-card-title">${escapeHtml(title)}${direction ? ` · ${escapeHtml(direction)}` : ""}</h3>` +
-        `<img src="${escapeHtml(camera.url)}${separator}t=${bust}" data-camera-url="${escapeHtml(camera.url)}" alt="Cámara de tráfico de la DGT en ${escapeHtml(title)}" loading="lazy">` +
-        `<p class="camera-caption">Imagen de la DGT. <a href="${escapeHtml(camera.url)}" target="_blank" rel="noopener">Abrir la imagen original</a></p>` +
-        `</article>`
-      );
-    })
-    .join("");
-  const updated = document.getElementById("camera-updated");
-  if (updated) {
-    updated.hidden = false;
-    updated.textContent = "La DGT publica una imagen nueva aproximadamente cada 10 minutos; aquí se muestra la última publicada.";
-  }
-}
-
-function refreshCameraImages() {
-  const images = document.querySelectorAll("#camera-grid img[data-camera-url]");
-  const bust = Date.now();
-  images.forEach((img) => {
-    const base = img.dataset.cameraUrl;
-    const separator = base.includes("?") ? "&" : "?";
-    img.src = `${base}${separator}t=${bust}`;
-  });
-  const updated = document.getElementById("camera-updated");
-  if (updated && images.length) {
-    updated.hidden = false;
-    updated.textContent = "La DGT publica una imagen nueva aproximadamente cada 10 minutos; aquí se muestra la última publicada.";
   }
 }
 
@@ -500,7 +448,6 @@ function renderTraffic(fitBounds) {
   renderSummary();
   renderList();
   renderMap(fitBounds);
-  renderCameras();
 }
 
 async function fetchTraffic() {
@@ -524,7 +471,6 @@ async function loadTraffic() {
   if (firstLoad) showStatus("loading");
   try {
     const data = await fetchTraffic();
-    if (!Array.isArray(data.cameras)) data.cameras = [];
     state.data = data;
     showStatus("ready");
     const updated = document.getElementById("traffic-updated");
@@ -576,33 +522,12 @@ if (listEl) {
   });
 }
 
-const cameraGrid = document.getElementById("camera-grid");
-if (cameraGrid) {
-  cameraGrid.addEventListener(
-    "error",
-    (event) => {
-      const img = event.target;
-      if (!img || img.tagName !== "IMG") return;
-      const card = img.closest(".camera-card");
-      if (!card || card.querySelector(".camera-error-note")) return;
-      const note = document.createElement("p");
-      note.className = "camera-caption camera-error-note";
-      note.textContent = "No se pudo cargar esta imagen ahora. Prueba con «Actualizar imágenes».";
-      card.appendChild(note);
-    },
-    true
-  );
-}
-
 const retryButton = document.getElementById("traffic-retry");
 if (retryButton) retryButton.addEventListener("click", loadTraffic);
 
-const cameraRefreshButton = document.getElementById("camera-refresh");
-if (cameraRefreshButton) cameraRefreshButton.addEventListener("click", refreshCameraImages);
-
 // Keep the panel fresh: incidents every 3 minutes (the proxy caches the DGT
-// feeds for 2 minutes), camera images every minute.
+// feed for 2 minutes). Radar and city-camera layers are static inventories.
 loadTraffic();
 loadCityCameras();
+loadRadars();
 setInterval(loadTraffic, 180000);
-setInterval(refreshCameraImages, 60000);
