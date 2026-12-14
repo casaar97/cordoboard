@@ -421,11 +421,14 @@ async function laneLoadRoutes() {
 function laneTextColour(hex) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
   if (!m) return "#fffdf8";
-  const n = parseInt(m[1], 16);
-  const r = ((n >> 16) & 255) / 255;
-  const g = ((n >> 8) & 255) / 255;
-  const b = (n & 255) / 255;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6 ? "#1a1a1a" : "#fffdf8";
+  const raw = [16, 8, 0].map((shift) => {
+    const c = ((parseInt(m[1], 16) >> shift) & 255) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const lum = 0.2126 * raw[0] + 0.7152 * raw[1] + 0.0722 * raw[2];
+  const contrastWithWhite = (1.0 + 0.05) / (lum + 0.05);
+  if (contrastWithWhite >= 4.5) return "#fffdf8";
+  return "#1a1a1a";
 }
 
 function laneBusIcon(state) {
