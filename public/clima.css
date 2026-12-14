@@ -1,0 +1,271 @@
+/* Weather panel: reuses the tokens and .panel from styles.css. No new fonts. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.weather {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 3.5rem;
+}
+.weather-content {
+  display: grid;
+  gap: 1.25rem;
+}
+/* Grid items must shrink below content size or the hourly strip
+   blows the whole layout wider than the viewport. */
+.weather-content > *,
+.weather .panel { min-width: 0; }
+.weather-content[hidden],
+.weather-status[hidden] { display: none; }
+.weather-head h1 {
+  font-size: 1.75rem;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.weather-updated {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  margin: 0.4rem 0 0;
+}
+.weather-updated.error {
+  color: var(--terracotta-dark);
+  font-weight: 600;
+}
+
+.weather-status { text-align: center; }
+.weather-status-text {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  margin: 0.6rem 0;
+}
+.weather-status-text.error {
+  color: var(--terracotta-dark);
+  font-weight: 600;
+}
+.weather-retry-btn {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+.weather-retry-btn:hover { border-color: var(--terracotta); }
+
+/* Current conditions */
+.current-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.current-city {
+  font-size: var(--fs-entry);
+  font-weight: 600;
+  margin: 0;
+}
+.current-temp {
+  font-size: clamp(3.5rem, 12vw, 5.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  margin: 0.25rem 0;
+}
+.current-condition {
+  font-size: var(--fs-entry);
+  margin: 0;
+}
+.current-meta {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  margin: 0.35rem 0 0;
+}
+.current-icon {
+  color: var(--terracotta);
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+.current-icon svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 480px) {
+  .current-icon { width: 52px; height: 52px; }
+}
+
+.panel-note {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  margin: 0 0 0.8rem;
+}
+
+/* Hourly strip: horizontal scroll with snap (mobile-first) */
+.hourly-strip {
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  overflow-x: auto;
+  padding: 0 0 0.5rem;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.hour-item {
+  align-items: center;
+  display: flex;
+  flex: 0 0 4.25rem;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem 0.25rem;
+  scroll-snap-align: start;
+  text-align: center;
+}
+.hour-time {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hour-icon { color: var(--terracotta); width: 26px; height: 26px; }
+.hour-icon svg { width: 100%; height: 100%; display: block; }
+.hour-temp {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hour-precip {
+  color: var(--teal);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.2em;
+  white-space: nowrap;
+}
+
+/* 10-day forecast */
+.forecast-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.forecast-row {
+  align-items: center;
+  border-top: 1px solid #efe6d6;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: 6.5rem 1.75rem 3rem 2rem minmax(3rem, 1fr) 2rem;
+  padding: 0.65rem 0;
+}
+.forecast-row:first-child { border-top: none; }
+.forecast-day {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.forecast-icon { color: var(--terracotta); width: 24px; height: 24px; }
+.forecast-icon svg { width: 100%; height: 100%; display: block; }
+.forecast-precip {
+  color: var(--teal);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.forecast-min,
+.forecast-max {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.forecast-min { color: var(--muted); text-align: right; }
+.range-track {
+  background: #efe6d6;
+  border-radius: 999px;
+  height: 6px;
+  position: relative;
+}
+.range-fill {
+  background: var(--teal);
+  border-radius: 999px;
+  bottom: 0;
+  position: absolute;
+  top: 0;
+}
+@media (max-width: 480px) {
+  .forecast-row {
+    gap: 0.35rem;
+    grid-template-columns: 5rem 1.5rem 2.6rem 1.9rem minmax(2.5rem, 1fr) 1.9rem;
+  }
+}
+
+/* Detail tiles: 2 columns on mobile */
+.detail-title {
+  font-size: 1.125rem;
+  margin: 0 0 0.8rem;
+}
+.detail-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 700px) {
+  .detail-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.detail-tile { min-height: 7.5rem; }
+.detail-label {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.4rem;
+  text-transform: uppercase;
+}
+.detail-value {
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  margin: 0;
+}
+.detail-sub {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  margin: 0.35rem 0 0;
+}
+.detail-wind {
+  align-items: center;
+  display: flex;
+  gap: 0.4rem;
+}
+.wind-arrow {
+  color: var(--terracotta);
+  display: inline-flex;
+  flex: none;
+  height: 1.25rem;
+  width: 1.25rem;
+}
+.wind-arrow svg { width: 100%; height: 100%; display: block; }
+.detail-sun { font-size: var(--fs-entry); padding-top: 0.2rem; }
+
+@media (max-width: 640px) {
+  .weather { padding: 1rem 0.75rem 2.5rem; }
+  .weather-head h1 { font-size: 1.5rem; }
+}
+@media (max-width: 320px) {
+  .forecast-row {
+    gap: 0.25rem;
+    grid-template-columns: 4.5rem 1.4rem 2.4rem 1.8rem minmax(2rem, 1fr) 1.8rem;
+  }
+}

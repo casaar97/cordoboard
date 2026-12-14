@@ -71,6 +71,38 @@ if (topbarClock) {
   setInterval(tickClock, 1000);
 }
 
+// Landing live weather on the Clima card: current temperature + condition (Open-Meteo).
+const weatherLive = document.getElementById("weather-live");
+if (weatherLive) {
+  const wmoLabels = {
+    0: "Despejado", 1: "Mayormente despejado", 2: "Parcialmente nublado", 3: "Nublado",
+    45: "Niebla", 48: "Niebla con escarcha", 51: "Llovizna ligera", 53: "Llovizna moderada",
+    55: "Llovizna intensa", 56: "Llovizna helada ligera", 57: "Llovizna helada intensa",
+    61: "Lluvia ligera", 63: "Lluvia moderada", 65: "Lluvia intensa",
+    66: "Lluvia helada ligera", 67: "Lluvia helada intensa", 71: "Nevadas ligeras",
+    73: "Nevadas moderadas", 75: "Nevadas intensas", 77: "Granos de nieve",
+    80: "Chubascos ligeros", 81: "Chubascos moderados", 82: "Chubascos violentos",
+    85: "Chubascos de nieve ligeros", 86: "Chubascos de nieve intensos",
+    95: "Tormenta", 96: "Tormenta con granizo ligero", 99: "Tormenta con granizo fuerte",
+  };
+  const url =
+    "https://api.open-meteo.com/v1/forecast?latitude=37.888&longitude=-4.779" +
+    "&timezone=Europe%2FMadrid&current=temperature_2m,weather_code&forecast_days=1";
+  (async () => {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("Open-Meteo HTTP " + res.status);
+      const data = await res.json();
+      const current = data && data.current;
+      if (!current || !Number.isFinite(current.temperature_2m)) throw new Error("Sin datos");
+      const label = wmoLabels[current.weather_code] || "Sin dato";
+      weatherLive.textContent = Math.round(current.temperature_2m) + "° · " + label + " ahora en Córdoba";
+    } catch (err) {
+      weatherLive.textContent = "Clima no disponible ahora";
+    }
+  })();
+}
+
 // Landing live count on the Autobuses card (snapshot first, then APIs).
 const liveCount = document.getElementById("live-count");
 if (liveCount) {
