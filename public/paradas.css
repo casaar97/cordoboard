@@ -1,0 +1,69 @@
+/* Stop pages: reuses the lane-* components from linea.css and styles.css.
+   Only the serving-lines list and subtitle are stop-specific. */
+
+.stop-subtitle {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  margin: 0.35rem 0 0;
+}
+
+.stop-lines {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 760px) {
+  .stop-lines { grid-template-columns: repeat(2, 1fr); }
+}
+
+.stop-line-item {
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.8rem 0.9rem;
+  text-decoration: none;
+}
+
+.stop-line-item:hover { border-color: var(--terracotta); }
+
+.stop-line-badge {
+  font-size: var(--fs-entry);
+  min-width: 3rem;
+}
+
+.stop-line-text { min-width: 0; }
+
+.stop-line-name {
+  display: block;
+  font-weight: 600;
+}
+
+.stop-line-sub {
+  color: var(--muted);
+  display: block;
+  font-size: var(--fs-meta);
+  margin-top: 0.15rem;
+}
+
+.stop-live-row {
+  align-items: center;
+  display: flex;
+  gap: 0.7rem;
+}
+
+.stop-live-badge {
+  font-size: var(--fs-sm);
+  min-width: 2.6rem;
+  padding: 0.15rem 0.5rem;
+}
+
+.stop-live-text {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.stop-live-text b { color: var(--ink); }

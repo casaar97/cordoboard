@@ -69,6 +69,46 @@ function lineNameFromLong(long) {
   return candidate && !/^\d+$/.test(candidate) ? candidate : "";
 }
 
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const phi1 = (lat1 * Math.PI) / 180;
+  const phi2 = (lat2 * Math.PI) / 180;
+  const dphi = ((lat2 - lat1) * Math.PI) / 180;
+  const dlambda = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dphi / 2) ** 2 +
+    Math.cos(phi1) * Math.cos(phi2) * Math.sin(dlambda / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(a));
+}
+
+// Same clustering as scripts/generate-stop-pages.py: stops sharing a
+// name and within 250 m of each other form one stop page, whose URL is
+// the smallest stop id in the cluster.
+function stopClusters(stops) {
+  const byName = new Map();
+  for (const stop of stops) {
+    const key = normalize(stop.name);
+    if (!byName.has(key)) byName.set(key, []);
+    byName.get(key).push(stop);
+  }
+  const clusters = [];
+  for (const group of byName.values()) {
+    const sorted = [...group].sort((a, b) => Number(a.id) - Number(b.id));
+    const groupClusters = [];
+    for (const stop of sorted) {
+      const cluster = groupClusters.find((candidate) =>
+        candidate.some(
+          (member) =>
+            haversineMeters(stop.lat, stop.lon, member.lat, member.lon) <= 250
+        )
+      );
+      if (cluster) cluster.push(stop);
+      else groupClusters.push([stop]);
+    }
+    clusters.push(...groupClusters);
+  }
+  return clusters;
+}
+
 function buildIndexFromGtfs(data) {
   const entries = boardEntries();
   const stopsById = new Map();
@@ -99,27 +139,33 @@ function buildIndexFromGtfs(data) {
       }
     }
   }
-  const stopsByName = new Map();
-  for (const stop of data.stops || []) {
-    const refs = refsByStop.get(String(stop.id));
-    if (!refs || !refs.length || !stop.name) continue;
-    const key = normalize(stop.name);
-    if (!stopsByName.has(key)) {
-      stopsByName.set(key, {
-        title: stop.name,
-        refs: [],
-      });
+  const servedStops = (data.stops || []).filter(
+    (stop) => stop.name && refsByStop.has(String(stop.id))
+  );
+  for (const cluster of stopClusters(servedStops)) {
+    const refs = [];
+    for (const stop of cluster) {
+      for (const ref of refsByStop.get(String(stop.id)) || []) {
+        if (!refs.includes(ref)) refs.push(ref);
+      }
     }
-    const grouped = stopsByName.get(key);
-    for (const ref of refs) if (!grouped.refs.includes(ref)) grouped.refs.push(ref);
-  }
-  for (const grouped of stopsByName.values()) {
-    const refs = grouped.refs;
+    if (!refs.length) continue;
+    const counts = new Map();
+    let title = cluster[0].name;
+    let best = -1;
+    for (const stop of cluster) {
+      const count = (counts.get(stop.name) || 0) + 1;
+      counts.set(stop.name, count);
+      if (count > best) {
+        best = count;
+        title = stop.name;
+      }
+    }
     entries.push(
       makeEntry(
-        grouped.title,
+        title,
         `Parada · Línea ${refs.slice(0, 4).join(", ")}${refs.length > 4 ? ` +${refs.length - 4}` : ""}`,
-        `autobuses/${encodeURIComponent(refs[0])}`,
+        `paradas/${encodeURIComponent(String(cluster[0].id))}`,
         `parada ${refs.join(" ")}`
       )
     );

@@ -120,6 +120,7 @@ def main():
         DATA_JSON.write_text(text, encoding="utf-8")
         print("feed version unchanged; built timestamp restored")
     run([sys.executable, str(ROOT / "scripts" / "generate-line-pages.py")], link)
+    run([sys.executable, str(ROOT / "scripts" / "generate-stop-pages.py")], link)
     print("GTFS refresh done, version", meta.get("version"))
 
 

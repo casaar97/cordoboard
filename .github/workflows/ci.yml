@@ -29,10 +29,11 @@ jobs:
           python3 -m json.tool public/data.json >/dev/null
           python3 -m json.tool design/tokens.json >/dev/null
           python3 -m json.tool vercel.json >/dev/null
-      - name: Check generated line pages
+      - name: Check generated line and stop pages
         run: |
           python3 scripts/generate-line-pages.py
-          git diff --exit-code -- public/autobuses
+          python3 scripts/generate-stop-pages.py
+          git diff --exit-code -- public/autobuses public/paradas
       - name: Check line page links
         run: |
           python3 - <<'PY'
