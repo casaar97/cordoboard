@@ -290,7 +290,6 @@ async function stopLoadStatic() {
     for (const { dir } of bestByDirection.values()) {
       if (!dir.points || dir.points.length < 2) continue;
       L.polyline(dir.points, { color: colour, weight: 4, opacity: 0.8 }).addTo(stopRouteLayer);
-      for (const point of dir.points) bounds.extend(point);
     }
   }
   for (const point of stopPoints) {
@@ -305,7 +304,14 @@ async function stopLoadStatic() {
       .addTo(stopMarkerLayer);
     bounds.extend([point.lat, point.lon]);
   }
-  if (stopMap && bounds.isValid()) stopMap.fitBounds(bounds.pad(0.08));
+  // Centre on the stop itself, not on the full extent of its lines.
+  if (stopMap) {
+    if (stopPoints.length > 1 && bounds.isValid()) {
+      stopMap.fitBounds(bounds.pad(0.15), { maxZoom: 16 });
+    } else if (stopPoints.length === 1) {
+      stopMap.setView([stopPoints[0].lat, stopPoints[0].lon], 16);
+    }
+  }
 }
 
 function stopBusIcon(ref, colour, state) {
