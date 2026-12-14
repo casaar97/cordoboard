@@ -307,6 +307,22 @@ function laneAddFullscreenControl() {
       container.classList.toggle(pseudoClass, active);
       document.body.classList.toggle("is-map-fullscreen", active);
     };
+    // Entering fullscreen resizes the container over a transition (slow
+    // on iOS). One invalidateSize at the start leaves the panes sized for
+    // the old box: the view sits in a corner and cannot be navigated.
+    // Keep the centre and zoom, and reapply them until the size settles.
+    let savedView = null;
+    const relayout = () => {
+      if (!savedView) return;
+      laneMap.invalidateSize();
+      laneMap.setView(savedView.center, savedView.zoom, { animate: false });
+    };
+    const scheduleRelayout = () => {
+      relayout();
+      requestAnimationFrame(relayout);
+      setTimeout(relayout, 120);
+      setTimeout(relayout, 400);
+    };
     const sync = () => {
       const active = isFullscreen();
       btn.setAttribute("aria-pressed", String(active));
@@ -315,8 +331,27 @@ function laneAddFullscreenControl() {
       btn.title = label;
       expandIcon.hidden = active;
       compressIcon.hidden = !active;
-      requestAnimationFrame(() => laneMap.invalidateSize());
+      if (active) {
+        if (!savedView) {
+          savedView = { center: laneMap.getCenter(), zoom: laneMap.getZoom() };
+        }
+        scheduleRelayout();
+      } else if (savedView) {
+        const view = savedView;
+        savedView = null;
+        const restore = () => {
+          laneMap.invalidateSize();
+          laneMap.setView(view.center, view.zoom, { animate: false });
+        };
+        requestAnimationFrame(restore);
+        setTimeout(restore, 150);
+      } else {
+        requestAnimationFrame(() => laneMap.invalidateSize());
+      }
     };
+    window.addEventListener("resize", () => {
+      if (isFullscreen()) scheduleRelayout();
+    });
     btn.addEventListener("click", async () => {
       if (isFullscreen()) {
         if (document.fullscreenElement === container ||

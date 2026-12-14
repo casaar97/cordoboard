@@ -577,7 +577,9 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
   .map-fullscreen-btn svg { height: 20px; width: 20px; }
 }
 #map:fullscreen,
-.lane-map:fullscreen {
+.lane-map:fullscreen,
+#map:-webkit-full-screen,
+.lane-map:-webkit-full-screen {
   border-radius: 0;
   height: 100% !important;
   width: 100% !important;
@@ -587,9 +589,12 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
 #map.is-pseudo-fullscreen,
 .lane-map.is-pseudo-fullscreen {
   border-radius: 0;
+  height: 100vh !important;
   height: 100dvh !important;
   inset: 0;
-  position: fixed;
+  /* Leaflet sets position:relative inline on the container. */
+  position: fixed !important;
+  touch-action: none;
   width: 100vw !important;
   z-index: 2000;
 }
