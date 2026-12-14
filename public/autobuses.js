@@ -74,14 +74,18 @@ function refSort(a, b) {
 
 function luminance(hex) {
   if (!hex || hex[0] !== "#" || hex.length < 7) return 0.5;
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const raw = [hex.slice(1, 3), hex.slice(3, 5), hex.slice(5, 7)].map((ch) => {
+    const c = parseInt(ch, 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * raw[0] + 0.7152 * raw[1] + 0.0722 * raw[2];
 }
 
 function textColourFor(bgHex) {
-  return luminance(bgHex) > 0.6 ? "var(--ink)" : "#fffdf8";
+  const lum = luminance(bgHex);
+  const contrastWithWhite = (1.0 + 0.05) / (lum + 0.05);
+  if (contrastWithWhite >= 4.5) return "#fffdf8";
+  return "var(--ink)";
 }
 
 function terminalsFor(ref) {
