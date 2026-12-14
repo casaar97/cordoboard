@@ -513,6 +513,9 @@ function moveMarker(entry, toLat, toLon, route, fromAlong, toAlong, routeOffset)
       lon = fromLon + (toLon - fromLon) * t;
     }
     entry.marker.setLatLng([lat, lon]);
+    // Keep an open popup on the bus while it travels between fixes.
+    const popup = entry.marker.getPopup && entry.marker.getPopup();
+    if (popup && entry.marker.isPopupOpen()) popup.setLatLng([lat, lon]);
     if (t < 1) entry.anim = requestAnimationFrame(step);
     else entry.anim = 0;
   };
@@ -560,7 +563,13 @@ function updateVehicles(feed) {
 
     let entry = markers.get(vehicleId);
     if (!entry) {
-      const marker = L.marker([lat, lon], { icon: busIcon(ref, state) }).addTo(busLayer);
+      // bindPopup first: setPopupContent alone opens nothing on click.
+      const marker = L.marker([lat, lon], {
+        icon: busIcon(ref, state),
+        title: `Línea ${ref} · bus ${vehicleId}`,
+      })
+        .bindPopup("")
+        .addTo(busLayer);
       entry = { marker, lat, lon, anim: 0, route: null, chains: null, data: null };
       markers.set(vehicleId, entry);
     }
