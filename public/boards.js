@@ -1,26 +1,32 @@
 "use strict";
 
-// Shared board search. On the landing it filters the board cards live.
-// On a board page there are no cards, so Enter navigates home with ?q=.
+// Shared board search, MkDocs-style: typing shows instant matching
+// results in a dropdown (boards, bus lines, stops); arrow keys + Enter
+// or tap/click navigates. The board list is code; lines and stops are
+// built lazily from data.json on first search (that file is regenerated
+// weekly by the GTFS refresh workflow, so nothing is baked in by hand).
+// Nothing is fetched on page load: the landing stays data-free until
+// the visitor actually types a search.
 
 const searchInput = document.getElementById("board-search-input");
+
+const BOARD_PAGES = [
+  { title: "Autobuses", url: "autobuses.html", keywords: "aucorsa bus transporte lineas mapa paradas" },
+  { title: "Tráfico", url: "trafico.html", keywords: "coches obras radares dgt viales circulacion accidentes retenciones" },
+  { title: "Meteorología", url: "clima.html", keywords: "clima tiempo temperatura pronostico viento uv precipitacion lluvia" },
+  { title: "Calidad del aire", url: "calidad-del-aire.html", keywords: "contaminacion aqi pm2.5 pm10 ozono no2 salud" },
+];
 
 function normalize(text) {
   return String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-function filterBoards(query) {
-  const q = normalize(query).trim();
-  let visible = 0;
-  document.querySelectorAll(".board-card").forEach((card) => {
-    const haystack = normalize(card.dataset.search || card.textContent);
-    const show = !q || haystack.includes(q);
-    card.style.display = show ? "" : "none";
-    if (show) visible += 1;
-  });
-  const empty = document.getElementById("no-results");
-  if (empty) empty.hidden = visible > 0;
-  return visible;
+function escapeHtml(text) {
+  return String(text == null ? "" : text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 // Compute the path to the landing page from the current URL.
@@ -31,23 +37,233 @@ function homePath() {
   return "./";
 }
 
-if (searchInput) {
-  const params = new URLSearchParams(location.search);
-  const isLanding = Boolean(document.querySelector(".board-card"));
-  if (params.get("q")) searchInput.value = params.get("q");
+function makeEntry(title, subtitle, url, keywords) {
+  return {
+    title,
+    subtitle: subtitle || "",
+    url,
+    titleNorm: normalize(title),
+    haystack: normalize(`${title} ${subtitle || ""} ${keywords || ""}`),
+  };
+}
 
-  searchInput.addEventListener("input", () => {
-    if (isLanding) filterBoards(searchInput.value);
+function boardEntries() {
+  return [
+    makeEntry("Portada", "", "", "inicio principal home"),
+    ...BOARD_PAGES.map((b) => makeEntry(b.title, "", b.url, b.keywords)),
+  ];
+}
+
+function publicLineRef(route) {
+  const overrides = { "42": "TR", "60": "N1", "66": "QM" };
+  const override = overrides[String(route.id || "")];
+  if (override) return override;
+  const name = String(route.name || route.id || "");
+  return /^\d+$/.test(name) ? String(parseInt(name, 10)) : name;
+}
+
+function lineNameFromLong(long) {
+  const text = String(long || "").trim();
+  const match = text.match(/^L[0-9A-Za-z-]*:\s*(.+)$/);
+  const candidate = (match ? match[1] : text).trim();
+  return candidate && !/^\d+$/.test(candidate) ? candidate : "";
+}
+
+function buildIndexFromGtfs(data) {
+  const entries = boardEntries();
+  const stopsById = new Map();
+  for (const stop of data.stops || []) stopsById.set(String(stop.id), stop.name || "");
+  const refsByStop = new Map();
+  for (const route of data.routes || []) {
+    const directions = route.directions || [];
+    if (!directions.length) continue;
+    const ref = publicLineRef(route);
+    let subtitle = lineNameFromLong(route.long);
+    if (!subtitle) {
+      const firstDirection = directions[0];
+      const first = firstDirection.stops && stopsById.get(String(firstDirection.stops[0]));
+      const last =
+        firstDirection.stops &&
+        stopsById.get(String(firstDirection.stops[firstDirection.stops.length - 1]));
+      subtitle = first && last && first !== last ? `${first} - ${last}` : "";
+    }
+    entries.push(
+      makeEntry(`Línea ${ref}`, subtitle, `autobuses/${encodeURIComponent(ref)}`, `${route.long || ""} linea ${ref}`)
+    );
+    for (const direction of directions) {
+      for (const stopId of direction.stops || []) {
+        const key = String(stopId);
+        if (!refsByStop.has(key)) refsByStop.set(key, []);
+        const refs = refsByStop.get(key);
+        if (!refs.includes(ref)) refs.push(ref);
+      }
+    }
+  }
+  const stopsByName = new Map();
+  for (const stop of data.stops || []) {
+    const refs = refsByStop.get(String(stop.id));
+    if (!refs || !refs.length || !stop.name) continue;
+    const key = normalize(stop.name);
+    if (!stopsByName.has(key)) {
+      stopsByName.set(key, {
+        title: stop.name,
+        refs: [],
+      });
+    }
+    const grouped = stopsByName.get(key);
+    for (const ref of refs) if (!grouped.refs.includes(ref)) grouped.refs.push(ref);
+  }
+  for (const grouped of stopsByName.values()) {
+    const refs = grouped.refs;
+    entries.push(
+      makeEntry(
+        grouped.title,
+        `Parada · Línea ${refs.slice(0, 4).join(", ")}${refs.length > 4 ? ` +${refs.length - 4}` : ""}`,
+        `autobuses/${encodeURIComponent(refs[0])}`,
+        `parada ${refs.join(" ")}`
+      )
+    );
+  }
+  return { entries };
+}
+
+let searchIndex = null;
+let searchIndexPromise = null;
+
+async function ensureSearchIndex() {
+  if (searchIndex && searchIndex.entries.length > BOARD_PAGES.length + 1) return searchIndex;
+  if (!searchIndexPromise) {
+    searchIndexPromise = (async () => {
+      try {
+        const res = await fetch(homePath() + "data.json");
+        if (!res.ok) throw new Error("data.json HTTP " + res.status);
+        searchIndex = buildIndexFromGtfs(await res.json());
+      } catch (err) {
+        if (!searchIndex) searchIndex = { entries: boardEntries() };
+      }
+      return searchIndex;
+    })();
+  }
+  return searchIndexPromise;
+}
+
+function fuzzyMatch(token, text) {
+  let index = 0;
+  for (const char of text) {
+    if (char === token[index]) index += 1;
+    if (index === token.length) return true;
+  }
+  return index === token.length;
+}
+
+function scoreEntry(entry, tokens) {
+  let score = 0;
+  for (const token of tokens) {
+    if (entry.titleNorm === token) score += 50;
+    else if (entry.titleNorm.startsWith(token)) score += 30;
+    else if (entry.titleNorm.includes(token)) score += 20;
+    else if (entry.haystack.includes(token)) score += 10;
+    else if (fuzzyMatch(token, entry.titleNorm)) score += 5;
+    else if (fuzzyMatch(token, entry.haystack)) score += 2;
+    else return -1;
+  }
+  return score;
+}
+
+function searchEntries(query) {
+  const tokens = normalize(query).trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length || !searchIndex) return [];
+  return searchIndex.entries
+    .map((entry) => ({ entry, score: scoreEntry(entry, tokens) }))
+    .filter((result) => result.score >= 0)
+    .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, "es"))
+    .slice(0, 8)
+    .map((result) => result.entry);
+}
+
+if (searchInput) {
+  const form = searchInput.closest(".board-search");
+  const resultsBox = document.createElement("div");
+  resultsBox.className = "search-results";
+  resultsBox.id = "board-search-results";
+  resultsBox.hidden = true;
+  if (form) form.appendChild(resultsBox);
+  searchInput.setAttribute("role", "combobox");
+  searchInput.setAttribute("aria-expanded", "false");
+  searchInput.setAttribute("aria-controls", "board-search-results");
+  searchInput.setAttribute("autocomplete", "off");
+
+  let activeIndex = -1;
+
+  function resultLinks() {
+    return [...resultsBox.querySelectorAll(".search-result")];
+  }
+
+  function setActive(index) {
+    const links = resultLinks();
+    if (!links.length) return;
+    activeIndex = ((index % links.length) + links.length) % links.length;
+    links.forEach((link, i) => link.classList.toggle("is-active", i === activeIndex));
+  }
+
+  function hideResults() {
+    resultsBox.hidden = true;
+    searchInput.setAttribute("aria-expanded", "false");
+  }
+
+  function renderResults(query) {
+    const results = searchEntries(query);
+    if (!results.length) {
+      resultsBox.innerHTML = `<p class="search-empty">Sin resultados para «${escapeHtml(query.trim())}»</p>`;
+      activeIndex = -1;
+    } else {
+      resultsBox.innerHTML = results
+        .map(
+          (entry, i) =>
+            `<a class="search-result${i === 0 ? " is-active" : ""}" href="${homePath() + entry.url}" role="option">` +
+            `<span class="search-result-title">${escapeHtml(entry.title)}</span>` +
+            (entry.subtitle ? `<span class="search-result-sub">${escapeHtml(entry.subtitle)}</span>` : "") +
+            `</a>`
+        )
+        .join("");
+      activeIndex = 0;
+    }
+    resultsBox.hidden = false;
+    searchInput.setAttribute("aria-expanded", "true");
+  }
+
+  function searchNow() {
+    const query = searchInput.value;
+    if (!query.trim()) {
+      hideResults();
+      return;
+    }
+    if (!searchIndex) searchIndex = { entries: boardEntries() };
+    renderResults(query);
+    ensureSearchIndex().then(() => {
+      if (searchInput.value === query && query.trim()) renderResults(query);
+    });
+  }
+
+  searchInput.addEventListener("input", searchNow);
+  searchInput.addEventListener("focus", () => {
+    if (searchInput.value.trim()) searchNow();
   });
   searchInput.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter") return;
-    event.preventDefault();
-    if (isLanding) {
-      const first = document.querySelector(".board-card:not([style*='none'])");
-      if (first && first.getAttribute("href")) location.href = first.getAttribute("href");
-    } else {
-      location.href = homePath() + "?q=" + encodeURIComponent(searchInput.value);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (resultsBox.hidden) searchNow();
+      setActive(activeIndex + (event.key === "ArrowDown" ? 1 : -1));
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const link = resultLinks()[activeIndex] || resultLinks()[0];
+      if (link) location.href = link.href;
+    } else if (event.key === "Escape") {
+      hideResults();
     }
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".board-search")) hideResults();
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "/" && document.activeElement !== searchInput) {
@@ -55,7 +271,12 @@ if (searchInput) {
       searchInput.focus();
     }
   });
-  if (isLanding && params.get("q")) filterBoards(params.get("q"));
+
+  const params = new URLSearchParams(location.search);
+  if (params.get("q")) {
+    searchInput.value = params.get("q");
+    searchNow();
+  }
 }
 
 // Topbar clock (plain text, every page): HH:MM:SS in Europe/Madrid.
