@@ -233,6 +233,11 @@ let selectedRef = null;
 let selectedBusId = null; // bus whose click isolated its line, if any
 let showStoppedBuses = true; // map toggle: stopped buses
 let showUnknownBuses = true; // map toggle: buses with no speed data
+const hiddenLineGroups = new Set(); // category labels hidden by the Líneas toggles
+
+function isLineGroupVisible(ref) {
+  return !hiddenLineGroups.has(lineGroupFor(ref).label);
+}
 let lastVehicles = [];
 
 function esc(text) {
@@ -439,7 +444,7 @@ function rebuildStops() {
   }
   const routes = selectedRef
     ? (routesByRef.get(selectedRef) || [])
-    : [...routesByRef.values()].flat();
+    : [...routesByRef.values()].flat().filter((route) => isLineGroupVisible(route.ref));
   const seen = new Map();
   for (const route of routes) {
     for (const stop of route.stops || []) {
@@ -466,8 +471,14 @@ function routeColour(ref) {
 
 function applyRouteStyles() {
   for (const [ref, routes] of routesByRef) {
+    const groupVisible = isLineGroupVisible(ref);
     for (const route of routes) {
       for (const line of route.polylines) {
+        if (!groupVisible) {
+          if (map.hasLayer(line)) map.removeLayer(line);
+          continue;
+        }
+        if (!map.hasLayer(line)) map.addLayer(line);
         if (!selectedRef) line.setStyle({ weight: 3, opacity: 0.55 });
         else if (ref === selectedRef) line.setStyle({ weight: 5, opacity: 0.95 });
         else line.setStyle({ weight: 3, opacity: 0.07 });
@@ -483,7 +494,8 @@ function applyRouteStyles() {
     const marker = entry.marker;
     const ref = marker._cordoboardRef;
     const state = entry.data ? entry.data.state : null;
-    const visible = !(state === "stopped" && !showStoppedBuses) &&
+    const visible = isLineGroupVisible(ref) &&
+      !(state === "stopped" && !showStoppedBuses) &&
       !(state === "unknown" && !showUnknownBuses);
     if (visible) {
       if (!busLayer.hasLayer(marker)) busLayer.addLayer(marker);
@@ -984,6 +996,10 @@ function syncToggleStates() {
   const pairs = [
     ["toggle-stopped-buses", "stopped-state-text"],
     ["toggle-unknown-buses", "unknown-state-text"],
+    ["toggle-group-urbanas", "urbanas-state-text"],
+    ["toggle-group-perifericas", "perifericas-state-text"],
+    ["toggle-group-poligonos", "poligonos-state-text"],
+    ["toggle-group-especiales", "especiales-state-text"],
   ];
   for (const [inputId, textId] of pairs) {
     const input = document.getElementById(inputId);
@@ -1006,6 +1022,19 @@ document.getElementById("toggle-unknown-buses").addEventListener("change", (e) =
   showUnknownBuses = e.target.checked;
   syncToggleStates();
   applyRouteStyles();
+});
+document.querySelectorAll("[data-line-group]").forEach((input) => {
+  input.addEventListener("change", () => {
+    const label = input.dataset.lineGroup;
+    if (input.checked) hiddenLineGroups.delete(label);
+    else hiddenLineGroups.add(label);
+    syncToggleStates();
+    if (!input.checked && selectedRef && lineGroupFor(selectedRef).label === label) {
+      selectRef(null);
+    } else {
+      applyRouteStyles();
+    }
+  });
 });
 syncToggleStates();
 

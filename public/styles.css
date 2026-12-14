@@ -350,6 +350,11 @@ footer.site {
   margin-left: auto;
   text-align: right;
 }
+.map-control-group--lines { grid-column: 1 / -1; }
+.line-toggles { display: grid; }
+@media (min-width: 700px) {
+  .line-toggles { gap: 0 1.5rem; grid-template-columns: 1fr 1fr; }
+}
 
 /* Line list component */
 .line-list { display: grid; gap: 0; }
