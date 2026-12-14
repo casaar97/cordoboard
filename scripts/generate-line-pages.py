@@ -243,7 +243,7 @@ def render_page(ref, directions, colour):
       <input id="board-search-input" type="search" placeholder="Buscar paneles: autobuses, tráfico, clima…" aria-label="Buscar paneles">
       <kbd>/</kbd>
     </form>
-    <nav><a href="../">Paneles</a><a href="../autobuses">Autobuses</a></nav>
+    <span class="topbar-clock" aria-label="Hora actual">--:--:--</span>
   </header>
   <div class="lane-top">
     <a class="lane-back" href="../autobuses">&#8592; Volver a los autobuses</a>

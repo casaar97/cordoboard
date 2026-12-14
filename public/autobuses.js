@@ -885,21 +885,6 @@ function updateVehicles(feed) {
   applyRouteStyles();
 }
 
-function updateLiveClock() {
-  const now = new Date();
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit",
-    timeZone: "Europe/Madrid",
-  }).formatToParts(now);
-  const get = (type) => (parts.find((p) => p.type === type) || {}).value || "00";
-  const h = document.getElementById("clock-h");
-  const m = document.getElementById("clock-m");
-  const s = document.getElementById("clock-s");
-  if (h) h.textContent = get("hour").padStart(2, "0");
-  if (m) m.textContent = get("minute").padStart(2, "0");
-  if (s) s.textContent = get("second").padStart(2, "0");
-}
-
 async function pollVehicles() {
   const el = document.getElementById("st-updated");
   try {
@@ -1063,7 +1048,5 @@ loadRoutes().then(() => {
   pollVehicles();
   pollAlerts(); // after routes load, so alert route ids map to public names
 });
-updateLiveClock();
-setInterval(updateLiveClock, 1000);
 setInterval(pollVehicles, POLL_MS);
 setInterval(pollAlerts, ALERTS_POLL_MS);

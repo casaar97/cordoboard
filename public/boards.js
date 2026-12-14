@@ -58,6 +58,19 @@ if (searchInput) {
   if (isLanding && params.get("q")) filterBoards(params.get("q"));
 }
 
+// Topbar clock (plain text, every page): HH:MM:SS in Europe/Madrid.
+const topbarClock = document.querySelector(".topbar-clock");
+if (topbarClock) {
+  const tickClock = () => {
+    topbarClock.textContent = new Date().toLocaleTimeString("en-GB", {
+      hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit",
+      timeZone: "Europe/Madrid",
+    });
+  };
+  tickClock();
+  setInterval(tickClock, 1000);
+}
+
 // Landing live count on the Autobuses card (snapshot first, then APIs).
 const liveCount = document.getElementById("live-count");
 if (liveCount) {
