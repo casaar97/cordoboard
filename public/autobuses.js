@@ -94,51 +94,29 @@ function addBaseMapStyles(mapInstance) {
 }
 addBaseMapStyles(map);
 
-// In-map legend: the number and colour of a bus marker are its line.
-// The shape is its state: round moving, square stopped, dashed border
-// when the feed carries no speed.
-function busSample(state, label) {
-  return `<div class="map-legend-item">` +
-    `<span class="bus-marker ${state}" style="--c:#b34a24;color:#fff" aria-hidden="true"><span>7</span></span>` +
-    `<span>${label}</span></div>`;
-}
-
-const mapLegend = L.control({ position: "topright" });
-mapLegend.onAdd = function () {
-  const el = L.DomUtil.create("div", "map-legend");
-  el.setAttribute("aria-label", "Leyenda del mapa");
-  el.innerHTML =
-    `<button type="button" class="map-legend-toggle" aria-expanded="true">` +
-    `<span>Leyenda</span><span class="map-legend-chevron" aria-hidden="true">▾</span></button>` +
-    `<div class="map-legend-body">` +
-    busSample("", "Autobús en marcha: el número y el color son su línea") +
-    busSample("stopped", "Autobús parado") +
-    busSample("unknown", "Sin dato de velocidad") +
-    `<div class="map-legend-item"><span class="map-legend-line" style="background:#b34a24" aria-hidden="true"></span>` +
-    `<span>Recorrido de una línea, en su color</span></div>` +
-    `<div class="map-legend-item"><span class="map-legend-stop" aria-hidden="true"></span>` +
-    `<span>Parada, solo con «Paradas» activado</span></div>` +
-    `<p class="map-legend-note">Pulsa un autobús para verlo y aislar su línea. Pulsa el mismo bus o el mapa vacío para quitar la selección.</p>` +
-    `</div>`;
-  L.DomEvent.disableClickPropagation(el);
-  L.DomEvent.disableScrollPropagation(el);
+// Below-map legend: static HTML in autobuses.html. The number and colour
+// of a bus marker are its line. The shape is its state: round moving,
+// square stopped, dashed border when the feed carries no speed.
+function wireMapLegend() {
+  const el = document.getElementById("map-legend");
+  if (!el) return;
   const toggle = el.querySelector(".map-legend-toggle");
+  if (!toggle) return;
   const setCollapsed = (collapsed) => {
     el.classList.toggle("is-collapsed", collapsed);
     toggle.setAttribute("aria-expanded", String(!collapsed));
   };
   toggle.addEventListener("click", () => setCollapsed(!el.classList.contains("is-collapsed")));
   if (window.matchMedia("(max-width: 640px)").matches) setCollapsed(true);
-  return el;
-};
-mapLegend.addTo(map);
+}
+wireMapLegend();
 
-// Fullscreen toggle: the map element itself goes fullscreen, so the legend
-// and the other Leaflet controls stay inside it as overlays.
+// Fullscreen toggle: the map element itself goes fullscreen, so the
+// Leaflet controls stay inside it as overlays. Browsers without the
+// element Fullscreen API (iPhone Safari) get a fixed-viewport fallback.
 function addMapFullscreenControl(mapInstance, container) {
   if (!container) return;
   const requestFs = container.requestFullscreen || container.webkitRequestFullscreen;
-  if (!requestFs) return;
   const control = L.control({ position: "bottomright" });
   control.onAdd = function () {
     const el = L.DomUtil.create("div", "map-fullscreen-control");
@@ -155,8 +133,15 @@ function addMapFullscreenControl(mapInstance, container) {
     const btn = el.querySelector(".map-fullscreen-btn");
     const expandIcon = el.querySelector(".map-fs-expand");
     const compressIcon = el.querySelector(".map-fs-compress");
+    const pseudoClass = "is-pseudo-fullscreen";
     const isFullscreen = () =>
-      document.fullscreenElement === container || document.webkitFullscreenElement === container;
+      document.fullscreenElement === container ||
+      document.webkitFullscreenElement === container ||
+      container.classList.contains(pseudoClass);
+    const setPseudo = (active) => {
+      container.classList.toggle(pseudoClass, active);
+      document.body.classList.toggle("is-map-fullscreen", active);
+    };
     const sync = () => {
       const active = isFullscreen();
       btn.setAttribute("aria-pressed", String(active));
@@ -168,15 +153,32 @@ function addMapFullscreenControl(mapInstance, container) {
       requestAnimationFrame(() => mapInstance.invalidateSize());
     };
     btn.addEventListener("click", async () => {
-      try {
-        if (isFullscreen()) {
+      if (isFullscreen()) {
+        if (document.fullscreenElement === container ||
+          document.webkitFullscreenElement === container) {
           const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
-          await exitFs.call(document);
+          try { await exitFs.call(document); } catch (err) { console.warn("fullscreen exit failed", err); }
         } else {
-          await requestFs.call(container);
+          setPseudo(false);
+          sync();
         }
-      } catch (err) {
-        console.warn("fullscreen unavailable", err);
+        return;
+      }
+      if (requestFs) {
+        try {
+          await requestFs.call(container);
+          return;
+        } catch (err) {
+          console.warn("native fullscreen unavailable, using fallback", err);
+        }
+      }
+      setPseudo(true);
+      sync();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && container.classList.contains(pseudoClass)) {
+        setPseudo(false);
+        sync();
       }
     });
     document.addEventListener("fullscreenchange", sync);
@@ -888,16 +890,39 @@ async function pollAlerts() {
   }
 }
 
+function syncToggleStates() {
+  const paradas = document.getElementById("toggle-stops");
+  const paradasText = document.getElementById("paradas-state-text");
+  if (paradas && paradasText) {
+    paradasText.textContent = paradas.checked ? "Mostrar paradas" : "No mostrar paradas";
+  }
+  const pairs = [
+    ["toggle-stopped-buses", "stopped-state-text"],
+    ["toggle-unknown-buses", "unknown-state-text"],
+  ];
+  for (const [inputId, textId] of pairs) {
+    const input = document.getElementById(inputId);
+    const text = document.getElementById(textId);
+    if (input && text) text.textContent = input.checked ? "Mostrar" : "No mostrar";
+  }
+}
+
 document.getElementById("clear-selection").addEventListener("click", () => selectRef(null));
-document.getElementById("toggle-stops").addEventListener("change", rebuildStops);
+document.getElementById("toggle-stops").addEventListener("change", () => {
+  rebuildStops();
+  syncToggleStates();
+});
 document.getElementById("toggle-stopped-buses").addEventListener("change", (e) => {
   showStoppedBuses = e.target.checked;
+  syncToggleStates();
   applyRouteStyles();
 });
 document.getElementById("toggle-unknown-buses").addEventListener("change", (e) => {
   showUnknownBuses = e.target.checked;
+  syncToggleStates();
   applyRouteStyles();
 });
+syncToggleStates();
 
 loadRoutes().then(() => {
   applyRouteStyles();

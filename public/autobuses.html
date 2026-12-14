@@ -87,25 +87,69 @@
     <section class="panel">
       <div class="panel-head">
         <h2>Mapa en directo</h2>
-        <div class="map-toggles">
-          <label class="switch">
-            <input type="checkbox" id="toggle-stops">
-            <span class="track"></span>
-            Paradas
-          </label>
-          <label class="switch">
-            <input type="checkbox" id="toggle-stopped-buses" checked>
-            <span class="track"></span>
-            Parados
-          </label>
-          <label class="switch">
-            <input type="checkbox" id="toggle-unknown-buses" checked>
-            <span class="track"></span>
-            Sin velocidad
-          </label>
-        </div>
       </div>
       <div id="map" role="application" aria-label="Mapa en tiempo real de los autobuses de Córdoba" style="margin-top:0.8rem"></div>
+
+      <div class="map-controls">
+        <section class="map-control-group" aria-label="Paradas">
+          <h3>Paradas</h3>
+          <label class="switch-row">
+            <span class="switch">
+              <input type="checkbox" id="toggle-stops">
+              <span class="track"></span>
+            </span>
+            <span id="paradas-state-text">No mostrar paradas</span>
+          </label>
+        </section>
+        <section class="map-control-group" aria-label="Autobuses">
+          <h3>Autobuses</h3>
+          <label class="switch-row">
+            <span class="switch">
+              <input type="checkbox" id="toggle-stopped-buses" checked>
+              <span class="track"></span>
+            </span>
+            <span>Autobuses parados</span>
+            <span class="switch-state" id="stopped-state-text">Mostrar</span>
+          </label>
+          <label class="switch-row">
+            <span class="switch">
+              <input type="checkbox" id="toggle-unknown-buses" checked>
+              <span class="track"></span>
+            </span>
+            <span>Sin datos de velocidad</span>
+            <span class="switch-state" id="unknown-state-text">Mostrar</span>
+          </label>
+        </section>
+      </div>
+
+      <div class="map-legend map-legend--below" id="map-legend" aria-label="Leyenda del mapa">
+        <button type="button" class="map-legend-toggle" aria-expanded="true">
+          <span>Leyenda</span><span class="map-legend-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="map-legend-body">
+          <div class="map-legend-item">
+            <span class="bus-marker" style="--c:#b34a24;color:#fffdf8" aria-hidden="true"><span>7</span></span>
+            <span>Autobús en marcha: el número y el color son su línea</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="bus-marker stopped" style="--c:#b34a24;color:#fffdf8" aria-hidden="true"><span>7</span></span>
+            <span>Autobús parado</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="bus-marker unknown" style="--c:#b34a24;color:#fffdf8" aria-hidden="true"><span>7</span></span>
+            <span>Sin dato de velocidad</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="map-legend-line" style="background:#b34a24" aria-hidden="true"></span>
+            <span>Recorrido de una línea, en su color</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="map-legend-stop" aria-hidden="true"></span>
+            <span>Parada, solo con «Paradas» activado</span>
+          </div>
+          <p class="map-legend-note">Pulsa un autobús para verlo y aislar su línea. Pulsa el mismo bus o el mapa vacío para quitar la selección.</p>
+        </div>
+      </div>
     </section>
   </div>
 

@@ -289,10 +289,6 @@ footer.site {
 .panel h2 { font-size: 1.125rem; margin: 0 0 0.8rem; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .panel-head h2 { margin-bottom: 0; }
-.map-toggles { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex-wrap: wrap; }
-@media (max-width: 640px) {
-  .map-toggles { gap: 0.75rem; }
-}
 #map { height: 640px; border-radius: 8px; z-index: 0; }
 @media (max-width: 900px) { #map { height: 480px; } }
 
@@ -313,6 +309,47 @@ footer.site {
 .switch input:checked + .track { background: var(--teal); }
 .switch input:checked + .track::after { left: 21px; }
 .switch input:focus-visible + .track { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* Map toggle groups, below the map (dashboard) */
+.map-controls {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+@media (min-width: 700px) {
+  .map-controls { grid-template-columns: minmax(180px, 1fr) 2fr; }
+}
+.map-control-group {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.25rem 1rem 0.5rem;
+}
+.map-control-group h3 {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin: 0.5rem 0 0.25rem;
+  text-transform: uppercase;
+}
+.switch-row {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  gap: 0.65rem;
+  min-height: 44px;
+}
+.switch-row .switch { flex: none; }
+.switch-row .switch-state {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  margin-left: auto;
+  text-align: right;
+}
 
 /* Line list component */
 .line-list { display: grid; gap: 0; }
@@ -501,6 +538,20 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
   .map-legend { max-width: 204px; }
   .map-legend-toggle { min-height: 36px; padding: 0.3rem 0; }
 }
+/* Legend variant below the map: full width, items flow in columns */
+.map-legend--below {
+  margin-top: 0.75rem;
+  max-width: none;
+}
+@media (min-width: 700px) {
+  .map-legend--below .map-legend-body {
+    display: grid;
+    gap: 0.35rem 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+  .map-legend--below .map-legend-item { margin-top: 0; }
+  .map-legend--below .map-legend-note { grid-column: 1 / -1; }
+}
 
 /* Fullscreen map button (dashboard + per-line pages).
    The map element itself goes fullscreen, so the legend and the other
@@ -532,6 +583,18 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
   height: 100% !important;
   width: 100% !important;
 }
+/* Pseudo-fullscreen fallback for browsers without the element
+   Fullscreen API (iPhone Safari): the map fills the viewport. */
+#map.is-pseudo-fullscreen,
+.lane-map.is-pseudo-fullscreen {
+  border-radius: 0;
+  height: 100dvh !important;
+  inset: 0;
+  position: fixed;
+  width: 100vw !important;
+  z-index: 2000;
+}
+body.is-map-fullscreen { overflow: hidden; }
 
 /* Base map switcher (navigation / classic), matches the other controls */
 .leaflet-control-layers {

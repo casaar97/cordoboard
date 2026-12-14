@@ -55,6 +55,34 @@
     <section class="lane-block">
       <h2 class="lane-h2">Mapa de la línea</h2>
       <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 13"></div>
+      <div class="map-legend map-legend--below" id="lane-map-legend" aria-label="Leyenda del mapa">
+        <button type="button" class="map-legend-toggle" aria-expanded="true">
+          <span>Leyenda</span><span class="map-legend-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="map-legend-body">
+          <div class="map-legend-item">
+            <span class="lane-bus-marker" style="--c:#A36329;color:#fffdf8" aria-hidden="true"><span>13</span></span>
+            <span>Autobús en marcha</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="lane-bus-marker stopped" style="--c:#A36329;color:#fffdf8" aria-hidden="true"><span>13</span></span>
+            <span>Autobús parado</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="lane-bus-marker unknown" style="--c:#A36329;color:#fffdf8" aria-hidden="true"><span>13</span></span>
+            <span>Sin dato de velocidad</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="map-legend-line" style="background:#A36329" aria-hidden="true"></span>
+            <span>Recorrido de esta línea</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="map-legend-stop" style="border-color:#A36329" aria-hidden="true"></span>
+            <span>Parada de esta línea</span>
+          </div>
+          <p class="map-legend-note">La siguiente parada estimada de cada autobús va marcada en la lista de paradas.</p>
+        </div>
+      </div>
     </section>
 
     <section class="lane-block">

@@ -258,55 +258,30 @@ function laneNextStop(direction, lat, lon) {
   return { stop: stops[nextIndex], index: nextIndex, total: stops.length };
 }
 
-// In-map legend: every marker on this page wears the line colour and
-// number. The shape is the state: round moving, square stopped, dashed
-// border when the feed carries no speed. The next-stop estimate is marked
-// in the stops list below the map, not on the map itself.
-function laneBusSample(state, label) {
-  return `<div class="map-legend-item">` +
-    `<span class="lane-bus-marker ${state}" style="--c:${laneEsc(laneColour)};color:${laneTextColour(laneColour)}" aria-hidden="true"><span>${laneEsc(laneRef || "")}</span></span>` +
-    `<span>${label}</span></div>`;
-}
-
-function laneAddLegend() {
-  const legend = L.control({ position: "topright" });
-  legend.onAdd = function () {
-    const el = L.DomUtil.create("div", "map-legend");
-    el.setAttribute("aria-label", "Leyenda del mapa");
-    el.innerHTML =
-      `<button type="button" class="map-legend-toggle" aria-expanded="true">` +
-      `<span>Leyenda</span><span class="map-legend-chevron" aria-hidden="true">▾</span></button>` +
-      `<div class="map-legend-body">` +
-      laneBusSample("", "Autobús en marcha") +
-      laneBusSample("stopped", "Autobús parado") +
-      laneBusSample("unknown", "Sin dato de velocidad") +
-      `<div class="map-legend-item"><span class="map-legend-line" style="background:${laneEsc(laneColour)}" aria-hidden="true"></span>` +
-      `<span>Recorrido de esta línea</span></div>` +
-      `<div class="map-legend-item"><span class="map-legend-stop" style="border-color:${laneEsc(laneColour)}" aria-hidden="true"></span>` +
-      `<span>Parada de esta línea</span></div>` +
-      `<p class="map-legend-note">La siguiente parada estimada de cada autobús va marcada en la lista de paradas.</p>` +
-      `</div>`;
-    L.DomEvent.disableClickPropagation(el);
-    L.DomEvent.disableScrollPropagation(el);
-    const toggle = el.querySelector(".map-legend-toggle");
-    const setCollapsed = (collapsed) => {
-      el.classList.toggle("is-collapsed", collapsed);
-      toggle.setAttribute("aria-expanded", String(!collapsed));
-    };
-    toggle.addEventListener("click", () => setCollapsed(!el.classList.contains("is-collapsed")));
-    if (window.matchMedia("(max-width: 640px)").matches) setCollapsed(true);
-    return el;
+// Below-map legend: static HTML generated into each line page. Every
+// marker wears the line colour and number. The shape is the state: round
+// moving, square stopped, dashed border when the feed carries no speed.
+// The next-stop estimate is marked in the stops list, not on the map.
+function laneWireLegend() {
+  const el = document.getElementById("lane-map-legend");
+  if (!el) return;
+  const toggle = el.querySelector(".map-legend-toggle");
+  if (!toggle) return;
+  const setCollapsed = (collapsed) => {
+    el.classList.toggle("is-collapsed", collapsed);
+    toggle.setAttribute("aria-expanded", String(!collapsed));
   };
-  legend.addTo(laneMap);
+  toggle.addEventListener("click", () => setCollapsed(!el.classList.contains("is-collapsed")));
+  if (window.matchMedia("(max-width: 640px)").matches) setCollapsed(true);
 }
 
-// Fullscreen toggle: the map element itself goes fullscreen, so the legend
-// and the other Leaflet controls stay inside it as overlays.
+// Fullscreen toggle: the map element itself goes fullscreen, so the
+// Leaflet controls stay inside it as overlays. Browsers without the
+// element Fullscreen API (iPhone Safari) get a fixed-viewport fallback.
 function laneAddFullscreenControl() {
   if (!laneMapEl || !laneMap) return;
   const container = laneMapEl;
   const requestFs = container.requestFullscreen || container.webkitRequestFullscreen;
-  if (!requestFs) return;
   const control = L.control({ position: "bottomright" });
   control.onAdd = function () {
     const el = L.DomUtil.create("div", "map-fullscreen-control");
@@ -323,8 +298,15 @@ function laneAddFullscreenControl() {
     const btn = el.querySelector(".map-fullscreen-btn");
     const expandIcon = el.querySelector(".map-fs-expand");
     const compressIcon = el.querySelector(".map-fs-compress");
+    const pseudoClass = "is-pseudo-fullscreen";
     const isFullscreen = () =>
-      document.fullscreenElement === container || document.webkitFullscreenElement === container;
+      document.fullscreenElement === container ||
+      document.webkitFullscreenElement === container ||
+      container.classList.contains(pseudoClass);
+    const setPseudo = (active) => {
+      container.classList.toggle(pseudoClass, active);
+      document.body.classList.toggle("is-map-fullscreen", active);
+    };
     const sync = () => {
       const active = isFullscreen();
       btn.setAttribute("aria-pressed", String(active));
@@ -336,15 +318,32 @@ function laneAddFullscreenControl() {
       requestAnimationFrame(() => laneMap.invalidateSize());
     };
     btn.addEventListener("click", async () => {
-      try {
-        if (isFullscreen()) {
+      if (isFullscreen()) {
+        if (document.fullscreenElement === container ||
+          document.webkitFullscreenElement === container) {
           const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
-          await exitFs.call(document);
+          try { await exitFs.call(document); } catch (err) { console.warn("fullscreen exit failed", err); }
         } else {
-          await requestFs.call(container);
+          setPseudo(false);
+          sync();
         }
-      } catch (err) {
-        console.warn("fullscreen unavailable", err);
+        return;
+      }
+      if (requestFs) {
+        try {
+          await requestFs.call(container);
+          return;
+        } catch (err) {
+          console.warn("native fullscreen unavailable, using fallback", err);
+        }
+      }
+      setPseudo(true);
+      sync();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && container.classList.contains(pseudoClass)) {
+        setPseudo(false);
+        sync();
       }
     });
     document.addEventListener("fullscreenchange", sync);
@@ -402,7 +401,7 @@ function laneBuildMap() {
   if (!laneMapEl || typeof L === "undefined") return;
   laneMap = L.map("lane-map").setView([37.888, -4.779], 13);
   laneAddBaseMapStyles();
-  laneAddLegend();
+  laneWireLegend();
   laneAddFullscreenControl();
   laneBusLayer = L.layerGroup().addTo(laneMap);
 }
