@@ -48,6 +48,7 @@ let laneBusLayer = null;
 let laneDirections = [];
 const laneMarkers = new Map();
 let lanePublicRefByGtfsId = new Map(); // GTFS route_id -> public short name
+let laneStopPageByStopId = new Map(); // GTFS stop id -> stop page id (cluster minimum)
 let laneTimelineSignature = ""; // active pattern keys currently rendered
 
 function laneEsc(text) {
@@ -531,7 +532,62 @@ function laneGtfsColour(colour) {
   return text[0] === "#" ? text : "#" + text;
 }
 
+// Same clustering as scripts/generate-stop-pages.py: stops sharing a
+// normalized name and within 250 m form one stop page, whose URL id is
+// the smallest stop id in the cluster.
+function laneNormalizeName(name) {
+  return String(name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+
+function laneHaversineMeters(lat1, lon1, lat2, lon2) {
+  const phi1 = (lat1 * Math.PI) / 180;
+  const phi2 = (lat2 * Math.PI) / 180;
+  const dphi = ((lat2 - lat1) * Math.PI) / 180;
+  const dlambda = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dphi / 2) ** 2 +
+    Math.cos(phi1) * Math.cos(phi2) * Math.sin(dlambda / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(a));
+}
+
+function laneComputeStopPageById(data) {
+  const served = new Set();
+  for (const route of data.routes || []) {
+    for (const dir of route.directions || []) {
+      for (const sid of dir.stops || []) served.add(String(sid));
+    }
+  }
+  const byName = new Map();
+  for (const stop of data.stops || []) {
+    if (!served.has(String(stop.id)) || !stop.name) continue;
+    const key = laneNormalizeName(stop.name);
+    if (!byName.has(key)) byName.set(key, []);
+    byName.get(key).push(stop);
+  }
+  const pages = new Map();
+  for (const group of byName.values()) {
+    const sorted = [...group].sort((a, b) => Number(a.id) - Number(b.id));
+    const clusters = [];
+    for (const stop of sorted) {
+      const cluster = clusters.find((candidate) =>
+        candidate.some(
+          (member) =>
+            laneHaversineMeters(stop.lat, stop.lon, member.lat, member.lon) <= 250
+        )
+      );
+      if (cluster) cluster.push(stop);
+      else clusters.push([stop]);
+    }
+    for (const cluster of clusters) {
+      const pageId = String(cluster[0].id);
+      for (const stop of cluster) pages.set(String(stop.id), pageId);
+    }
+  }
+  return pages;
+}
+
 function laneRoutesFromGtfs(data) {
+  laneStopPageByStopId = laneComputeStopPageById(data);
   const stopsById = new Map((data.stops || []).map((s) => [String(s.id), s]));
   for (const route of data.routes || []) {
     lanePublicRefByGtfsId.set(String(route.id), lanePublicRef(route.name, route.id));
@@ -547,7 +603,7 @@ function laneRoutesFromGtfs(data) {
     const stops = (dir.stops || [])
       .map((id) => stopsById.get(String(id)))
       .filter(Boolean)
-      .map((s) => ({ lat: s.lat, lon: s.lon, name: s.name || "", ref: "" }));
+      .map((s) => ({ id: String(s.id), lat: s.lat, lon: s.lon, name: s.name || "", ref: "" }));
     const first = stops.length ? stops[0].name : (dir.headsign || route.long || laneRef);
     const last = stops.length ? stops[stops.length - 1].name : first;
     return {
@@ -676,8 +732,12 @@ function laneRenderTimeline(activeKeys) {
   container.innerHTML = visible.map((direction) => {
     const stops = direction.stops.map((stop) => {
       const code = stop.ref ? ` <span class="lane-stop-code">${laneEsc(stop.ref)}</span>` : "";
+      const pageId = stop.id ? laneStopPageByStopId.get(String(stop.id)) : null;
+      const nameHtml = pageId
+        ? `<a href="../paradas/${pageId}">${laneEsc(stop.name || "Parada")}</a>`
+        : laneEsc(stop.name || "Parada");
       return `<li class="lane-stop"><span class="lane-dot"></span>` +
-        `<span class="lane-stop-name">${laneEsc(stop.name || "Parada")}</span>${code}</li>`;
+        `<span class="lane-stop-name">${nameHtml}</span>${code}</li>`;
     }).join("");
     return `<section class="lane-direction" data-pattern-key="${laneEsc(direction.key || "")}">` +
       `<h3 class="lane-direction-title">${laneEsc(direction.label)}</h3>` +
