@@ -199,25 +199,25 @@ footer.site {
 /* Dashboard */
 .dash-head { max-width: 1400px; margin: 0 auto; padding: 1.5rem 1.5rem 0.25rem; }
 .dash-head h1 { font-size: 1.75rem; letter-spacing: -0.015em; margin: 0; }
-/* Editorial stats band */
+/* Stats band: each figure is its own panel, like .panel below.
+   No closing rule: it sat flush on the panels underneath. */
 .stats-band {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  align-items: baseline;
+  gap: 1rem;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 1.25rem 1.5rem 1.5rem;
-  border-bottom: 1px solid var(--line);
+  padding: 1.25rem 1.5rem 1rem;
 }
 .stats-band-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: baseline;
-  padding: 0 1.5rem;
-  border-right: 1px solid var(--line);
+  padding: 1rem 1.25rem;
 }
-.stats-band-item:first-child { padding-left: 0; }
-.stats-band-item:nth-child(4) { border-right: none; }
 .stats-band-num {
   font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 2rem;
@@ -234,7 +234,6 @@ footer.site {
 }
 .stats-band-meta {
   grid-column: 1 / -1;
-  margin-top: 0.5rem;
   text-align: right;
 }
 #st-updated {
@@ -580,13 +579,11 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
 
 /* Responsive: stats band and line list */
 @media (max-width: 640px) {
-  .stats-band { padding: 1rem; grid-template-columns: repeat(2, 1fr); row-gap: 0.75rem; }
-  .stats-band-item { padding: 0 0.75rem; }
-  .stats-band-item:nth-child(odd) { padding-left: 0; }
-  .stats-band-item:nth-child(even) { border-right: none; padding-right: 0; }
+  .stats-band { padding: 1rem; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+  .stats-band-item { padding: 0.75rem 1rem; }
   .stats-band-num { font-size: 1.5rem; }
   .clock-panel { font-size: 1.25rem; padding: 0.25rem 0.5rem; }
-  .stats-band-meta { grid-column: 1 / -1; margin-top: 0.5rem; text-align: left; }
+  .stats-band-meta { grid-column: 1 / -1; text-align: left; }
   .line-row { gap: 0.5rem; padding: 0.5rem 0.25rem; }
   .line-terminals { display: block; min-width: 0; }
   .line-view-btn { padding: 0.25rem 0.5rem; }
@@ -603,12 +600,10 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
   .dash-body { padding: 0 0.75rem 0.75rem; }
   .board-search input { min-width: 0; }
   .stats-band { padding: 0.75rem; }
-  .stats-band-item { padding: 0 0.5rem; }
+  .stats-band-item { padding: 0.75rem; }
   .stats-band-num { font-size: 1.3rem; }
   .stats-band-lbl { font-size: 0.75rem; }
   .line-row { grid-template-columns: auto 1fr auto; gap: 0.5rem; padding: 0.5rem 0.25rem; }
   .line-chip { min-width: 1.8rem; height: 1.4rem; padding: 0 0.5rem; font-size: 0.75rem; }
-  .stats-band-item:nth-child(odd) { padding-left: 0; }
-  .stats-band-item:nth-child(even) { padding-right: 0; }
   .line-view-btn { padding: 0.25rem 0.5rem; font-size: var(--fs-meta); }
 }
