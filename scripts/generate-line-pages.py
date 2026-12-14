@@ -9,6 +9,7 @@ the generated HTML stays small.
 """
 import html
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -114,6 +115,15 @@ def gtfs_colour(route):
     return colour if colour.startswith("#") else "#" + colour
 
 
+def line_name_from_long(long_name):
+    """Descriptive line name from GTFS route_long_name, stripping an 'L07:' prefix."""
+    text = str(long_name or "").strip()
+    match = re.match(r"^L[0-9A-Za-z-]*:\s*(.+)$", text)
+    if match:
+        text = match.group(1).strip()
+    return text if text and not text.isdigit() else ""
+
+
 def relations_from_gtfs(data):
     """Adapt GTFS routes to the relation shape the pages render.
 
@@ -147,6 +157,7 @@ def relations_from_gtfs(data):
             relation = {
                 "ref": ref,
                 "name": f"{ref}: {label}",
+                "line_name": line_name_from_long(route.get("long")),
                 "colour": colour,
                 "stops": stops,
                 "segments": [direction.get("points") or []],
@@ -156,9 +167,15 @@ def relations_from_gtfs(data):
             current = best_by_direction.get(direction_id)
             if current is None or score > current[0]:
                 best_by_direction[direction_id] = (score, relation)
-        grouped[ref] = [
+        relations_list = [
             best_by_direction[key][1] for key in sorted(best_by_direction)
         ]
+        fallback_name = (
+            direction_label(relations_list[0]["name"]) if relations_list else ref
+        )
+        for relation in relations_list:
+            relation["line_name"] = relation.get("line_name") or fallback_name
+        grouped[ref] = relations_list
     return grouped
 
 
@@ -185,9 +202,14 @@ def render_directions(directions):
     return "\n".join(blocks)
 
 
-def render_page(ref, directions, colour):
+def render_page(ref, directions, colour, line_name=""):
     text_colour = text_colour_for(colour)
     title = f"Línea {ref} · Cordoboard"
+    if line_name:
+        title = f"Línea {ref} · {line_name} · Cordoboard"
+    heading_name = (
+        f' <span class="lane-name">· {esc(line_name)}</span>' if line_name else ""
+    )
     stop_total = sum(len(direction["stops"]) for direction in directions)
     return f"""<!doctype html>
 <html lang="es">
@@ -242,7 +264,7 @@ def render_page(ref, directions, colour):
     <div class="lane-head">
       <span class="lane-badge" style="background:{esc(colour)};color:{esc(text_colour)}">{esc(ref)}</span>
       <div class="lane-head-text">
-        <h1 class="lane-title">Línea {esc(ref)}</h1>
+        <h1 class="lane-title">Línea {esc(ref)}{heading_name}</h1>
       </div>
     </div>
   </div>
@@ -343,7 +365,9 @@ def main():
                 }
             )
         colour = direction_list[0].get("colour") or "#666666"
-        page = render_page(ref, directions, colour)
+        page = render_page(
+            ref, directions, colour, direction_list[0].get("line_name") or ""
+        )
         target = OUT_DIR / f"{ref}.html"
         target.write_text(page, encoding="utf-8")
         written.append((ref, len(directions), sum(len(d["stops"]) for d in directions)))

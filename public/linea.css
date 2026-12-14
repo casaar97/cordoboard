@@ -50,6 +50,12 @@
   margin: 0;
 }
 
+.lane-name {
+  color: var(--muted);
+  font-size: 0.68em;
+  font-weight: 500;
+}
+
 .lane-routes {
   list-style: none;
   margin: 0.9rem 0 0;
