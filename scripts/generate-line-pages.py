@@ -9,7 +9,9 @@ the generated HTML stays small.
 """
 import html
 import json
+import math
 import re
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -124,6 +126,66 @@ def line_name_from_long(long_name):
     return text if text and not text.isdigit() else ""
 
 
+def normalize_name(name):
+    decomposed = unicodedata.normalize("NFD", str(name or ""))
+    stripped = "".join(c for c in decomposed if unicodedata.category(c) != "Mn")
+    return stripped.strip().lower()
+
+
+def haversine_m(lat1, lon1, lat2, lon2):
+    radius = 6371000.0
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlambda = math.radians(lon2 - lon1)
+    a = (
+        math.sin(dphi / 2) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    )
+    return 2 * radius * math.asin(math.sqrt(a))
+
+
+def stop_page_by_id(data):
+    """Map each served stop id to its stop-page id (smallest id in cluster).
+
+    Same clustering as scripts/generate-stop-pages.py: same normalized
+    name, single-link within 250 m.
+    """
+    served_ids = set()
+    for route in data.get("routes") or []:
+        for direction in route.get("directions") or []:
+            for stop_id in direction.get("stops") or []:
+                served_ids.add(str(stop_id))
+    by_name = {}
+    for stop in data.get("stops") or []:
+        if str(stop["id"]) in served_ids and stop.get("name"):
+            by_name.setdefault(normalize_name(stop["name"]), []).append(stop)
+
+    def numeric(stop_id):
+        try:
+            return int(str(stop_id))
+        except ValueError:
+            return 0
+
+    pages = {}
+    for group in by_name.values():
+        clusters = []
+        for stop in sorted(group, key=lambda s: numeric(s["id"])):
+            for cluster in clusters:
+                if any(
+                    haversine_m(stop["lat"], stop["lon"], m["lat"], m["lon"]) <= 250
+                    for m in cluster
+                ):
+                    cluster.append(stop)
+                    break
+            else:
+                clusters.append([stop])
+        for cluster in clusters:
+            page_id = str(cluster[0]["id"])
+            for stop in cluster:
+                pages[str(stop["id"])] = page_id
+    return pages
+
+
 def relations_from_gtfs(data):
     """Adapt GTFS routes to the relation shape the pages render.
 
@@ -147,7 +209,13 @@ def relations_from_gtfs(data):
             for stop_id in direction.get("stops") or []:
                 stop = stops_by_id.get(str(stop_id))
                 if stop:
-                    stops.append({"name": stop.get("name") or "Parada", "ref": ""})
+                    stops.append(
+                        {
+                            "id": str(stop_id),
+                            "name": stop.get("name") or "Parada",
+                            "ref": "",
+                        }
+                    )
             if len(stops) >= 2:
                 label = f"{stops[0]['name']} -> {stops[-1]['name']}"
             elif stops:
@@ -179,13 +247,16 @@ def relations_from_gtfs(data):
     return grouped
 
 
-def render_directions(directions):
+def render_directions(directions, stop_pages=None):
     """Render one column per direction with the stops timeline."""
     blocks = []
     for direction in directions:
         stops = []
         for stop in direction["stops"]:
             name = esc(stop.get("name") or "Parada")
+            page_id = (stop_pages or {}).get(str(stop.get("id") or ""))
+            if page_id:
+                name = f'<a href="../paradas/{esc(page_id)}">{name}</a>'
             code = esc(stop.get("ref") or "")
             code_html = f' <span class="lane-stop-code">{code}</span>' if code else ""
             stops.append(
@@ -202,7 +273,7 @@ def render_directions(directions):
     return "\n".join(blocks)
 
 
-def render_page(ref, directions, colour, line_name=""):
+def render_page(ref, directions, colour, line_name="", stop_pages=None):
     text_colour = text_colour_for(colour)
     title = f"Línea {ref} · Cordoboard"
     if line_name:
@@ -305,7 +376,7 @@ def render_page(ref, directions, colour, line_name=""):
     <section class="lane-block">
       <h2 class="lane-h2">Paradas ({stop_total})</h2>
       <div class="lane-directions">
-{render_directions(directions)}
+{render_directions(directions, stop_pages)}
       </div>
     </section>
 
@@ -343,7 +414,9 @@ def main():
         raise SystemExit(
             "public/data.json not found; run scripts/refresh-gtfs.py first"
         )
-    grouped = relations_from_gtfs(json.loads(DATA_JSON.read_text(encoding="utf-8")))
+    data = json.loads(DATA_JSON.read_text(encoding="utf-8"))
+    grouped = relations_from_gtfs(data)
+    stop_pages = stop_page_by_id(data)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for stale in OUT_DIR.glob("*.html"):
         stale.unlink()
@@ -365,7 +438,11 @@ def main():
             )
         colour = direction_list[0].get("colour") or "#666666"
         page = render_page(
-            ref, directions, colour, direction_list[0].get("line_name") or ""
+            ref,
+            directions,
+            colour,
+            direction_list[0].get("line_name") or "",
+            stop_pages,
         )
         target = OUT_DIR / f"{ref}.html"
         target.write_text(page, encoding="utf-8")

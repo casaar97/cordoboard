@@ -323,6 +323,8 @@
 }
 
 .lane-stop-name { color: var(--ink); }
+.lane-stop-name a { color: inherit; text-decoration: none; }
+.lane-stop-name a:hover { color: var(--teal); text-decoration: underline; }
 
 .lane-stop-code {
   color: var(--muted);

@@ -523,14 +523,20 @@ function rebuildStops() {
     }
   }
   for (const stop of seen.values()) {
-    L.circleMarker([stop.lat, stop.lon], {
+    const marker = L.circleMarker([stop.lat, stop.lon], {
       radius: selectedRef ? 4.5 : 3,
       color: selectedRef ? "#b34a24" : "#12594f",
       weight: 1.2,
       fillColor: "#fffdf8",
       fillOpacity: 0.95,
-    }).bindTooltip(esc(stop.name || "Parada"), { direction: "top", offset: [0, -2] })
-      .addTo(stopsLayer);
+    }).bindTooltip(esc(stop.name || "Parada"), { direction: "top", offset: [0, -2] });
+    const pageId = stop.id ? stopPageByStopId.get(String(stop.id)) : null;
+    if (pageId) {
+      marker.bindPopup(
+        `${esc(stop.name || "Parada")}<br><a href="paradas/${pageId}">Ver parada</a>`
+      );
+    }
+    marker.addTo(stopsLayer);
   }
   if (!map.hasLayer(stopsLayer)) stopsLayer.addTo(map);
 }
@@ -621,6 +627,7 @@ map.on("click", (e) => {
 // public number; peripheral lines arrive with internal numeric ids (18=C2,
 // 50=E, 51=N, 52=O1, 53=O2, 56=T, 80=RB). Names: "01" shows as "1".
 let publicRefByGtfsId = new Map();
+let stopPageByStopId = new Map(); // GTFS stop id -> stop page id (cluster minimum)
 
 // GTFS short names for these routes lag the public codes AUCORSA uses
 // on its website and on the buses: 42=TR, 60=N1, 66=QM.
@@ -639,7 +646,62 @@ function gtfsColour(colour) {
   return text[0] === "#" ? text : "#" + text;
 }
 
+// Same clustering as scripts/generate-stop-pages.py and boards.js:
+// stops sharing a normalized name and within 250 m form one stop page,
+// whose URL id is the smallest stop id in the cluster.
+function dashNormalizeName(name) {
+  return String(name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+
+function dashHaversineMeters(lat1, lon1, lat2, lon2) {
+  const phi1 = (lat1 * Math.PI) / 180;
+  const phi2 = (lat2 * Math.PI) / 180;
+  const dphi = ((lat2 - lat1) * Math.PI) / 180;
+  const dlambda = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dphi / 2) ** 2 +
+    Math.cos(phi1) * Math.cos(phi2) * Math.sin(dlambda / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(a));
+}
+
+function computeStopPageById(data) {
+  const served = new Set();
+  for (const route of data.routes || []) {
+    for (const dir of route.directions || []) {
+      for (const sid of dir.stops || []) served.add(String(sid));
+    }
+  }
+  const byName = new Map();
+  for (const stop of data.stops || []) {
+    if (!served.has(String(stop.id)) || !stop.name) continue;
+    const key = dashNormalizeName(stop.name);
+    if (!byName.has(key)) byName.set(key, []);
+    byName.get(key).push(stop);
+  }
+  const pages = new Map();
+  for (const group of byName.values()) {
+    const sorted = [...group].sort((a, b) => Number(a.id) - Number(b.id));
+    const clusters = [];
+    for (const stop of sorted) {
+      const cluster = clusters.find((candidate) =>
+        candidate.some(
+          (member) =>
+            dashHaversineMeters(stop.lat, stop.lon, member.lat, member.lon) <= 250
+        )
+      );
+      if (cluster) cluster.push(stop);
+      else clusters.push([stop]);
+    }
+    for (const cluster of clusters) {
+      const pageId = String(cluster[0].id);
+      for (const stop of cluster) pages.set(String(stop.id), pageId);
+    }
+  }
+  return pages;
+}
+
 function routesFromGtfs(data) {
+  stopPageByStopId = computeStopPageById(data);
   const stopsById = new Map((data.stops || []).map((s) => [String(s.id), s]));
   const routes = [];
   for (const gtfsRoute of data.routes || []) {
@@ -652,7 +714,7 @@ function routesFromGtfs(data) {
       const stops = (dir.stops || [])
         .map((id) => stopsById.get(String(id)))
         .filter(Boolean)
-        .map((s) => ({ lat: s.lat, lon: s.lon, name: s.name || "", ref: "" }));
+        .map((s) => ({ id: String(s.id), lat: s.lat, lon: s.lon, name: s.name || "", ref: "" }));
       const first = stops.length ? stops[0].name : (dir.headsign || gtfsRoute.long || ref);
       const last = stops.length ? stops[stops.length - 1].name : first;
       routes.push({
