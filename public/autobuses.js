@@ -93,6 +93,61 @@ mapLegend.onAdd = function () {
 };
 mapLegend.addTo(map);
 
+// Fullscreen toggle: the map element itself goes fullscreen, so the legend
+// and the other Leaflet controls stay inside it as overlays.
+function addMapFullscreenControl(mapInstance, container) {
+  if (!container) return;
+  const requestFs = container.requestFullscreen || container.webkitRequestFullscreen;
+  if (!requestFs) return;
+  const control = L.control({ position: "topright" });
+  control.onAdd = function () {
+    const el = L.DomUtil.create("div", "map-fullscreen-control");
+    el.innerHTML =
+      `<button type="button" class="map-fullscreen-btn" aria-pressed="false" ` +
+      `aria-label="Ver mapa a pantalla completa" title="Ver mapa a pantalla completa">` +
+      `<svg class="map-fs-expand" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">` +
+      `<path d="M4 9 V4 h5 M20 9 V4 h-5 M4 15 v5 h5 M20 15 v5 h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
+      `<svg class="map-fs-compress" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>` +
+      `<path d="M10 4 H4 v6 M14 4 h6 v6 M10 20 H4 v-6 M14 20 h6 v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
+      `</button>`;
+    L.DomEvent.disableClickPropagation(el);
+    L.DomEvent.disableScrollPropagation(el);
+    const btn = el.querySelector(".map-fullscreen-btn");
+    const expandIcon = el.querySelector(".map-fs-expand");
+    const compressIcon = el.querySelector(".map-fs-compress");
+    const isFullscreen = () =>
+      document.fullscreenElement === container || document.webkitFullscreenElement === container;
+    const sync = () => {
+      const active = isFullscreen();
+      btn.setAttribute("aria-pressed", String(active));
+      const label = active ? "Salir de pantalla completa" : "Ver mapa a pantalla completa";
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+      expandIcon.hidden = active;
+      compressIcon.hidden = !active;
+      requestAnimationFrame(() => mapInstance.invalidateSize());
+    };
+    btn.addEventListener("click", async () => {
+      try {
+        if (isFullscreen()) {
+          const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+          await exitFs.call(document);
+        } else {
+          await requestFs.call(container);
+        }
+      } catch (err) {
+        console.warn("fullscreen unavailable", err);
+      }
+    });
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("webkitfullscreenchange", sync);
+    sync();
+    return el;
+  };
+  control.addTo(mapInstance);
+}
+addMapFullscreenControl(map, document.getElementById("map"));
+
 const busLayer = L.layerGroup().addTo(map);
 const stopsLayer = L.layerGroup();
 const markers = new Map(); // vehicle id -> { marker, lat, lon, anim }
