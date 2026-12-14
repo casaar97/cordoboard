@@ -525,6 +525,36 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
   width: 100% !important;
 }
 
+/* Base map switcher (navigation / classic), matches the other controls */
+.leaflet-control-layers {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 1px 5px rgba(36, 26, 18, 0.35);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+.leaflet-control-layers-toggle {
+  border-radius: 6px;
+}
+.leaflet-control-layers-expanded {
+  padding: 0.45rem 0.6rem;
+}
+.leaflet-control-layers label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0;
+}
+@media (max-width: 640px) {
+  .leaflet-control-layers-toggle {
+    background-size: 20px 20px;
+    height: 34px;
+    width: 34px;
+  }
+}
+
 /* Toast for selection feedback */
 .line-toast {
   position: fixed;

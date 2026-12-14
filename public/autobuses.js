@@ -49,10 +49,50 @@ async function fetchApi(path) {
 }
 
 const map = L.map("map").setView([37.888, -4.779], 13);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-}).addTo(map);
+
+// Base map styles: navigation (light Esri gray canvas, low noise) is the
+// default; classic is the colourful OpenStreetMap tile set. The choice is
+// remembered in localStorage and shared with the per-line pages.
+function addBaseMapStyles(mapInstance) {
+  const navigation = L.layerGroup([
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 18,
+      }
+    ),
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution:
+          "Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community",
+        maxZoom: 18,
+      }
+    ),
+  ]);
+  const classic = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  });
+  let saved = null;
+  try { saved = localStorage.getItem("cordoboard-map-style"); } catch (err) { /* private mode */ }
+  (saved === "classic" ? classic : navigation).addTo(mapInstance);
+  L.control.layers(
+    { "Navegación": navigation, "Clásico": classic },
+    null,
+    { position: "topright", collapsed: true }
+  ).addTo(mapInstance);
+  mapInstance.on("baselayerchange", (e) => {
+    try {
+      localStorage.setItem(
+        "cordoboard-map-style",
+        e.name === "Clásico" ? "classic" : "navigation"
+      );
+    } catch (err) { /* private mode */ }
+  });
+}
+addBaseMapStyles(map);
 
 // In-map legend: the number and colour of a bus marker are its line.
 // The shape is its state: round moving, square stopped, dashed border
