@@ -47,6 +47,7 @@ let servingRefs = new Set();
 let routeInfoByRef = new Map(); // public ref -> {gtfsId, colour, name}
 let publicRefByGtfsId = new Map();
 const stopBusMarkers = new Map();
+const stopPrevDistanceByVehicle = new Map(); // vehicleId -> last distance to this stop
 
 function stopEsc(text) {
   const div = document.createElement("div");
@@ -340,7 +341,7 @@ function stopRenderLive(buses) {
   if (!stopLiveList) return;
   if (!buses.length) {
     stopLiveList.innerHTML =
-      '<p class="lane-note">Ahora mismo no hay autobuses en directo en las líneas de esta parada.</p>';
+      '<p class="lane-note">Ahora mismo ningún autobús de estas líneas se acerca a esta parada.</p>';
     return;
   }
   stopLiveList.innerHTML = buses
@@ -352,7 +353,7 @@ function stopRenderLive(buses) {
         `<article class="lane-bus">` +
         `<div class="stop-live-row">` +
         `<span class="lane-badge stop-live-badge" style="background:${stopEsc(colour)};color:${stopTextColour(colour)}">${stopEsc(bus.ref)}</span>` +
-        `<span class="stop-live-text"><b>${stopFormatDistance(bus.distance)}</b> · ${stopEsc(stopSpeedText(bus.speed))} · ${stopEsc(stopOccupancyText(bus.occupancy))}</span>` +
+        `<span class="stop-live-text">Distancia a la parada: <b>${stopFormatDistance(bus.distance)}</b> · Velocidad: <b>${stopEsc(stopSpeedText(bus.speed))}</b> · Ocupación: <b>${stopEsc(stopOccupancyText(bus.occupancy))}</b>${bus.trendText ? ` · <b>${stopEsc(bus.trendText)}</b>` : ""}</span>` +
         `</div></article>`
       );
     })
@@ -362,6 +363,7 @@ function stopRenderLive(buses) {
 function stopUpdateVehicles(feed) {
   const buses = [];
   const seen = new Set();
+  const allSeen = new Set();
   for (const entity of feed.entity || []) {
     const vehicle = entity.vehicle;
     if (!vehicle || !vehicle.position) continue;
@@ -371,12 +373,24 @@ function stopUpdateVehicles(feed) {
     const vehicleId = String((vehicle.vehicle && vehicle.vehicle.id) || entity.id);
     const { latitude: lat, longitude: lon, speed } = vehicle.position;
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    allSeen.add(vehicleId);
+    const distance = stopDistanceTo(lat, lon);
+    // Approaching or moving away, from the distance change since the
+    // previous poll (15 s). Buses moving away are not listed or marked.
+    const previousDistance = stopPrevDistanceByVehicle.get(vehicleId);
+    stopPrevDistanceByVehicle.set(vehicleId, distance);
+    let trendText = "";
+    if (previousDistance != null) {
+      const delta = distance - previousDistance;
+      if (delta > 10) continue;
+      if (delta < -10) trendText = "Se acerca";
+      else if (distance <= 250) trendText = "Cerca de la parada";
+    }
     seen.add(vehicleId);
     const info = routeInfoByRef.get(ref) || {};
     const colour = info.colour || "#666666";
     const state =
       speed == null ? "unknown" : speed >= STOP_MOVING_MIN_MS ? "moving" : "stopped";
-    const distance = stopDistanceTo(lat, lon);
     buses.push({
       vehicleId,
       ref,
@@ -385,6 +399,7 @@ function stopUpdateVehicles(feed) {
       speed: speed == null ? null : speed,
       occupancy: vehicle.occupancyStatus || null,
       distance,
+      trendText,
     });
     let marker = stopBusMarkers.get(vehicleId);
     if (!marker) {
@@ -399,8 +414,12 @@ function stopUpdateVehicles(feed) {
       `<b>Línea ${stopEsc(ref)}</b> · bus ${stopEsc(vehicleId)}<br>` +
       `Distancia a esta parada: ${stopFormatDistance(distance)}<br>` +
       `Velocidad: ${stopEsc(stopSpeedText(speed))}<br>` +
-      `Ocupación: ${stopEsc(stopOccupancyText(vehicle.occupancyStatus))}`
+      `Ocupación: ${stopEsc(stopOccupancyText(vehicle.occupancyStatus))}` +
+      (trendText ? `<br>${stopEsc(trendText)}` : "")
     );
+  }
+  for (const vehicleId of [...stopPrevDistanceByVehicle.keys()]) {
+    if (!allSeen.has(vehicleId)) stopPrevDistanceByVehicle.delete(vehicleId);
   }
   for (const [vehicleId, marker] of stopBusMarkers) {
     if (!seen.has(vehicleId)) {
@@ -412,7 +431,7 @@ function stopUpdateVehicles(feed) {
   if (stopLiveSummary) {
     const nearest = buses.length ? stopFormatDistance(buses[0].distance) : "–";
     stopLiveSummary.innerHTML =
-      `<span class="lane-live-cell"><span class="lane-live-cell-label">En estas líneas</span><span class="lane-live-cell-value">${buses.length}</span></span>` +
+      `<span class="lane-live-cell"><span class="lane-live-cell-label">Cerca de la parada</span><span class="lane-live-cell-value">${buses.length}</span></span>` +
       `<span class="lane-live-cell"><span class="lane-live-cell-label">Más cercano</span><span class="lane-live-cell-value">${nearest}</span></span>`;
   }
   stopRenderLive(buses);
