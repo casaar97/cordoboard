@@ -439,7 +439,7 @@ function renderCameras() {
   const updated = document.getElementById("camera-updated");
   if (updated) {
     updated.hidden = false;
-    updated.textContent = "Imágenes pedidas de nuevo ahora. La DGT las actualiza periódicamente en origen.";
+    updated.textContent = "La DGT publica una imagen nueva aproximadamente cada 10 minutos; aquí se muestra la última publicada.";
   }
 }
 
@@ -454,7 +454,7 @@ function refreshCameraImages() {
   const updated = document.getElementById("camera-updated");
   if (updated && images.length) {
     updated.hidden = false;
-    updated.textContent = "Imágenes pedidas de nuevo ahora. La DGT las actualiza periódicamente en origen.";
+    updated.textContent = "La DGT publica una imagen nueva aproximadamente cada 10 minutos; aquí se muestra la última publicada.";
   }
 }
 
