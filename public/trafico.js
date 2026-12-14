@@ -321,7 +321,9 @@ function initMap() {
     tileErrors = 0;
     if (watchdogTimer) clearTimeout(watchdogTimer);
     watchdogTimer = setTimeout(() => {
-      if (tilesLoaded === 0) advanceBase();
+      if (tilesLoaded > 0) return;
+      if (!map.getContainer().clientWidth) { armBaseWatchdog(); return; }
+      advanceBase();
     }, 6000);
   }
   function advanceBase() {
@@ -349,6 +351,19 @@ function initMap() {
   watchBaseTiles(classic);
   watchBaseTiles(carto);
   armBaseWatchdog();
+  // Maps created inside a hidden panel start at size 0; when the panel
+  // shows, invalidate the stale size and re-arm the watchdog.
+  if (typeof ResizeObserver !== "undefined") {
+    let lastWidth = map.getContainer().clientWidth;
+    new ResizeObserver(() => {
+      const width = map.getContainer().clientWidth;
+      if (width && width !== lastWidth) {
+        lastWidth = width;
+        map.invalidateSize();
+        if (tilesLoaded === 0) armBaseWatchdog();
+      }
+    }).observe(map.getContainer());
+  }
 
   state.cityCameraLayer = L.layerGroup().addTo(map);
   state.incidentLayer = L.layerGroup().addTo(map);

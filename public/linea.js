@@ -458,7 +458,9 @@ function laneAddBaseMapStyles() {
     tileErrors = 0;
     if (watchdogTimer) clearTimeout(watchdogTimer);
     watchdogTimer = setTimeout(() => {
-      if (tilesLoaded === 0) advanceBase();
+      if (tilesLoaded > 0) return;
+      if (!laneMap.getContainer().clientWidth) { armBaseWatchdog(); return; }
+      advanceBase();
     }, 6000);
   }
   function advanceBase() {
@@ -486,6 +488,19 @@ function laneAddBaseMapStyles() {
   watchBaseTiles(classic);
   watchBaseTiles(carto);
   armBaseWatchdog();
+  // Maps created inside a hidden panel start at size 0; when the panel
+  // shows, invalidate the stale size and re-arm the watchdog.
+  if (typeof ResizeObserver !== "undefined") {
+    let lastWidth = laneMap.getContainer().clientWidth;
+    new ResizeObserver(() => {
+      const width = laneMap.getContainer().clientWidth;
+      if (width && width !== lastWidth) {
+        lastWidth = width;
+        laneMap.invalidateSize();
+        if (tilesLoaded === 0) armBaseWatchdog();
+      }
+    }).observe(laneMap.getContainer());
+  }
 }
 
 function laneBuildMap() {
