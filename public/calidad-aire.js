@@ -5,7 +5,7 @@
 
 const AIR_URL =
   "https://air-quality-api.open-meteo.com/v1/air-quality" +
-  "?latitude=37.888&longitude=-4.779&timezone=Europe%2FMadrid" +
+  "?latitude=37.888&longitude=-4.779&domains=cams_global&timezone=Europe%2FMadrid" +
   "&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,dust" +
   "&hourly=european_aqi" +
   "&forecast_days=2";

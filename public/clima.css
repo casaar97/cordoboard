@@ -146,6 +146,8 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.weather-chart { margin-top: 0.75rem; }
+.weather-chart svg { display: block; height: auto; width: 100%; }
 .hour-precip {
   color: var(--teal);
   font-size: var(--fs-meta);

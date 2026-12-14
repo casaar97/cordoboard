@@ -107,7 +107,7 @@ if (weatherLive) {
 const airLive = document.getElementById("air-live");
 if (airLive) {
   const airUrl =
-    "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=37.888&longitude=-4.779" +
+    "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=37.888&longitude=-4.779&domains=cams_global" +
     "&timezone=Europe%2FMadrid&current=european_aqi&forecast_days=1";
   (async () => {
     try {

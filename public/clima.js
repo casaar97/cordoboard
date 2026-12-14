@@ -219,6 +219,63 @@ function renderWeather(data) {
     strip.innerHTML = html;
   }
 
+  // Temperature curve for the same 24 hours (decorative; data is in the strip).
+  const chart = document.getElementById("weather-chart");
+  if (chart) {
+    const temps = [];
+    const chartTimes = hourly.time || [];
+    for (let i = hourIndex; i < Math.min(chartTimes.length, hourIndex + 24); i += 1) {
+      const temp = hourly.temperature_2m && hourly.temperature_2m[i];
+      if (isNumber(temp)) temps.push({ index: i - hourIndex, temp, time: String(chartTimes[i]) });
+    }
+    if (temps.length >= 2) {
+      const W = 720;
+      const H = 170;
+      const padX = 10;
+      const padTop = 20;
+      const padBottom = 28;
+      const values = temps.map((p) => p.temp);
+      const min = Math.min.apply(null, values);
+      const max = Math.max.apply(null, values);
+      const span = max - min || 1;
+      const point = (p) => [
+        padX + (p.index / 23) * (W - padX * 2),
+        padTop + (1 - (p.temp - min) / span) * (H - padTop - padBottom),
+      ];
+      const linePoints = temps.map((p) => point(p).map((n) => n.toFixed(1)).join(",")).join(" ");
+      const areaPoints =
+        `${padX},${H - padBottom} ${linePoints} ${W - padX},${H - padBottom}`;
+      let labels = "";
+      temps.forEach((p, position) => {
+        if (position % 4 !== 0 && position !== temps.length - 1) return;
+        const [x, y] = point(p);
+        const hourPart = p.time.slice(11, 13);
+        const label = /^\d{2}$/.test(hourPart) ? hourPart + ":00" : "–";
+        const anchor = position === 0 ? "start" : position === temps.length - 1 ? "end" : "middle";
+        labels += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="11" fill="#726657">${label}</text>`;
+      });
+      const extreme = (wantMax) => temps.reduce(
+        (best, p) => (wantMax ? (p.temp > best.temp ? p : best) : (p.temp < best.temp ? p : best)),
+        temps[0]
+      );
+      const extremes = [extreme(true), extreme(false)];
+      let extremeLabels = "";
+      for (const p of extremes) {
+        const [x, y] = point(p);
+        const anchor = x < W / 2 ? "start" : x > W - 60 ? "end" : "middle";
+        extremeLabels += `<text x="${x.toFixed(1)}" y="${(y - 8).toFixed(1)}" text-anchor="${anchor}" font-size="12" font-weight="600" fill="#241a12">${Math.round(p.temp)}°</text>`;
+      }
+      chart.innerHTML =
+        `<svg viewBox="0 0 ${W} ${H}" role="presentation">` +
+        `<polygon points="${areaPoints}" fill="#b34a24" fill-opacity="0.12"/>` +
+        `<polyline points="${linePoints}" fill="none" stroke="#b34a24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>` +
+        labels + extremeLabels +
+        "</svg>";
+    } else {
+      chart.innerHTML = "";
+    }
+  }
+
   // 10-day forecast with a min-max range bar scaled to the whole period.
   const list = document.getElementById("forecast-list");
   if (list) {
