@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Generate one static page per bus line at public/autobuses/<ref>.html.
 
-Reads public/routes.json (OSM route relations) and writes a page per ref.
-Each page holds the line geometry, the stops per direction and the live
-sections. The page scripts read the same data from routes.json at run time,
-so the generated HTML stays small.
+Reads public/data.json (official GTFS import) when present and writes a
+page per public ref with at least one direction. Without data.json it
+falls back to public/routes.json (OSM route relations). Each page holds
+the stops per direction and the live sections. The page scripts read the
+same data at run time, so the generated HTML stays small.
 """
 import html
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+DATA_JSON = ROOT / "public" / "data.json"
 ROUTES_JSON = ROOT / "public" / "routes.json"
 OUT_DIR = ROOT / "public" / "autobuses"
 
@@ -96,6 +98,62 @@ def group_by_ref(relations):
     grouped = {}
     for relation in relations:
         grouped.setdefault(relation["ref"], []).append(relation)
+    return grouped
+
+
+def public_ref(route):
+    """Public short name for a GTFS route: numeric names lose leading zeros."""
+    name = str(route.get("name") or route.get("id") or "")
+    if name.isdigit():
+        return str(int(name))
+    return name
+
+
+def gtfs_colour(route):
+    """Route colour, with the grey fallback for routes that carry none."""
+    colour = str(route.get("color") or "").strip()
+    if not colour or set(colour) <= set("#0") or colour.lower() in ("#fff", "#ffffff"):
+        return "#666666"
+    return colour if colour.startswith("#") else "#" + colour
+
+
+def relations_from_gtfs(data):
+    """Adapt GTFS routes to the relation shape the pages render.
+
+    Routes with no directions in this feed (for example the Feria line
+    outside its season) get no page until a feed with trips includes them.
+    """
+    stops_by_id = {str(stop["id"]): stop for stop in data.get("stops") or []}
+    grouped = {}
+    for route in data.get("routes") or []:
+        directions = route.get("directions") or []
+        if not directions:
+            continue
+        ref = public_ref(route)
+        colour = gtfs_colour(route)
+        relations = []
+        for direction in directions:
+            stops = []
+            for stop_id in direction.get("stops") or []:
+                stop = stops_by_id.get(str(stop_id))
+                if stop:
+                    stops.append({"name": stop.get("name") or "Parada", "ref": ""})
+            if len(stops) >= 2:
+                label = f"{stops[0]['name']} -> {stops[-1]['name']}"
+            elif stops:
+                label = stops[0]["name"]
+            else:
+                label = direction.get("headsign") or route.get("long") or ref
+            relations.append(
+                {
+                    "ref": ref,
+                    "name": f"{ref}: {label}",
+                    "colour": colour,
+                    "stops": stops,
+                    "segments": [direction.get("points") or []],
+                }
+            )
+        grouped[ref] = relations
     return grouped
 
 
@@ -222,9 +280,14 @@ def render_page(ref, directions, colour):
 
 
 def main():
-    relations = json.loads(ROUTES_JSON.read_text(encoding="utf-8"))
-    grouped = group_by_ref(relations)
+    if DATA_JSON.exists():
+        grouped = relations_from_gtfs(json.loads(DATA_JSON.read_text(encoding="utf-8")))
+    else:
+        relations = json.loads(ROUTES_JSON.read_text(encoding="utf-8"))
+        grouped = group_by_ref(relations)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for stale in OUT_DIR.glob("*.html"):
+        stale.unlink()
 
     refs = sorted(grouped, key=sort_ref)
     written = []

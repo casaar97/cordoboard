@@ -2,7 +2,7 @@
 
 // Cordoboard autobuses dashboard.
 // Data: AUCORSA GTFS Realtime JSON proxied by the Worker at /api/*.
-// Routes: OSM route relations baked into /routes.json (see scripts/).
+// Routes: official GTFS static in /data.json, fallback OSM /routes.json.
 
 const POLL_MS = 12000;
 const ALERTS_POLL_MS = 60000;
@@ -497,13 +497,73 @@ map.on("click", (e) => {
   selectRef(null);
 });
 
+// GTFS route_id -> public short name. Urban realtime ids already are the
+// public number; peripheral lines arrive with internal numeric ids (18=C2,
+// 50=E, 51=N, 52=O1, 53=O2, 56=T, 80=RB). Names: "01" shows as "1".
+let publicRefByGtfsId = new Map();
+
+function publicRefFor(name, id) {
+  const text = String(name || id || "");
+  return /^\d+$/.test(text) ? String(parseInt(text, 10)) : text;
+}
+
+function gtfsColour(colour) {
+  const text = String(colour || "").trim();
+  if (!text || /^#0+$/.test(text) || /^#fff(fff)?$/i.test(text)) return "#666666";
+  return text[0] === "#" ? text : "#" + text;
+}
+
+function routesFromGtfs(data) {
+  const stopsById = new Map((data.stops || []).map((s) => [String(s.id), s]));
+  const routes = [];
+  for (const gtfsRoute of data.routes || []) {
+    const directions = gtfsRoute.directions || [];
+    if (!directions.length) continue;
+    const ref = publicRefFor(gtfsRoute.name, gtfsRoute.id);
+    publicRefByGtfsId.set(String(gtfsRoute.id), ref);
+    const colour = gtfsColour(gtfsRoute.color);
+    for (const dir of directions) {
+      const stops = (dir.stops || [])
+        .map((id) => stopsById.get(String(id)))
+        .filter(Boolean)
+        .map((s) => ({ lat: s.lat, lon: s.lon, name: s.name || "", ref: "" }));
+      const first = stops.length ? stops[0].name : (dir.headsign || gtfsRoute.long || ref);
+      const last = stops.length ? stops[stops.length - 1].name : first;
+      routes.push({
+        ref,
+        gtfsId: String(gtfsRoute.id),
+        name: `${ref}: ${stops.length >= 2 ? `${first} -> ${last}` : first}`,
+        colour,
+        segments: dir.points && dir.points.length >= 2 ? [dir.points] : [],
+        stops,
+      });
+    }
+  }
+  return routes;
+}
+
 async function loadRoutes() {
+  let routes = null;
   try {
-    const res = await fetch("routes.json");
+    const res = await fetch("data.json");
     if (!res.ok) throw new Error("HTTP " + res.status);
-    const routes = await res.json();
-    for (const route of routes) {
-      route.polylines = route.segments.map((segment) =>
+    routes = routesFromGtfs(await res.json());
+    if (!routes.length) routes = null;
+  } catch (err) {
+    console.warn("data.json unavailable, trying routes.json", err);
+  }
+  if (!routes) {
+    try {
+      const res = await fetch("routes.json");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      routes = await res.json();
+    } catch (err) {
+      console.warn("routes.json unavailable", err);
+      return;
+    }
+  }
+  for (const route of routes) {
+    route.polylines = (route.segments || []).map((segment) =>
         L.polyline(segment, { color: route.colour, weight: 3, opacity: 0.55 })
           .addTo(map)
           .on("click", (e) => {
@@ -511,11 +571,8 @@ async function loadRoutes() {
             selectRef(route.ref === selectedRef ? null : route.ref);
           })
       );
-      if (!routesByRef.has(route.ref)) routesByRef.set(route.ref, []);
-      routesByRef.get(route.ref).push(route);
-    }
-  } catch (err) {
-    console.warn("routes.json unavailable", err);
+    if (!routesByRef.has(route.ref)) routesByRef.set(route.ref, []);
+    routesByRef.get(route.ref).push(route);
   }
 }
 
@@ -616,7 +673,8 @@ function updateVehicles(feed) {
   for (const entity of feed.entity || []) {
     const vehicle = entity.vehicle;
     if (!vehicle || !vehicle.position) continue;
-    const ref = String((vehicle.trip && vehicle.trip.routeId) || "?");
+    const rawRef = String((vehicle.trip && vehicle.trip.routeId) || "?");
+    const ref = publicRefByGtfsId.get(rawRef) || rawRef;
     const vehicleId = String((vehicle.vehicle && vehicle.vehicle.id) || entity.id);
     const { latitude: lat, longitude: lon, speed } = vehicle.position;
     const state = vehicleState(vehicle);

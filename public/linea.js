@@ -2,7 +2,7 @@
 
 // Cordoboard per-line page.
 // Data: AUCORSA GTFS Realtime JSON proxied by the Worker at /api/*.
-// Geometry: OSM route relations baked into /routes.json.
+// Geometry: official GTFS static in /data.json, fallback OSM /routes.json.
 
 const LANE_POLL_MS = 15000;
 const LANE_ALERTS_POLL_MS = 60000;
@@ -46,6 +46,7 @@ let laneMap = null;
 let laneBusLayer = null;
 let laneDirections = [];
 const laneMarkers = new Map();
+let lanePublicRefByGtfsId = new Map(); // GTFS route_id -> public short name
 
 function laneEsc(text) {
   const div = document.createElement("div");
@@ -406,12 +407,63 @@ function laneBuildMap() {
   laneBusLayer = L.layerGroup().addTo(laneMap);
 }
 
+// Names: "01" shows as "1". Realtime peripheral buses arrive with the
+// internal GTFS route_id (50=E, 51=N, 52=O1, 53=O2, 56=T, 80=RB, 18=C2),
+// so the vehicle filter below maps route_id -> public short name.
+function lanePublicRef(name, id) {
+  const text = String(name || id || "");
+  return /^\d+$/.test(text) ? String(parseInt(text, 10)) : text;
+}
+
+function laneGtfsColour(colour) {
+  const text = String(colour || "").trim();
+  if (!text || /^#0+$/.test(text) || /^#fff(fff)?$/i.test(text)) return "#666666";
+  return text[0] === "#" ? text : "#" + text;
+}
+
+function laneRoutesFromGtfs(data) {
+  const stopsById = new Map((data.stops || []).map((s) => [String(s.id), s]));
+  for (const route of data.routes || []) {
+    lanePublicRefByGtfsId.set(String(route.id), lanePublicRef(route.name, route.id));
+  }
+  const route = (data.routes || []).find(
+    (r) => lanePublicRef(r.name, r.id) === String(laneRef)
+  );
+  if (!route || !(route.directions || []).length) return null;
+  const colour = laneColour && laneColour !== "#000000"
+    ? laneColour
+    : laneGtfsColour(route.color);
+  return route.directions.map((dir) => {
+    const stops = (dir.stops || [])
+      .map((id) => stopsById.get(String(id)))
+      .filter(Boolean)
+      .map((s) => ({ lat: s.lat, lon: s.lon, name: s.name || "", ref: "" }));
+    const first = stops.length ? stops[0].name : (dir.headsign || route.long || laneRef);
+    const last = stops.length ? stops[stops.length - 1].name : first;
+    return {
+      name: `${laneRef}: ${stops.length >= 2 ? `${first} -> ${last}` : first}`,
+      colour,
+      stops,
+      segments: dir.points && dir.points.length >= 2 ? [dir.points] : [],
+    };
+  });
+}
+
 async function laneLoadRoutes() {
   try {
-    const res = await fetch("../routes.json", { cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const routes = await res.json();
-    const mine = routes.filter((route) => String(route.ref) === String(laneRef));
+    let mine = null;
+    try {
+      const gtfsRes = await fetch("../data.json", { cache: "no-store" });
+      if (gtfsRes.ok) mine = laneRoutesFromGtfs(await gtfsRes.json());
+    } catch (err) {
+      console.warn("data.json unavailable, trying routes.json", err);
+    }
+    if (!mine) {
+      const res = await fetch("../routes.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const routes = await res.json();
+      mine = routes.filter((route) => String(route.ref) === String(laneRef));
+    }
     const bounds = L.latLngBounds([]);
     for (const route of mine) {
       const direction = {
@@ -618,7 +670,8 @@ function laneUpdateVehicles(feed) {
   for (const entity of feed.entity || []) {
     const vehicle = entity.vehicle;
     if (!vehicle || !vehicle.position) continue;
-    const ref = String((vehicle.trip && vehicle.trip.routeId) || "");
+    const rawRef = String((vehicle.trip && vehicle.trip.routeId) || "");
+    const ref = lanePublicRefByGtfsId.get(rawRef) || rawRef;
     if (ref !== String(laneRef)) continue;
     const vehicleId = String((vehicle.vehicle && vehicle.vehicle.id) || entity.id);
     const { latitude: lat, longitude: lon, speed } = vehicle.position;

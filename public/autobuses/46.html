@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Línea 46 · Cordoboard</title>
+  <meta name="description" content="Línea 46 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cordoboard">
+  <meta property="og:title" content="Línea 46 · Cordoboard">
+  <meta property="og:description" content="Línea 46 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <meta property="og:url" content="https://cordoboard.vercel.app/autobuses/46">
+  <meta property="og:image" content="https://cordoboard.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Línea 46 · Cordoboard">
+  <meta name="twitter:description" content="Línea 46 de autobuses de Córdoba: trazado, paradas, posición en directo y avisos de servicio.">
+  <meta name="twitter:image" content="https://cordoboard.vercel.app/og.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../linea.css">
+</head>
+<body data-ref="46" data-colour="#F09271">
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Cordoboard, inicio">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 21 V11 a8 8 0 0 1 16 0 V21" stroke="#b34a24" stroke-width="2"/><path d="M8.5 21 V12 a3.5 3.5 0 0 1 7 0 V21" stroke="#12594f" stroke-width="1.6"/></svg>
+      <span class="brand-name">Cordo<em>board</em></span>
+    </a>
+    <form class="board-search" role="search" onsubmit="return false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20 L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="board-search-input" type="search" placeholder="Buscar paneles: autobuses, tráfico, clima…" aria-label="Buscar paneles">
+      <kbd>/</kbd>
+    </form>
+    <nav><a href="../">Paneles</a><a href="../autobuses">Autobuses</a></nav>
+  </header>
+  <div class="lane-top">
+    <a class="lane-back" href="../autobuses">&#8592; Volver a los autobuses</a>
+    <div class="lane-head">
+      <span class="lane-badge" style="background:#F09271;color:#1a1a1a">46</span>
+      <div class="lane-head-text">
+        <h1 class="lane-title">Línea 46</h1>
+      </div>
+    </div>
+  </div>
+
+  <main class="lane-main">
+    <section class="lane-block">
+      <h2 class="lane-h2">Mapa de la línea</h2>
+      <div id="lane-map" class="lane-map" role="application" aria-label="Mapa de la línea 46"></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Autobuses en directo</h2>
+      <div class="lane-live-meta">
+        <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
+        <span class="lane-live-updated" id="lane-live-updated"></span>
+      </div>
+      <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Paradas (32)</h2>
+      <div class="lane-directions">
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Terminal De Colón -&gt; Huerta Del Hierro</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Terminal De Colón</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Llanos Del Pretorio</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Nogal</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Esc. Fernández Márquez 1ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Esc. Fernández Márquez 2ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cruz De Juárez</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escultor Ramón Barba 1ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escultor Ramón Barba 2ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Calasancio</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Sansueña (Eucalipto)</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Sansueña 1ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Sansueña 2ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Castilleja</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Huerta Del Hierro</span></li>
+        </ol>
+      </section>
+      <section class="lane-direction">
+        <h3 class="lane-direction-title">Huerta Del Hierro -&gt; Terminal De Colón</h3>
+        <ol class="lane-timeline">
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Huerta Del Hierro</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Huerta Del Hierro (Maestre Escuela)</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Maestre Escuela 1ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Maestre Escuela 2ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Maestre Escuela 3ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cursillos De Cristiandad</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Saldaña 1ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Saldaña 2ª</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Ctra. Calasancio</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Glorieta Calasancio D.C.</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escultor Ramón Barba 1ª D.C.</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Escultor Ramón Barba 2 ª D.C.</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Cruz De Juárez</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">E.Fdez. Márquez (M. De Falla)</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Avda . Brillante (Goya)</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Llanos Del Pretorio D.C.</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Diputación</span></li>
+          <li class="lane-stop"><span class="lane-dot"></span><span class="lane-stop-name">Terminal De Colón</span></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+
+    <section class="lane-block">
+      <h2 class="lane-h2">Avisos de servicio</h2>
+      <div class="lane-alerts" id="lane-alerts"><p class="lane-note">Cargando avisos…</p></div>
+    </section>
+  </main>
+
+  <footer class="lane-site">
+    Posiciones: AUCORSA GTFS Realtime (datos abiertos).
+    Mapa, líneas y paradas: &copy; OpenStreetMap contributors.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../boards.js" defer></script>
+  <script src="../linea.js" defer></script>
+</body>
+</html>
