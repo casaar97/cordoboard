@@ -78,7 +78,7 @@ mapLegend.onAdd = function () {
     `<span>Recorrido de una línea, en su color</span></div>` +
     `<div class="map-legend-item"><span class="map-legend-stop" aria-hidden="true"></span>` +
     `<span>Parada, solo con «Paradas» activado</span></div>` +
-    `<p class="map-legend-note">Pulsa un autobús para ver su sentido, velocidad y ocupación.</p>` +
+    `<p class="map-legend-note">Pulsa un autobús para verlo y aislar su línea. Pulsa el mismo bus o el mapa vacío para quitar la selección.</p>` +
     `</div>`;
   L.DomEvent.disableClickPropagation(el);
   L.DomEvent.disableScrollPropagation(el);
@@ -153,6 +153,7 @@ const stopsLayer = L.layerGroup();
 const markers = new Map(); // vehicle id -> { marker, lat, lon, anim }
 let routesByRef = new Map(); // ref -> [{ name, colour, lines, points, polylines }]
 let selectedRef = null;
+let selectedBusId = null; // bus whose click isolated its line, if any
 let lastVehicles = [];
 
 function esc(text) {
@@ -419,6 +420,7 @@ function showLineToast(text) {
 
 function selectRef(ref) {
   selectedRef = ref;
+  if (!ref) selectedBusId = null;
   applyRouteStyles();
   if (ref) {
     const bounds = L.latLngBounds([]);
@@ -432,6 +434,17 @@ function selectRef(ref) {
   }
 }
 
+// Clicking empty map clears the line isolation. Clicks on interactive
+// layers (bus markers, route lines, stops), popups and controls are
+// handled by those layers, so they never count as empty-map clicks.
+map.on("click", (e) => {
+  if (!selectedRef) return;
+  const target = e.originalEvent && e.originalEvent.target;
+  if (target && target.closest &&
+    target.closest(".leaflet-interactive,.leaflet-popup,.leaflet-control")) return;
+  selectRef(null);
+});
+
 async function loadRoutes() {
   try {
     const res = await fetch("routes.json");
@@ -441,7 +454,10 @@ async function loadRoutes() {
       route.polylines = route.segments.map((segment) =>
         L.polyline(segment, { color: route.colour, weight: 3, opacity: 0.55 })
           .addTo(map)
-          .on("click", () => selectRef(route.ref))
+          .on("click", (e) => {
+            if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+            selectRef(route.ref === selectedRef ? null : route.ref);
+          })
       );
       if (!routesByRef.has(route.ref)) routesByRef.set(route.ref, []);
       routesByRef.get(route.ref).push(route);
@@ -569,6 +585,18 @@ function updateVehicles(feed) {
         title: `Línea ${ref} · bus ${vehicleId}`,
       })
         .bindPopup("")
+        .on("click", () => {
+          // Clicking a bus isolates its line. Clicking the same bus again
+          // clears the isolation. The popup toggle runs alongside this.
+          const current = markers.get(vehicleId);
+          const refNow = current && current.data ? current.data.ref : ref;
+          if (selectedRef === refNow && selectedBusId === vehicleId) {
+            selectRef(null);
+          } else {
+            if (selectedRef !== refNow) selectRef(refNow);
+            selectedBusId = vehicleId;
+          }
+        })
         .addTo(busLayer);
       entry = { marker, lat, lon, anim: 0, route: null, chains: null, data: null };
       markers.set(vehicleId, entry);
@@ -598,6 +626,7 @@ function updateVehicles(feed) {
     if (!seen.has(vehicleId)) {
       busLayer.removeLayer(entry.marker);
       markers.delete(vehicleId);
+      if (selectedBusId === vehicleId) selectedBusId = null;
     }
   }
 
