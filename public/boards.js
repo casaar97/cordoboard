@@ -30,10 +30,11 @@ function escapeHtml(text) {
 }
 
 // Compute the path to the landing page from the current URL.
-// On the landing it is "./". On /autobuses.html it is "./". On /autobuses/<ref> it is "../".
+// On the landing it is "./". On /autobuses.html it is "./".
+// On /autobuses/<ref> and /paradas/<id> it is "../".
 function homePath() {
   const path = location.pathname.replace(/\/+$/, "");
-  if (path.endsWith("/autobuses") || /\/autobuses\/[^/]+$/.test(path)) return "../";
+  if (path.endsWith("/autobuses") || /\/(autobuses|paradas)\/[^/]+$/.test(path)) return "../";
   return "./";
 }
 
