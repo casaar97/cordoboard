@@ -103,7 +103,7 @@ function busSample(state, label) {
     `<span>${label}</span></div>`;
 }
 
-const mapLegend = L.control({ position: "bottomleft" });
+const mapLegend = L.control({ position: "topright" });
 mapLegend.onAdd = function () {
   const el = L.DomUtil.create("div", "map-legend");
   el.setAttribute("aria-label", "Leyenda del mapa");
@@ -139,7 +139,7 @@ function addMapFullscreenControl(mapInstance, container) {
   if (!container) return;
   const requestFs = container.requestFullscreen || container.webkitRequestFullscreen;
   if (!requestFs) return;
-  const control = L.control({ position: "topright" });
+  const control = L.control({ position: "bottomright" });
   control.onAdd = function () {
     const el = L.DomUtil.create("div", "map-fullscreen-control");
     el.innerHTML =

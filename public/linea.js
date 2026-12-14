@@ -268,7 +268,7 @@ function laneBusSample(state, label) {
 }
 
 function laneAddLegend() {
-  const legend = L.control({ position: "bottomleft" });
+  const legend = L.control({ position: "topright" });
   legend.onAdd = function () {
     const el = L.DomUtil.create("div", "map-legend");
     el.setAttribute("aria-label", "Leyenda del mapa");
@@ -306,7 +306,7 @@ function laneAddFullscreenControl() {
   const container = laneMapEl;
   const requestFs = container.requestFullscreen || container.webkitRequestFullscreen;
   if (!requestFs) return;
-  const control = L.control({ position: "topright" });
+  const control = L.control({ position: "bottomright" });
   control.onAdd = function () {
     const el = L.DomUtil.create("div", "map-fullscreen-control");
     el.innerHTML =
