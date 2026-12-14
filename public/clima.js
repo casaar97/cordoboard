@@ -415,8 +415,10 @@ function showStatus(kind) {
   }
 }
 
-async function loadWeather() {
-  showStatus("loading");
+let weatherLoaded = false;
+
+async function loadWeather(silent = false) {
+  if (!silent) showStatus("loading");
   try {
     const res = await fetch(WEATHER_URL, { cache: "no-store" });
     if (!res.ok) throw new Error("Open-Meteo HTTP " + res.status);
@@ -425,13 +427,24 @@ async function loadWeather() {
       throw new Error("Respuesta de Open-Meteo incompleta");
     }
     renderWeather(data);
+    weatherLoaded = true;
     showStatus("ready");
   } catch (err) {
-    showStatus("error");
+    if (silent && weatherLoaded) {
+      const updated = document.getElementById("weather-updated");
+      if (updated && !updated.classList.contains("error")) {
+        updated.classList.add("error");
+        updated.textContent = "Datos no disponibles al actualizar; se muestran los últimos cargados";
+      }
+    } else {
+      showStatus("error");
+    }
   }
 }
 
 const retryButton = document.getElementById("weather-retry");
-if (retryButton) retryButton.addEventListener("click", loadWeather);
+if (retryButton) retryButton.addEventListener("click", () => loadWeather());
 
 loadWeather();
+// Silent refresh every 10 minutes: content stays on screen while it reloads.
+setInterval(() => loadWeather(true), 10 * 60 * 1000);

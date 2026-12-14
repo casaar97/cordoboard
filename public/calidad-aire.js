@@ -147,8 +147,11 @@ function showStatus(kind) {
   }
 }
 
-async function loadAir() {
-  showStatus("loading");
+let airLoaded = false;
+let airGridLayer = null;
+
+async function loadAir(silent = false) {
+  if (!silent) showStatus("loading");
   try {
     const res = await fetch(AIR_URL, { cache: "no-store" });
     if (!res.ok) throw new Error("Open-Meteo AQ HTTP " + res.status);
@@ -157,16 +160,30 @@ async function loadAir() {
       throw new Error("Respuesta de Open-Meteo incompleta");
     }
     renderAir(data);
+    airLoaded = true;
     showStatus("ready");
   } catch (err) {
-    showStatus("error");
+    if (silent && airLoaded) {
+      const updated = document.getElementById("air-updated");
+      if (updated && !updated.classList.contains("error")) {
+        updated.classList.add("error");
+        updated.textContent = "Datos no disponibles al actualizar; se muestran los últimos cargados";
+      }
+    } else {
+      showStatus("error");
+    }
   }
 }
 
 const retryButton = document.getElementById("air-retry");
-if (retryButton) retryButton.addEventListener("click", loadAir);
+if (retryButton) retryButton.addEventListener("click", () => loadAir());
 
 loadAir();
+// Silent refresh every 10 minutes: panel and grid map reload in place.
+setInterval(() => {
+  loadAir(true);
+  loadAirGrid();
+}, 10 * 60 * 1000);
 
 // Coloured zone map: one CAMS grid point every ~20 km around Cordoba,
 // each drawn as a circle coloured by its European AQI band.
@@ -289,6 +306,12 @@ function initAirMap() {
     }).observe(map.getContainer());
   }
 
+  airGridLayer = L.layerGroup().addTo(map);
+  loadAirGrid();
+}
+
+function loadAirGrid() {
+  if (!airGridLayer || typeof L === "undefined") return;
   fetch(AQ_GRID_URL, { cache: "no-store" })
     .then((res) => {
       if (!res.ok) throw new Error("Open-Meteo AQ grid HTTP " + res.status);
@@ -296,6 +319,7 @@ function initAirMap() {
     })
     .then((items) => {
       const list = Array.isArray(items) ? items : [items];
+      const layer = L.layerGroup();
       for (const item of list) {
         const current = item && item.current;
         const band = current ? aqiBand(current.european_aqi) : null;
@@ -312,11 +336,16 @@ function initAirMap() {
             `Índice ${Math.round(current.european_aqi)} · ${band.label}<br>PM2.5 ${pm25} µg/m³`,
             { sticky: true }
           )
-          .addTo(map);
+          .addTo(layer);
       }
+      airGridLayer.clearLayers();
+      layer.eachLayer((child) => child.addTo(airGridLayer));
     })
     .catch(() => {
-      el.innerHTML = '<p class="panel-note">No se pudo cargar el mapa de la zona.</p>';
+      if (!airGridLayer.getLayers().length) {
+        const el = document.getElementById("aq-map");
+        if (el) el.innerHTML = '<p class="panel-note">No se pudo cargar el mapa de la zona.</p>';
+      }
     });
 }
 initAirMap();
