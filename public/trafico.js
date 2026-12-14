@@ -1,9 +1,9 @@
 "use strict";
 
-// Traffic for the province of Cordoba from the DGT DATEX II incidents feed,
-// through the /api/traffic proxy (the DGT sends no CORS headers), plus
-// baked location layers: fixed speed cameras (radares.json) and city
-// traffic-camera locations (camaras-ciudad.json). No API key.
+// Traffic for the province of Cordoba from the /api/traffic proxy (the
+// upstreams send no CORS headers): live DGT incidents plus the fixed
+// speed-camera and city traffic-camera location layers, all fetched
+// automatically by the proxy. No API key, nothing baked in.
 
 const TRAFFIC_SOURCES = [
   "api/traffic",
@@ -61,9 +61,7 @@ const state = {
   map: null,
   incidentLayer: null,
   radarLayer: null,
-  radars: null,
   cityCameraLayer: null,
-  cityCameras: null,
   renderedEntries: [],
 };
 
@@ -323,13 +321,13 @@ function initMap() {
 }
 
 // City traffic cameras: the Cordoba council publishes only their location
-// (open-data inventory, February 2024), baked into camaras-ciudad.json.
-// No image or stream is published for these cameras, so the map shows a
-// location point only and says so in the popup.
+// (open-data inventory). No image or stream is published for these
+// cameras, so the map shows a location point only and says so in the popup.
 function renderCityCameraLayer() {
-  if (!state.cityCameraLayer || !state.cityCameras) return;
+  if (!state.cityCameraLayer) return;
+  const cameras = (state.data && state.data.cityCameras) || [];
   state.cityCameraLayer.clearLayers();
-  for (const camera of state.cityCameras) {
+  for (const camera of cameras) {
     if (!isNumber(camera.lat) || !isNumber(camera.lon)) continue;
     L.circleMarker([camera.lat, camera.lon], {
       radius: 6,
@@ -346,24 +344,14 @@ function renderCityCameraLayer() {
   }
 }
 
-async function loadCityCameras() {
-  try {
-    const res = await fetch("camaras-ciudad.json", { cache: "no-store" });
-    if (!res.ok) throw new Error("City cameras HTTP " + res.status);
-    const data = await res.json();
-    state.cityCameras = Array.isArray(data) ? data : [];
-    renderCityCameraLayer();
-  } catch (err) { /* the rest of the panel works without this layer */ }
-}
-
 // Fixed speed cameras: the DGT cinemometer inventory (DATEX predefined
-// locations, published 18-12-2025), baked into radares.json for the
-// province of Cordoba. The inventory lists no average-speed (tramo)
-// sections in this province.
+// locations) for the province of Cordoba. The inventory lists no
+// average-speed (tramo) sections in this province.
 function renderRadarLayer() {
-  if (!state.radarLayer || !state.radars) return;
+  if (!state.radarLayer) return;
+  const radars = (state.data && state.data.radars) || [];
   state.radarLayer.clearLayers();
-  for (const radar of state.radars) {
+  for (const radar of radars) {
     if (!isNumber(radar.lat) || !isNumber(radar.lon)) continue;
     const label = `${radar.road || ""}${isNumber(radar.km) ? ` · km ${formatKm(radar.km)}` : ""}`;
     L.circleMarker([radar.lat, radar.lon], {
@@ -375,20 +363,10 @@ function renderRadarLayer() {
     })
       .bindPopup(
         `<strong>Radar fijo de la DGT</strong><br>${escapeHtml(label)}<br>` +
-        `<span>Inventario DATEX de cinemómetros de la DGT (18-12-2025).</span>`
+        `<span>Inventario DATEX de cinemómetros de la DGT.</span>`
       )
       .addTo(state.radarLayer);
   }
-}
-
-async function loadRadars() {
-  try {
-    const res = await fetch("radares.json", { cache: "no-store" });
-    if (!res.ok) throw new Error("Radars HTTP " + res.status);
-    const data = await res.json();
-    state.radars = Array.isArray(data) ? data : [];
-    renderRadarLayer();
-  } catch (err) { /* the rest of the panel works without this layer */ }
 }
 
 function renderMap(fitBounds) {
@@ -448,6 +426,8 @@ function renderTraffic(fitBounds) {
   renderSummary();
   renderList();
   renderMap(fitBounds);
+  renderCityCameraLayer();
+  renderRadarLayer();
 }
 
 async function fetchTraffic() {
@@ -525,9 +505,7 @@ if (listEl) {
 const retryButton = document.getElementById("traffic-retry");
 if (retryButton) retryButton.addEventListener("click", loadTraffic);
 
-// Keep the panel fresh: incidents every 3 minutes (the proxy caches the DGT
-// feed for 2 minutes). Radar and city-camera layers are static inventories.
+// Keep the panel fresh: everything comes from /api/traffic, refreshed
+// every 3 minutes (the proxy caches the upstream feeds for 2 minutes).
 loadTraffic();
-loadCityCameras();
-loadRadars();
 setInterval(loadTraffic, 180000);
