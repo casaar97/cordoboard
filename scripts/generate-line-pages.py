@@ -224,6 +224,10 @@ def render_page(ref, directions, colour):
         integrity="{LEAFLET_CSS_INTEGRITY}" crossorigin="">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../linea.css">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <meta name="theme-color" content="#faf6ee">
 </head>
 <body data-ref="{esc(ref)}" data-colour="{esc(colour)}">
   <header class="topbar">
