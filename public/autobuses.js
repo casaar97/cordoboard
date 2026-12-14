@@ -54,6 +54,45 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 }).addTo(map);
 
+// In-map legend: the number and colour of a bus marker are its line.
+// The shape is its state: round moving, square stopped, dashed border
+// when the feed carries no speed.
+function busSample(state, label) {
+  return `<div class="map-legend-item">` +
+    `<span class="bus-marker ${state}" style="--c:#b34a24;color:#fff" aria-hidden="true"><span>7</span></span>` +
+    `<span>${label}</span></div>`;
+}
+
+const mapLegend = L.control({ position: "bottomleft" });
+mapLegend.onAdd = function () {
+  const el = L.DomUtil.create("div", "map-legend");
+  el.setAttribute("aria-label", "Leyenda del mapa");
+  el.innerHTML =
+    `<button type="button" class="map-legend-toggle" aria-expanded="true">` +
+    `<span>Leyenda</span><span class="map-legend-chevron" aria-hidden="true">▾</span></button>` +
+    `<div class="map-legend-body">` +
+    busSample("", "Autobús en marcha: el número y el color son su línea") +
+    busSample("stopped", "Autobús parado") +
+    busSample("unknown", "Sin dato de velocidad") +
+    `<div class="map-legend-item"><span class="map-legend-line" style="background:#b34a24" aria-hidden="true"></span>` +
+    `<span>Recorrido de una línea, en su color</span></div>` +
+    `<div class="map-legend-item"><span class="map-legend-stop" aria-hidden="true"></span>` +
+    `<span>Parada, solo con «Paradas» activado</span></div>` +
+    `<p class="map-legend-note">Pulsa un autobús para ver su sentido, velocidad y ocupación.</p>` +
+    `</div>`;
+  L.DomEvent.disableClickPropagation(el);
+  L.DomEvent.disableScrollPropagation(el);
+  const toggle = el.querySelector(".map-legend-toggle");
+  const setCollapsed = (collapsed) => {
+    el.classList.toggle("is-collapsed", collapsed);
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+  };
+  toggle.addEventListener("click", () => setCollapsed(!el.classList.contains("is-collapsed")));
+  if (window.matchMedia("(max-width: 640px)").matches) setCollapsed(true);
+  return el;
+};
+mapLegend.addTo(map);
+
 const busLayer = L.layerGroup().addTo(map);
 const stopsLayer = L.layerGroup();
 const markers = new Map(); // vehicle id -> { marker, lat, lon, anim }

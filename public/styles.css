@@ -429,6 +429,75 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
 .bus-marker.unknown { background: var(--c, #666); color: #fff; border-style: dashed; }
 .leaflet-div-icon { background: transparent; border: none; }
 
+/* Map legend (dashboard + per-line pages) */
+.map-legend {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(36, 26, 18, 0.22);
+  color: var(--ink);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+  margin: 0 0 10px 10px;
+  max-width: 248px;
+  padding: 0.55rem 0.7rem 0.65rem;
+}
+.map-legend-toggle {
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 0.75rem;
+  font-weight: 600;
+  justify-content: space-between;
+  padding: 0.1rem 0;
+  width: 100%;
+}
+.map-legend-toggle .map-legend-chevron { transition: transform 0.15s; }
+.map-legend.is-collapsed .map-legend-chevron { transform: rotate(-90deg); }
+.map-legend.is-collapsed .map-legend-body { display: none; }
+.map-legend-body { margin-top: 0.45rem; }
+.map-legend-item {
+  align-items: center;
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: 30px 1fr;
+  margin-top: 0.35rem;
+}
+.map-legend-item:first-child { margin-top: 0; }
+.map-legend-item .bus-marker,
+.map-legend-item .lane-bus-marker {
+  flex: none;
+  height: 22px;
+  justify-self: center;
+  min-width: 22px;
+  pointer-events: none;
+}
+.map-legend-line {
+  border-radius: 999px;
+  display: block;
+  height: 4px;
+  justify-self: center;
+  width: 26px;
+}
+.map-legend-stop {
+  background: #fffdf8;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+  display: block;
+  height: 10px;
+  justify-self: center;
+  width: 10px;
+}
+.map-legend-stop--line { border-color: var(--terracotta); }
+.map-legend-note { color: var(--muted); margin: 0.55rem 0 0; }
+@media (max-width: 640px) {
+  .map-legend { max-width: 204px; }
+}
+
 /* Toast for selection feedback */
 .line-toast {
   position: fixed;

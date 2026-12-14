@@ -257,6 +257,48 @@ function laneNextStop(direction, lat, lon) {
   return { stop: stops[nextIndex], index: nextIndex, total: stops.length };
 }
 
+// In-map legend: every marker on this page wears the line colour and
+// number. The shape is the state: round moving, square stopped, dashed
+// border when the feed carries no speed. The next-stop estimate is marked
+// in the stops list below the map, not on the map itself.
+function laneBusSample(state, label) {
+  return `<div class="map-legend-item">` +
+    `<span class="lane-bus-marker ${state}" style="--c:${laneEsc(laneColour)};color:${laneTextColour(laneColour)}" aria-hidden="true"><span>${laneEsc(laneRef || "")}</span></span>` +
+    `<span>${label}</span></div>`;
+}
+
+function laneAddLegend() {
+  const legend = L.control({ position: "bottomleft" });
+  legend.onAdd = function () {
+    const el = L.DomUtil.create("div", "map-legend");
+    el.setAttribute("aria-label", "Leyenda del mapa");
+    el.innerHTML =
+      `<button type="button" class="map-legend-toggle" aria-expanded="true">` +
+      `<span>Leyenda</span><span class="map-legend-chevron" aria-hidden="true">▾</span></button>` +
+      `<div class="map-legend-body">` +
+      laneBusSample("", "Autobús en marcha") +
+      laneBusSample("stopped", "Autobús parado") +
+      laneBusSample("unknown", "Sin dato de velocidad") +
+      `<div class="map-legend-item"><span class="map-legend-line" style="background:${laneEsc(laneColour)}" aria-hidden="true"></span>` +
+      `<span>Recorrido de esta línea</span></div>` +
+      `<div class="map-legend-item"><span class="map-legend-stop" style="border-color:${laneEsc(laneColour)}" aria-hidden="true"></span>` +
+      `<span>Parada de esta línea</span></div>` +
+      `<p class="map-legend-note">La siguiente parada estimada de cada autobús va marcada en la lista de paradas.</p>` +
+      `</div>`;
+    L.DomEvent.disableClickPropagation(el);
+    L.DomEvent.disableScrollPropagation(el);
+    const toggle = el.querySelector(".map-legend-toggle");
+    const setCollapsed = (collapsed) => {
+      el.classList.toggle("is-collapsed", collapsed);
+      toggle.setAttribute("aria-expanded", String(!collapsed));
+    };
+    toggle.addEventListener("click", () => setCollapsed(!el.classList.contains("is-collapsed")));
+    if (window.matchMedia("(max-width: 640px)").matches) setCollapsed(true);
+    return el;
+  };
+  legend.addTo(laneMap);
+}
+
 function laneBuildMap() {
   if (!laneMapEl || typeof L === "undefined") return;
   laneMap = L.map("lane-map").setView([37.888, -4.779], 13);
@@ -265,6 +307,7 @@ function laneBuildMap() {
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(laneMap);
+  laneAddLegend();
   laneBusLayer = L.layerGroup().addTo(laneMap);
 }
 
