@@ -427,7 +427,6 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
 
 .alert-card {
   border: 1px solid var(--line);
-  border-left: 3px solid var(--terracotta);
   border-radius: 10px;
   background: var(--paper);
   padding: 0.75rem 0.85rem;

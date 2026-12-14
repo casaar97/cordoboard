@@ -181,13 +181,10 @@
 
 .lane-bus {
   border: 1px solid var(--line);
-  border-left: 3px solid var(--muted);
   border-radius: 10px;
   padding: 1rem;
   background: var(--card);
 }
-
-.lane-bus.moving { border-left-color: var(--teal); }
 
 .lane-bus-head {
   display: flex;
@@ -336,7 +333,6 @@
 
 .lane-alert {
   border: 1px solid var(--line);
-  border-left: 3px solid var(--terracotta);
   border-radius: 10px;
   background: var(--paper);
   padding: 0.75rem 0.85rem;
