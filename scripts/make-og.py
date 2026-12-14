@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Generate public/og.png (1200x630 social preview) with the Cordoboard brand.
 
-Requires Pillow. Run: python3 scripts/make-og.py
+Anti-slop pass (web-design-references): real brand typeface (Public Sans,
+downloaded to /tmp/PublicSans.ttf), safe margins on every edge so platform
+crops never slice text or arches, and no element touches the canvas edge.
+Run: python3 scripts/make-og.py
 """
 from pathlib import Path
 
@@ -13,12 +16,30 @@ INK = (36, 26, 18)
 TERRA = (179, 74, 36)
 TEAL = (18, 89, 79)
 MUTED = (93, 79, 66)
-FONT_DIR = "/usr/share/fonts/truetype/dejavu"
+LINE = (228, 217, 200)
 OUT = Path(__file__).resolve().parent.parent / "public" / "og.png"
 
+CANDIDATES = [
+    ("/tmp/PublicSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+    ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", None,
+     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+]
 
-def font(name, size):
-    return ImageFont.truetype(f"{FONT_DIR}/{name}", size)
+
+def font(size, weight=400):
+    for bold_path, _unused, regular_path in CANDIDATES:
+        path = bold_path if weight >= 600 else (regular_path or bold_path)
+        try:
+            f = ImageFont.truetype(path, size)
+        except OSError:
+            continue
+        try:
+            f.set_variation_by_axes([weight])
+        except Exception:
+            pass
+        return f
+    return ImageFont.load_default()
 
 
 def arch(draw, x, y, w, h, colour, width=7):
@@ -31,31 +52,35 @@ def arch(draw, x, y, w, h, colour, width=7):
 def main():
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
+    left = 110
+    right = 1090
 
-    # Brand mark + wordmark, top-left
-    arch(d, 86, 64, 54, 86, TERRA, width=6)
-    arch(d, 108, 88, 32, 62, TEAL, width=5)
-    word = font("DejaVuSans-Bold.ttf", 54)
-    d.text((165, 92), "Cordo", font=word, fill=INK)
+    # Brand mark + wordmark, top-left, well inside the safe margin
+    arch(d, left, 80, 76, 104, TERRA, width=9)
+    arch(d, left + 22, 102, 34, 82, TEAL, width=7)
+    word = font(56, 700)
+    d.text((left + 104, 102), "Cordo", font=word, fill=INK)
     w1 = d.textlength("Cordo", font=word)
-    d.text((165 + w1, 92), "board", font=word, fill=TERRA)
+    d.text((left + 104 + w1, 102), "board", font=word, fill=TERRA)
 
     # Headline
-    title = font("DejaVuSans-Bold.ttf", 96)
-    d.text((86, 210), "Córdoba en datos,", font=title, fill=INK)
-    d.text((86, 322), "en directo.", font=title, fill=TERRA)
+    title = font(90, 700)
+    d.text((left, 226), "Córdoba en datos,", font=title, fill=INK)
+    d.text((left, 332), "en directo.", font=title, fill=TERRA)
 
     # Accent rule + subtitle
-    d.rectangle([90, 458, 330, 470], fill=TEAL)
-    d.text((86, 486), "Paneles con datos abiertos de Córdoba", font=font("DejaVuSans.ttf", 36), fill=MUTED)
+    d.rectangle([left + 4, 456, left + 244, 468], fill=TEAL)
+    d.text((left, 484), "Paneles con datos abiertos de Córdoba", font=font(34, 400), fill=MUTED)
 
-    # Arch strip along the bottom edge, alternating brand colours
-    x = 30
+    # Complete arches sitting on a baseline, fully inside the canvas
+    baseline = 578
+    d.line([left, baseline, right, baseline], fill=LINE, width=3)
+    x = left
     colours = [TERRA, TEAL]
     i = 0
-    while x + 84 < W:
-        arch(d, x, H - 92, 84, 92, colours[i % 2], width=7)
-        x += 118
+    while x + 64 <= right:
+        arch(d, x, baseline - 44, 64, 44, colours[i % 2], width=6)
+        x += 92
         i += 1
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
