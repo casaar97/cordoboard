@@ -58,9 +58,21 @@ def relative_luminance(hex_colour):
 
 
 def text_colour_for(hex_colour):
-    """Pick black or white text for a background colour by luminance."""
+    """Pick black or white text for a background colour by WCAG contrast ratio."""
     luminance = relative_luminance(hex_colour)
-    return "#1a1a1a" if luminance > 0.45 else "#fffdf8"
+    # WCAG contrast ratio: (L1 + 0.05) / (L2 + 0.05)
+    # White (#fffdf8) has luminance ~1.0, black (#1a1a1a) has luminance ~0.0
+    # Choose the text colour that gives >= 4.5:1 contrast, or the better one if neither does
+    contrast_with_white = (1.0 + 0.05) / (luminance + 0.05)
+    contrast_with_black = (luminance + 0.05) / (0.0 + 0.05)
+    # Prefer dark text on light backgrounds when contrast with white is poor
+    if contrast_with_white >= 4.5:
+        return "#fffdf8"
+    elif contrast_with_black >= 4.5:
+        return "#1a1a1a"
+    else:
+        # If neither passes, use the one with better contrast
+        return "#1a1a1a" if contrast_with_black > contrast_with_white else "#fffdf8"
 
 
 def direction_label(name):
@@ -113,8 +125,6 @@ def render_directions(directions):
 def render_page(ref, directions, colour):
     text_colour = text_colour_for(colour)
     title = f"Línea {ref} · Cordoboard"
-    symmetric = direction_label(directions[0]["full"]).replace(" -> ", " - ") if directions else ""
-    long_names = f'        <li class="lane-route-name">{esc(symmetric)}</li>'
     stop_total = sum(len(direction["stops"]) for direction in directions)
     return f"""<!doctype html>
 <html lang="es">
@@ -167,9 +177,6 @@ def render_page(ref, directions, colour):
         <h1 class="lane-title">Línea {esc(ref)}</h1>
       </div>
     </div>
-    <ul class="lane-routes">
-{long_names}
-    </ul>
   </div>
 
   <main class="lane-main">
