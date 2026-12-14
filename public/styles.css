@@ -188,6 +188,20 @@ footer.site {
   border-top: 1px solid var(--line);
 }
 
+/* Back arrow to the landing, at the top of every board page. */
+.panel-back {
+  align-items: center;
+  color: var(--teal);
+  display: inline-flex;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  gap: 0.35rem;
+  min-height: 44px;
+  text-decoration: none;
+}
+.panel-back:hover { color: var(--terracotta); }
+.panel-back-arrow { font-size: 1.05rem; line-height: 1; }
+
 /* Dashboard */
 .dash-head { max-width: 1400px; margin: 0 auto; padding: 1.5rem 1.5rem 0.25rem; }
 .dash-head h1 { font-size: 1.75rem; letter-spacing: -0.015em; margin: 0; }
