@@ -136,10 +136,10 @@ not changes in this ticket.
 | Priority | Work | Files | Data source needed |
 |---|---|---|---|
 | P0 | Same-origin real-time proxy as the primary API, with honest stale-data states (live on Vercel). | `api/vehicleposition.js`, `api/alert.js`, `public/autobuses.js`, `public/boards.js` | AUCORSA GTFS-RT vehicleposition and alert; no upstream CORS |
-| P0 | Keep line geometry and stop markers usable while official static data is unavailable. | `public/routes.json`, `public/autobuses.js`, `scripts/fetch-osm-routes.py` | OSM route relations and stops, already used today |
+| P0 | Keep line geometry and stop markers usable from official static data, refreshed automatically. Done: GTFS import with weekly GitHub Actions refresh; no hand-maintained fallback copy. | `public/data.json`, `public/autobuses.js`, `scripts/refresh-gtfs.py` | AUCORSA/NAP GTFS static feed |
 | P1 | Import official route, trip, stop, shape, and schedule data; replace OSM approximations where coverage is better. Import script ready and synthetic-tested, pending the real feed. | `scripts/import-gtfs-static.py`, `public/data.json` (output), `public/autobuses.js` | AUCORSA/NAP GTFS static feed; requires NAP ApiKey |
 | P1 | Add route-colour bus profiles and optional schedule interpolation with GPS correction. | `public/styles.css`, `public/autobuses.js`, `scripts/import-gtfs-static.py` | GTFS static shapes and schedules plus GTFS-RT vehicleposition |
-| P1 | Add per-stop arrivals after static stop times exist; preserve OSM stop data as fallback. | `public/autobuses.html`, `public/autobuses.js`, `public/styles.css` | GTFS static stops and stop_times; GTFS-RT vehicleposition; OSM stops today |
+| P1 | Add per-stop arrivals after static stop times exist. | `public/autobuses.html`, `public/autobuses.js`, `public/styles.css` | GTFS static stops and stop_times; GTFS-RT vehicleposition |
 | P2 | Add line and stop favourites, then follow-bus state in a shareable URL. | `public/autobuses.html`, `public/autobuses.js`, `public/styles.css` | Current GTFS-RT vehicleposition and OSM stops; no new feed for favourites |
 | P2 | Add direct and one-transfer journey planning. | `public/index.html`, `public/autobuses.html`, `public/autobuses.js`, `scripts/import-gtfs-static.py` | GTFS static routes, trips, stop_times, shapes; GTFS-RT vehicleposition for live correction |
 

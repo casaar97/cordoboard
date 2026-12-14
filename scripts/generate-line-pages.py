@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate one static page per bus line at public/autobuses/<ref>.html.
 
-Reads public/data.json (official GTFS import) when present and writes a
-page per public ref with at least one direction. Without data.json it
-falls back to public/routes.json (OSM route relations). Each page holds
-the stops per direction and the live sections. The page scripts read the
-same data at run time, so the generated HTML stays small.
+Reads public/data.json (official GTFS import, refreshed weekly by the
+GTFS refresh GitHub Actions workflow) and writes a page per public ref
+with at least one direction. Each page holds the stops per direction and
+the live sections. The page scripts read the same data at run time, so
+the generated HTML stays small.
 """
 import html
 import json
@@ -13,7 +13,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_JSON = ROOT / "public" / "data.json"
-ROUTES_JSON = ROOT / "public" / "routes.json"
 OUT_DIR = ROOT / "public" / "autobuses"
 
 LEAFLET_CSS = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
@@ -91,14 +90,6 @@ def sort_ref(ref):
     if digits:
         return (0, int(digits), str(ref))
     return (1, 0, str(ref))
-
-
-def group_by_ref(relations):
-    """Group relations by ref, keeping the routes.json order inside a ref."""
-    grouped = {}
-    for relation in relations:
-        grouped.setdefault(relation["ref"], []).append(relation)
-    return grouped
 
 
 PUBLIC_REF_OVERRIDES = {"42": "TR", "60": "N1", "66": "QM"}
@@ -326,11 +317,11 @@ def render_page(ref, directions, colour):
 
 
 def main():
-    if DATA_JSON.exists():
-        grouped = relations_from_gtfs(json.loads(DATA_JSON.read_text(encoding="utf-8")))
-    else:
-        relations = json.loads(ROUTES_JSON.read_text(encoding="utf-8"))
-        grouped = group_by_ref(relations)
+    if not DATA_JSON.exists():
+        raise SystemExit(
+            "public/data.json not found; run scripts/refresh-gtfs.py first"
+        )
+    grouped = relations_from_gtfs(json.loads(DATA_JSON.read_text(encoding="utf-8")))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for stale in OUT_DIR.glob("*.html"):
         stale.unlink()

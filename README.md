@@ -8,7 +8,7 @@ Paneles con datos abiertos de Córdoba. V1: autobuses de AUCORSA en tiempo real 
 - The browser polls `/api/vehicleposition` and `/api/alert` every 12 s and 60 s.
 - Vercel serverless functions (`api/vehicleposition.js`, `api/alert.js`) proxy the AUCORSA GTFS Realtime JSON endpoints, because upstream sends no CORS headers. Edge cache: 10 s for vehicles, 30 s for alerts. No database, no API key.
 - Hosting: Vercel only (https://cordoboard.vercel.app, `vercel deploy --prod`). The earlier Cloudflare Workers/Pages and GitHub Pages deployments were removed on 2026-12-13: `*.workers.dev` and `*.pages.dev` time out from Spanish networks.
-- Route traces come from OpenStreetMap route relations, baked into `public/routes.json` by `scripts/fetch-osm-routes.py`. The official GTFS static feed needs NAP/AUCORSA credentials, so OSM is the v1 source for the drawn lines.
+- Route traces, stops and line pages come from the official AUCORSA GTFS static feed, imported into `public/data.json`; a weekly GitHub Actions workflow (`.github/workflows/gtfs-refresh.yml`) re-imports the current feed and regenerates the line pages, committing only when the feed version changes. That scheduled refresh is the only baked dataset in the repo; everything else is fetched live at run time. There is no hand-maintained fallback copy.
 - Direction (ida/vuelta) is inferred per bus by closeness to each direction trace. There is no bearing field in the feed.
 
 ## Sources
@@ -24,8 +24,8 @@ vercel deploy --prod   # Vercel: static output from public/ plus api/ functions
 npm run dev            # vercel dev, local development
 ```
 
-## Refresh route traces
+## Refresh the GTFS static data
 
 ```bash
-python3 scripts/fetch-osm-routes.py
+python3 scripts/refresh-gtfs.py   # weekly in GitHub Actions; see .github/workflows/gtfs-refresh.yml
 ```

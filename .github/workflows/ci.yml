@@ -26,7 +26,7 @@ jobs:
         run: python3 -m py_compile scripts/*.py
       - name: Check JSON files
         run: |
-          python3 -m json.tool public/routes.json >/dev/null
+          python3 -m json.tool public/data.json >/dev/null
           python3 -m json.tool design/tokens.json >/dev/null
           python3 -m json.tool vercel.json >/dev/null
       - name: Check generated line pages
@@ -35,7 +35,20 @@ jobs:
           git diff --exit-code -- public/autobuses
       - name: Check line page links
         run: |
-          python3 -c 'import json, pathlib, sys; routes=json.loads(pathlib.Path("public/routes.json").read_text()); missing=sorted({str(route["ref"]) for route in routes if not pathlib.Path("public/autobuses", str(route["ref"]) + ".html").is_file()}); print("Missing line pages:", ", ".join(missing) if missing else "none"); sys.exit(bool(missing))'
+          python3 - <<'PY'
+          import json, pathlib, sys
+          data=json.loads(pathlib.Path("public/data.json").read_text())
+          overrides={"42":"TR","60":"N1","66":"QM"}
+          def pref(route):
+              override=overrides.get(str(route.get("id") or ""))
+              if override: return override
+              name=str(route.get("name") or route.get("id") or "")
+              return str(int(name)) if name.isdigit() else name
+          refs=sorted({pref(r) for r in data.get("routes") or [] if r.get("directions")})
+          missing=sorted(ref for ref in refs if not pathlib.Path("public/autobuses", ref+".html").is_file())
+          print("Missing line pages:", ", ".join(missing) if missing else "none")
+          sys.exit(bool(missing))
+          PY
 
   smoke:
     runs-on: ubuntu-latest

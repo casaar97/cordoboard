@@ -2,7 +2,8 @@
 
 // Cordoboard per-line page.
 // Data: AUCORSA GTFS Realtime JSON proxied by the Worker at /api/*.
-// Geometry: official GTFS static in /data.json, fallback OSM /routes.json.
+// Geometry: official GTFS static in /data.json, refreshed weekly by the
+// GTFS refresh GitHub Actions workflow. No baked fallback copy.
 
 const LANE_POLL_MS = 15000;
 const LANE_ALERTS_POLL_MS = 60000;
@@ -524,19 +525,10 @@ function laneRoutesFromGtfs(data) {
 
 async function laneLoadRoutes() {
   try {
-    let mine = null;
-    try {
-      const gtfsRes = await fetch("../data.json", { cache: "no-store" });
-      if (gtfsRes.ok) mine = laneRoutesFromGtfs(await gtfsRes.json());
-    } catch (err) {
-      console.warn("data.json unavailable, trying routes.json", err);
-    }
-    if (!mine) {
-      const res = await fetch("../routes.json", { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const routes = await res.json();
-      mine = routes.filter((route) => String(route.ref) === String(laneRef));
-    }
+    const gtfsRes = await fetch("../data.json", { cache: "no-store" });
+    if (!gtfsRes.ok) throw new Error("HTTP " + gtfsRes.status);
+    const mine = laneRoutesFromGtfs(await gtfsRes.json());
+    if (!mine || !mine.length) throw new Error("data.json has no route for this line");
     const bounds = L.latLngBounds([]);
     for (const route of mine) {
       const direction = {
@@ -574,7 +566,7 @@ async function laneLoadRoutes() {
     }
     if (bounds.isValid()) laneMap.fitBounds(bounds.pad(0.08));
   } catch (err) {
-    console.warn("routes.json unavailable", err);
+    console.warn("data.json unavailable", err);
     if (laneMapEl) {
       const note = document.createElement("p");
       note.className = "lane-note lane-error";

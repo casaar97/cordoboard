@@ -2,7 +2,8 @@
 
 // Cordoboard autobuses dashboard.
 // Data: AUCORSA GTFS Realtime JSON proxied by the Worker at /api/*.
-// Routes: official GTFS static in /data.json, fallback OSM /routes.json.
+// Routes: official GTFS static in /data.json, refreshed weekly by the
+// GTFS refresh GitHub Actions workflow. No baked fallback copy.
 
 const POLL_MS = 12000;
 const ALERTS_POLL_MS = 60000;
@@ -619,19 +620,10 @@ async function loadRoutes() {
     const res = await fetch("data.json");
     if (!res.ok) throw new Error("HTTP " + res.status);
     routes = routesFromGtfs(await res.json());
-    if (!routes.length) routes = null;
+    if (!routes.length) throw new Error("data.json has no routes");
   } catch (err) {
-    console.warn("data.json unavailable, trying routes.json", err);
-  }
-  if (!routes) {
-    try {
-      const res = await fetch("routes.json");
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      routes = await res.json();
-    } catch (err) {
-      console.warn("routes.json unavailable", err);
-      return;
-    }
+    console.warn("data.json unavailable", err);
+    return;
   }
   for (const route of routes) {
     route.polylines = (route.segments || []).map((segment) =>
