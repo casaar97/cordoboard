@@ -15,6 +15,7 @@ Paneles con datos abiertos de Córdoba. V1: autobuses de AUCORSA en tiempo real 
 
 - Vehicle positions, alerts: `https://api.aucorsa.es/GTFSRTapi/api/vehicleposition/debug` and `/api/alert/debug` (GTFS Realtime JSON, 52 buses seen at first check, 2026-12-13).
 - Route geometry, colours and names: OpenStreetMap relations for the AUCORSA urban lines.
+- Traffic incidents and cameras: DGT DATEX II v3.7 feeds via `nap.dgt.es` (no key), proxied by `api/traffic.js` and filtered to the province of Cordoba. Edge/module cache: 2 min.
 
 ## Run
 

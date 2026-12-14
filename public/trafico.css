@@ -1,0 +1,209 @@
+/* Traffic panel: reuses the tokens and .panel from styles.css and the
+   status/head classes from clima.css. No new fonts, no left accent bars. */
+
+.traffic-summary-text {
+  font-size: var(--fs-entry);
+  font-weight: 600;
+  margin: 0 0 0.8rem;
+}
+
+.traffic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.traffic-chip {
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: var(--fs-sm);
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+}
+
+.traffic-chips:empty { display: none; }
+
+.traffic-dot {
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  height: 0.65rem;
+  width: 0.65rem;
+}
+
+.traffic-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+
+.traffic-filter {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+}
+
+.traffic-filter:hover { border-color: var(--terracotta); }
+
+.traffic-filter.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fffdf8;
+}
+
+.traffic-map {
+  border-radius: 8px;
+  height: 420px;
+  z-index: 0;
+}
+
+@media (max-width: 640px) {
+  .traffic-map { height: 340px; }
+}
+
+.traffic-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.6rem;
+}
+
+.traffic-legend-item {
+  align-items: center;
+  color: var(--muted);
+  display: inline-flex;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  gap: 0.35rem;
+}
+
+.traffic-dot-camera {
+  background: #fffdf8;
+  border: 3px solid var(--teal);
+  height: 0.55rem;
+  width: 0.55rem;
+}
+
+.traffic-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.traffic-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.8rem 0.9rem;
+}
+
+.traffic-card-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.traffic-badge {
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.traffic-road {
+  font-size: var(--fs-entry);
+  font-weight: 600;
+}
+
+.traffic-card-meta {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  margin: 0.35rem 0 0;
+}
+
+.traffic-card-meta b { color: var(--ink); }
+
+.traffic-view-btn {
+  background: none;
+  border: none;
+  color: var(--teal);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  margin-top: 0.55rem;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.traffic-list-empty { margin: 0.8rem 0 0; }
+
+.traffic-cameras-title { margin-bottom: 0; }
+
+.traffic-camera-refresh {
+  margin: 0;
+  min-height: 44px;
+}
+
+.panel-head .traffic-cameras-title { margin: 0; }
+.panel-head .traffic-camera-refresh { margin: 0; }
+
+.camera-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 760px) {
+  .camera-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.camera-card {
+  margin: 0;
+  padding: 0.8rem;
+}
+
+.camera-card.flash {
+  outline: 3px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.camera-card-title {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  margin: 0 0 0.6rem;
+}
+
+.camera-card img {
+  background: #efe6d6;
+  border-radius: 6px;
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.camera-caption {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  margin: 0.6rem 0 0;
+}
+
+.camera-caption a { color: var(--teal); font-weight: 600; }
+
+.camera-error-note { color: var(--terracotta-dark); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .weather.traffic { padding: 1rem 0.75rem 2.5rem; }
+}

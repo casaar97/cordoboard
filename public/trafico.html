@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tráfico en Córdoba — Cordoboard</title>
+  <meta name="description" content="Incidencias, obras y obstáculos en las carreteras de la provincia de Córdoba, con las cámaras de la DGT en la A-4. Datos DATEX II de la DGT.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cordoboard">
+  <meta property="og:title" content="Tráfico en Córdoba — Cordoboard">
+  <meta property="og:description" content="Incidencias y obras en las carreteras de la provincia de Córdoba, con las cámaras de la DGT.">
+  <meta property="og:url" content="https://cordoboard.vercel.app/trafico">
+  <meta property="og:image" content="https://cordoboard.vercel.app/og.png?v=3">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tráfico en Córdoba — Cordoboard">
+  <meta name="twitter:description" content="Incidencias y obras en las carreteras de la provincia de Córdoba, con las cámaras de la DGT.">
+  <meta property="og:image" content="https://cordoboard.vercel.app/og.png?v=3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="clima.css">
+  <link rel="stylesheet" href="trafico.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#faf6ee">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Cordoboard, inicio">
+      <svg width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M18 30V52" stroke="#b34a24" stroke-width="6"/>
+        <path d="M46 30V52" stroke="#b34a24" stroke-width="6"/>
+        <path d="M18.00 30.00A14 14 0 0 1 20.67 21.77" stroke="#b34a24" stroke-width="6"/>
+        <path d="M20.67 21.77A14 14 0 0 1 27.67 16.69" stroke="#e7d3ac" stroke-width="6"/>
+        <path d="M27.67 16.69A14 14 0 0 1 36.33 16.69" stroke="#b34a24" stroke-width="6"/>
+        <path d="M36.33 16.69A14 14 0 0 1 43.33 21.77" stroke="#e7d3ac" stroke-width="6"/>
+        <path d="M43.33 21.77A14 14 0 0 1 46.00 30.00" stroke="#b34a24" stroke-width="6"/>
+        <path d="M26 52V32a6 6 0 0 1 12 0v20" stroke="#93391a" stroke-width="4.5" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">Cordo<em>board</em></span>
+    </a>
+    <form class="board-search" role="search" onsubmit="return false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20 L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="board-search-input" type="search" placeholder="Buscar paneles: autobuses, tráfico, clima…" aria-label="Buscar paneles">
+      <kbd>/</kbd>
+    </form>
+    <span class="topbar-clock" aria-label="Hora actual">--:--:--</span>
+  </header>
+
+  <main class="weather traffic">
+    <div class="weather-head">
+      <h1>Tráfico en Córdoba</h1>
+      <p class="weather-updated" id="traffic-updated">Cargando datos…</p>
+    </div>
+
+    <div class="panel weather-status" id="traffic-status" role="status" aria-live="polite">
+      <p class="weather-status-text" id="traffic-status-text">Cargando el tráfico…</p>
+      <button type="button" class="weather-retry-btn" id="traffic-retry" hidden>Reintentar</button>
+    </div>
+
+    <div class="weather-content" id="traffic-content" hidden>
+      <section class="panel" aria-labelledby="traffic-summary-heading">
+        <h2 class="sr-only" id="traffic-summary-heading">Resumen de incidencias</h2>
+        <p class="traffic-summary-text" id="traffic-summary-text">Cargando…</p>
+        <div class="traffic-chips" id="traffic-chips"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="traffic-map-heading">
+        <h2 id="traffic-map-heading">Mapa de incidencias y cámaras</h2>
+        <p class="panel-note">Incidencias activas en la provincia de Córdoba. En los tramos de obras, la línea une los puntos kilométricos extremos: no sigue el trazado exacto de la carretera. Los círculos con borde verde son cámaras de la DGT.</p>
+        <div class="traffic-filters" role="group" aria-label="Filtrar incidencias">
+          <button type="button" class="traffic-filter is-active" data-filter="all" aria-pressed="true">Todas</button>
+          <button type="button" class="traffic-filter" data-filter="urgent" aria-pressed="false">Accidentes y obstáculos</button>
+          <button type="button" class="traffic-filter" data-filter="works" aria-pressed="false">Obras</button>
+          <button type="button" class="traffic-filter" data-filter="city" aria-pressed="false">Solo Córdoba capital</button>
+        </div>
+        <div id="traffic-map" class="traffic-map" role="application" aria-label="Mapa de incidencias de tráfico en la provincia de Córdoba"></div>
+        <div class="traffic-legend" aria-label="Leyenda del mapa">
+          <span class="traffic-legend-item"><span class="traffic-dot" style="background:#d92b2b"></span>Accidente</span>
+          <span class="traffic-legend-item"><span class="traffic-dot" style="background:#df6a1f"></span>Obstáculo</span>
+          <span class="traffic-legend-item"><span class="traffic-dot" style="background:#b7791f"></span>Obras</span>
+          <span class="traffic-legend-item"><span class="traffic-dot traffic-dot-camera"></span>Cámara DGT</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="traffic-list-heading">
+        <h2 id="traffic-list-heading">Incidencias ahora mismo</h2>
+        <p class="panel-note" id="traffic-list-note">Provincia de Córdoba, en el orden del mapa.</p>
+        <div class="traffic-list" id="traffic-list"></div>
+        <p class="panel-note traffic-list-empty" id="traffic-list-empty" hidden>Sin incidencias con este filtro ahora mismo.</p>
+      </section>
+
+      <section aria-labelledby="traffic-cameras-heading">
+        <div class="panel-head">
+          <h2 class="detail-title traffic-cameras-title" id="traffic-cameras-heading">Cámaras de la DGT</h2>
+          <button type="button" class="weather-retry-btn traffic-camera-refresh" id="camera-refresh">Actualizar imágenes</button>
+        </div>
+        <p class="panel-note">La DGT publica tres cámaras en la provincia de Córdoba, todas en la A-4. La imagen se actualiza periódicamente en origen; aquí se vuelve a pedir cada minuto.</p>
+        <p class="panel-note" id="camera-updated" hidden></p>
+        <div class="camera-grid" id="camera-grid">
+          <p class="panel-note">Cargando las cámaras…</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    Datos: Dirección General de Tráfico (DATEX II v3.7, incidencias y cámaras) vía su <a href="https://nap.dgt.es/es/dataset">Punto de Acceso Nacional</a>, licencia CC-BY. La DGT cubre las carreteras estatales y autonómicas de la provincia; las incidencias en calles de la ciudad no salen en este panel. Imágenes de cámara: © DGT.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="boards.js"></script>
+  <script src="trafico.js"></script>
+</body>
+</html>
