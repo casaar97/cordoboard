@@ -471,7 +471,7 @@ function laneRoutesFromGtfs(data) {
   const colour = laneColour && laneColour !== "#000000"
     ? laneColour
     : laneGtfsColour(route.color);
-  return route.directions.map((dir) => {
+  const adapted = route.directions.map((dir) => {
     const stops = (dir.stops || [])
       .map((id) => stopsById.get(String(id)))
       .filter(Boolean)
@@ -483,8 +483,23 @@ function laneRoutesFromGtfs(data) {
       colour,
       stops,
       segments: dir.points && dir.points.length >= 2 ? [dir.points] : [],
+      _direction: dir.direction,
+      _trips: dir.trips || 0,
     };
   });
+  // One pattern per direction_id, as generated: the one with most trips
+  // in the feed (ties by stop count). Keeps sections and tracking aligned.
+  const bestByDirection = new Map();
+  for (const item of adapted) {
+    const current = bestByDirection.get(item._direction);
+    if (!current || item._trips > current._trips ||
+      (item._trips === current._trips && item.stops.length > current.stops.length)) {
+      bestByDirection.set(item._direction, item);
+    }
+  }
+  return [...bestByDirection.values()]
+    .sort((a, b) => a._direction - b._direction)
+    .map(({ _direction, _trips, ...item }) => item);
 }
 
 async function laneLoadRoutes() {

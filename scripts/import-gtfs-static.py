@@ -30,6 +30,7 @@ Output (--output, default public/data.json):
           "direction": 0,            # direction_id, 0 when the feed omits it
           "headsign": "Levante",     # template trip headsign, or null
           "shape": "SHP_1",          # shape_id, or null
+          "trips": 42,               # trips with this pattern in the feed
           "stops": ["S1", "S2"],     # stop ids in travel order
           "times": [0, 210],         # arrival seconds after trip start
           "points": [[37.8893, -4.7798]]  # polyline, 5-decimal coordinates
@@ -300,6 +301,7 @@ def build(archive, version):
 
     # One pattern per distinct route_id + direction_id + shape_id.
     patterns = {}
+    pattern_trips = {}
     for row in table(archive, "trips.txt"):
         trip_id = value(row, "trip_id")
         route_id = value(row, "route_id")
@@ -309,6 +311,7 @@ def build(archive, version):
         direction = int(direction) if direction in ("0", "1") else 0
         shape = value(row, "shape_id") or None
         key = (route_id, direction, shape)
+        pattern_trips[key] = pattern_trips.get(key, 0) + 1
         start = trip_start(stop_times, trip_id)
         previous = patterns.get(key)
         if previous is None or (start, trip_id) < previous[0]:
@@ -329,6 +332,7 @@ def build(archive, version):
             "direction": direction,
             "headsign": value(template, "trip_headsign") or None,
             "shape": shape,
+            "trips": pattern_trips.get((route_id, direction, shape), 0),
             "stops": stop_ids,
             "times": [offset for _, offset in visit_list],
             "points": points,

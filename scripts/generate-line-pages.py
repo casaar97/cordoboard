@@ -128,6 +128,9 @@ def relations_from_gtfs(data):
 
     Routes with no directions in this feed (for example the Feria line
     outside its season) get no page until a feed with trips includes them.
+    One timeline per direction_id: the pattern with the most trips in
+    the feed (ties by stop count) represents its direction. Variants
+    with a handful of trips do not get their own list.
     """
     stops_by_id = {str(stop["id"]): stop for stop in data.get("stops") or []}
     grouped = {}
@@ -137,7 +140,7 @@ def relations_from_gtfs(data):
             continue
         ref = public_ref(route)
         colour = gtfs_colour(route)
-        relations = []
+        best_by_direction = {}
         for direction in directions:
             stops = []
             for stop_id in direction.get("stops") or []:
@@ -150,16 +153,21 @@ def relations_from_gtfs(data):
                 label = stops[0]["name"]
             else:
                 label = direction.get("headsign") or route.get("long") or ref
-            relations.append(
-                {
-                    "ref": ref,
-                    "name": f"{ref}: {label}",
-                    "colour": colour,
-                    "stops": stops,
-                    "segments": [direction.get("points") or []],
-                }
-            )
-        grouped[ref] = relations
+            relation = {
+                "ref": ref,
+                "name": f"{ref}: {label}",
+                "colour": colour,
+                "stops": stops,
+                "segments": [direction.get("points") or []],
+            }
+            direction_id = direction.get("direction")
+            score = (direction.get("trips") or 0, len(stops))
+            current = best_by_direction.get(direction_id)
+            if current is None or score > current[0]:
+                best_by_direction[direction_id] = (score, relation)
+        grouped[ref] = [
+            best_by_direction[key][1] for key in sorted(best_by_direction)
+        ]
     return grouped
 
 
@@ -278,19 +286,19 @@ def render_page(ref, directions, colour):
     </section>
 
     <section class="lane-block">
+      <h2 class="lane-h2">Paradas ({stop_total})</h2>
+      <div class="lane-directions">
+{render_directions(directions)}
+      </div>
+    </section>
+
+    <section class="lane-block">
       <h2 class="lane-h2">Autobuses en directo</h2>
       <div class="lane-live-meta">
         <span class="lane-live-count" id="lane-live-summary">Cargando…</span>
         <span class="lane-live-updated" id="lane-live-updated"></span>
       </div>
       <div class="lane-live" id="lane-live-list"><p class="lane-note">Cargando datos…</p></div>
-    </section>
-
-    <section class="lane-block">
-      <h2 class="lane-h2">Paradas ({stop_total})</h2>
-      <div class="lane-directions">
-{render_directions(directions)}
-      </div>
     </section>
 
     <section class="lane-block">
