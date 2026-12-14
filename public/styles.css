@@ -464,6 +464,14 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
   margin-top: 0.6rem;
 }
 .alert-card:first-child { margin-top: 0; }
+.alert-group-title {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  grid-column: 1 / -1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 /* Alerts sit full width below the lines list: cards flow in columns. */
 #alerts-list {
   align-items: start;

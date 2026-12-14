@@ -845,40 +845,57 @@ async function lanePollAlerts() {
       ADDITIONAL_SERVICE: "Servicio adicional", MODIFIED_SERVICE: "Servicio modificado",
       STOP_MOVED: "Parada trasladada", OTHER_EFFECT: "Incidencia", UNKNOWN_EFFECT: "Incidencia",
     };
-    laneAlerts.innerHTML = alerts
-      .map((alert) => {
-        const title = laneTranslation(alert.headerText) || "Aviso de servicio";
-        const body = laneTranslation(alert.descriptionText);
-        const effect = EFFECT_ES[alert.effect] || "";
-        let html =
-          `<article class="lane-alert"><div class="lane-alert-head">` +
-          `<span class="lane-badge lane-alert-badge" style="background:${laneColour};color:${laneTextColour(laneColour)}">${laneEsc(laneRef)}</span>` +
-          `<h3 class="lane-alert-title">${laneEsc(title)}</h3>`;
-        if (effect) html += `<span class="lane-alert-effect">${laneEsc(effect)}</span>`;
-        html += `</div>`;
-        if (body) {
-          const parts = body.match(/^(.*?)(?:\s*-\s*)?Paradas suprimidas:\s*(.+)$/is);
-          if (!parts && body.length > 180) {
-            html += `<details class="lane-alert-more"><summary>Ver detalle</summary><p class="lane-alert-text">${laneEsc(body)}</p></details>`;
-          } else {
-            const main = parts ? parts[1].trim() : body;
-            const stops = parts
-              ? parts[2].split(",").map((s) => s.trim()).filter(Boolean)
-              : [];
-            html += `<p class="lane-alert-text">${laneEsc(main)}</p>`;
-            if (stops.length) {
-              // Collapsed by default: long lists would stretch some cards
-              // while short ones stay half empty.
-              const list =
-                `<p class="lane-alert-stops-label">Paradas suprimidas</p>` +
-                `<ul class="lane-alert-stops">${stops.map((s) => `<li>${laneEsc(s)}</li>`).join("")}</ul>`;
-              html += `<details class="lane-alert-more"><summary>Paradas suprimidas (${stops.length})</summary>${list}</details>`;
-            }
+    // Group order: alerts without suppressed stops first, then the rest
+    // by ascending number of suppressed stops (feed order breaks ties).
+    const parsed = alerts.map((alert, index) => {
+      const body = laneTranslation(alert.descriptionText);
+      const parts = body ? body.match(/^(.*?)(?:\s*-\s*)?Paradas suprimidas:\s*(.+)$/is) : null;
+      const stops = parts
+        ? parts[2].split(",").map((s) => s.trim()).filter(Boolean)
+        : [];
+      return { alert, index, body, parts, stops };
+    });
+    const withoutStops = parsed.filter((p) => !p.stops.length);
+    const withStops = parsed
+      .filter((p) => p.stops.length)
+      .sort((a, b) => a.stops.length - b.stops.length || a.index - b.index);
+    const renderAlert = ({ alert, body, parts, stops }) => {
+      const title = laneTranslation(alert.headerText) || "Aviso de servicio";
+      const effect = EFFECT_ES[alert.effect] || "";
+      let html =
+        `<article class="lane-alert"><div class="lane-alert-head">` +
+        `<span class="lane-badge lane-alert-badge" style="background:${laneColour};color:${laneTextColour(laneColour)}">${laneEsc(laneRef)}</span>` +
+        `<h3 class="lane-alert-title">${laneEsc(title)}</h3>`;
+      if (effect) html += `<span class="lane-alert-effect">${laneEsc(effect)}</span>`;
+      html += `</div>`;
+      if (body) {
+        if (!parts && body.length > 180) {
+          html += `<details class="lane-alert-more"><summary>Ver detalle</summary><p class="lane-alert-text">${laneEsc(body)}</p></details>`;
+        } else {
+          const main = parts ? parts[1].trim() : body;
+          html += `<p class="lane-alert-text">${laneEsc(main)}</p>`;
+          if (stops.length) {
+            // Collapsed by default: long lists would stretch some cards
+            // while short ones stay half empty.
+            const list =
+              `<p class="lane-alert-stops-label">Paradas suprimidas</p>` +
+              `<ul class="lane-alert-stops">${stops.map((s) => `<li>${laneEsc(s)}</li>`).join("")}</ul>`;
+            html += `<details class="lane-alert-more"><summary>Paradas suprimidas (${stops.length})</summary>${list}</details>`;
           }
         }
-        return html + `</article>`;
-      })
-      .join("");
+      }
+      return html + `</article>`;
+    };
+    let alertsHtml = "";
+    if (withoutStops.length) {
+      alertsHtml += `<div class="alert-group-title">Sin paradas suprimidas</div>` +
+        withoutStops.map(renderAlert).join("");
+    }
+    if (withStops.length) {
+      alertsHtml += `<div class="alert-group-title">Con paradas suprimidas</div>` +
+        withStops.map(renderAlert).join("");
+    }
+    laneAlerts.innerHTML = alertsHtml;
   } catch (err) {
     laneAlerts.innerHTML =
       '<p class="lane-note lane-error">No se pudieron cargar los avisos de esta línea.</p>';

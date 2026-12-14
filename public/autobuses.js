@@ -943,9 +943,22 @@ async function pollAlerts() {
         ADDITIONAL_SERVICE: "Servicio adicional", MODIFIED_SERVICE: "Servicio modificado",
         STOP_MOVED: "Parada trasladada", OTHER_EFFECT: "Incidencia", UNKNOWN_EFFECT: "Incidencia",
       };
-      list.innerHTML = alerts.map((alert) => {
-        const title = translationText(alert.headerText) || "Aviso de servicio";
+      // Group order: alerts without suppressed stops first, then the
+      // rest by ascending number of suppressed stops (feed order breaks ties).
+      const parsed = alerts.map((alert, index) => {
         const body = translationText(alert.descriptionText);
+        const parts = body ? body.match(/^(.*?)(?:\s*-\s*)?Paradas suprimidas:\s*(.+)$/is) : null;
+        const stops = parts
+          ? parts[2].split(",").map((s) => s.trim()).filter(Boolean)
+          : [];
+        return { alert, index, body, parts, stops };
+      });
+      const withoutStops = parsed.filter((p) => !p.stops.length);
+      const withStops = parsed
+        .filter((p) => p.stops.length)
+        .sort((a, b) => a.stops.length - b.stops.length || a.index - b.index);
+      const renderAlert = ({ alert, body, parts, stops }) => {
+        const title = translationText(alert.headerText) || "Aviso de servicio";
         const routeEntity = (alert.informedEntity || []).find((e) => e.routeId);
         const rawRouteId = routeEntity ? String(routeEntity.routeId) : "";
         const routeId = publicRefByGtfsId.get(rawRouteId) || rawRouteId;
@@ -958,14 +971,10 @@ async function pollAlerts() {
         if (effect) html += `<span class="alert-effect">${esc(effect)}</span>`;
         html += `</div>`;
         if (body) {
-          const parts = body.match(/^(.*?)(?:\s*-\s*)?Paradas suprimidas:\s*(.+)$/is);
           if (!parts && body.length > 180) {
             html += `<details class="alert-more"><summary>Ver detalle</summary><p class="alert-desc">${esc(body)}</p></details>`;
           } else {
             const main = parts ? parts[1].trim() : body;
-            const stops = parts
-              ? parts[2].split(",").map((s) => s.trim()).filter(Boolean)
-              : [];
             html += `<p class="alert-desc">${esc(main)}</p>`;
             if (stops.length) {
               // Collapsed by default: long lists would stretch some cards
@@ -978,7 +987,17 @@ async function pollAlerts() {
           }
         }
         return html + `</article>`;
-      }).join("");
+      };
+      let alertsHtml = "";
+      if (withoutStops.length) {
+        alertsHtml += `<div class="alert-group-title">Sin paradas suprimidas</div>` +
+          withoutStops.map(renderAlert).join("");
+      }
+      if (withStops.length) {
+        alertsHtml += `<div class="alert-group-title">Con paradas suprimidas</div>` +
+          withStops.map(renderAlert).join("");
+      }
+      list.innerHTML = alertsHtml;
     }
     alertsLastOk = true;
   } catch (err) {
