@@ -206,21 +206,22 @@ function initAirMap() {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
-  const carto = L.tileLayer("https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: "abcd",
-    maxZoom: 20,
-  });
-  const baseLayers = [navigation, classic, carto];
-  const baseKeys = ["navigation", "classic", "carto"];
+  const ign = L.tileLayer(
+    "https://www.ign.es/wmts/ign-base?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=IGNBaseTodo&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg",
+    {
+      attribution: '&copy; <a href="https://www.ign.es">IGN</a>',
+      maxZoom: 18,
+    }
+  );
+  const baseLayers = [navigation, classic, ign];
+  const baseKeys = ["navigation", "classic", "ign"];
   let saved = null;
   try { saved = localStorage.getItem("cordoboard-map-style"); } catch (err) { /* private mode */ }
-  let currentBase = saved === "classic" ? classic : saved === "carto" ? carto : navigation;
+  let currentBase = saved === "classic" ? classic : saved === "ign" || saved === "carto" ? ign : navigation;
   currentBase.addTo(map);
   let userChoseBase = false;
   L.control.layers(
-    { "Navegación": navigation, "Clásico": classic, "Ligero": carto },
+    { "Navegación": navigation, "Clásico": classic, "IGN": ign },
     null,
     { position: "topright", collapsed: true }
   ).addTo(map);
@@ -229,7 +230,7 @@ function initAirMap() {
     currentBase = e.layer;
     armBaseWatchdog();
     try {
-      localStorage.setItem("cordoboard-map-style", e.name === "Clásico" ? "classic" : e.name === "Ligero" ? "carto" : "navigation");
+      localStorage.setItem("cordoboard-map-style", e.name === "Clásico" ? "classic" : e.name === "IGN" ? "ign" : "navigation");
     } catch (err) { /* private mode */ }
   });
   // Watchdog: some networks/adblockers hang tile requests instead of
@@ -272,7 +273,7 @@ function initAirMap() {
   }
   watchBaseTiles(navigationBase);
   watchBaseTiles(classic);
-  watchBaseTiles(carto);
+  watchBaseTiles(ign);
   armBaseWatchdog();
   // Maps created inside a hidden panel start at size 0; when the panel
   // shows, invalidate the stale size and re-arm the watchdog.
