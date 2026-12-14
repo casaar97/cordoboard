@@ -211,7 +211,7 @@
 .lane-bus-meta {
   margin: 0 0 0.5rem;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.5rem;
 }
 
@@ -226,8 +226,6 @@
   padding: 0.55rem 0.65rem;
   font-size: var(--fs-sm);
 }
-
-.lane-bus-meta > div:last-child { grid-column: 1 / -1; }
 
 .lane-bus-meta dt {
   font-size: var(--fs-meta);

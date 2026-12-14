@@ -696,6 +696,9 @@ function laneMoveMarker(entry, toLat, toLon, direction, fromAlong, toAlong, rout
       lon = fromLon + (toLon - fromLon) * t;
     }
     entry.marker.setLatLng([lat, lon]);
+    // Keep an open popup on the bus while it travels between fixes.
+    const popup = entry.marker.getPopup && entry.marker.getPopup();
+    if (popup && entry.marker.isPopupOpen()) popup.setLatLng([lat, lon]);
     if (t < 1) entry.anim = requestAnimationFrame(step);
     else entry.anim = 0;
   };
@@ -718,7 +721,12 @@ function laneUpdateVehicles(feed) {
 
     let entry = laneMarkers.get(vehicleId);
     if (!entry) {
-      const marker = L.marker([lat, lon], { icon: laneBusIcon(moving ? "moving" : "stopped") })
+      // bindPopup first: setPopupContent alone opens nothing on click.
+      const marker = L.marker([lat, lon], {
+        icon: laneBusIcon(moving ? "moving" : "stopped"),
+        title: `Línea ${laneRef} · bus ${vehicleId}`,
+      })
+        .bindPopup("")
         .addTo(laneBusLayer);
       entry = { marker, lat, lon, anim: 0, direction: null, chains: null };
       laneMarkers.set(vehicleId, entry);
@@ -741,6 +749,13 @@ function laneUpdateVehicles(feed) {
       nextIndex: next ? next.index : null,
     });
 
+    const speedTxt = speed == null ? "sin dato" : `${Math.round(speed * 3.6)} km/h`;
+    const occ = LANE_OCCUPANCY_ES[vehicle.occupancyStatus] || vehicle.occupancyStatus || "sin dato";
+    entry.marker.setPopupContent(
+      `<b>Línea ${laneEsc(laneRef)}</b> · bus ${laneEsc(vehicleId)}<br>` +
+      (direction ? `Sentido: ${laneEsc(direction.label)}<br>` : "") +
+      `Velocidad: ${laneEsc(speedTxt)}<br>Ocupación: ${laneEsc(occ)}`
+    );
     entry.marker.setIcon(laneBusIcon(moving ? "moving" : "stopped"));
     laneMoveMarker(entry, lat, lon, direction,
       tracked ? tracked.from : null, tracked ? tracked.to : null,
