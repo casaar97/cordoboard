@@ -466,6 +466,7 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
 .alert-card:first-child { margin-top: 0; }
 /* Alerts sit full width below the lines list: cards flow in columns. */
 #alerts-list {
+  align-items: start;
   display: grid;
   gap: 0.6rem;
 }

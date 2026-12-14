@@ -968,10 +968,12 @@ async function pollAlerts() {
               : [];
             html += `<p class="alert-desc">${esc(main)}</p>`;
             if (stops.length) {
-              // Always expanded: the full suppressed-stops list stays visible.
-              html +=
+              // Collapsed by default: long lists would stretch some cards
+              // in the alerts grid while short ones stay half empty.
+              const list =
                 `<p class="alert-stops-label">Paradas suprimidas</p>` +
                 `<ul class="alert-stops">${stops.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`;
+              html += `<details class="alert-more"><summary>Paradas suprimidas (${stops.length})</summary>${list}</details>`;
             }
           }
         }
