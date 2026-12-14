@@ -55,6 +55,31 @@ function stopEsc(text) {
   return div.innerHTML;
 }
 
+// Back link respects where the visitor came from: a line page (explicit
+// ?from=<ref> on timeline links, or a same-origin Referer to a line
+// page) sends it back to that line; anything else keeps the dashboard.
+(function stopApplyBackLink() {
+  const backEl = document.getElementById("stop-back");
+  if (!backEl) return;
+  let ref = null;
+  try {
+    const from = new URLSearchParams(location.search).get("from");
+    if (from && /^[A-Za-z0-9]+$/.test(from)) {
+      ref = from;
+    } else if (document.referrer) {
+      const referrerUrl = new URL(document.referrer);
+      if (referrerUrl.origin === location.origin) {
+        const match = referrerUrl.pathname.match(/\/autobuses\/([^/]+?)(?:\.html)?$/);
+        if (match) ref = decodeURIComponent(match[1]);
+      }
+    }
+  } catch (err) { /* keep the default dashboard back link */ }
+  if (ref) {
+    backEl.href = `../autobuses/${encodeURIComponent(ref)}`;
+    backEl.innerHTML = `&#8592; Volver a la línea ${stopEsc(ref)}`;
+  }
+})();
+
 async function stopFetchApi(path) {
   const order = STOP_API_BASES.map((_, i) => i);
   if (stopWorkingBase >= 0) {

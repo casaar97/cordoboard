@@ -247,7 +247,7 @@ def relations_from_gtfs(data):
     return grouped
 
 
-def render_directions(directions, stop_pages=None):
+def render_directions(directions, stop_pages=None, ref=""):
     """Render one column per direction with the stops timeline."""
     blocks = []
     for direction in directions:
@@ -256,7 +256,8 @@ def render_directions(directions, stop_pages=None):
             name = esc(stop.get("name") or "Parada")
             page_id = (stop_pages or {}).get(str(stop.get("id") or ""))
             if page_id:
-                name = f'<a href="../paradas/{esc(page_id)}">{name}</a>'
+                from_qs = f"?from={esc(ref)}" if ref else ""
+                name = f'<a href="../paradas/{esc(page_id)}{from_qs}">{name}</a>'
             code = esc(stop.get("ref") or "")
             code_html = f' <span class="lane-stop-code">{code}</span>' if code else ""
             stops.append(
@@ -376,7 +377,7 @@ def render_page(ref, directions, colour, line_name="", stop_pages=None):
     <section class="lane-block">
       <h2 class="lane-h2">Paradas ({stop_total})</h2>
       <div class="lane-directions">
-{render_directions(directions, stop_pages)}
+{render_directions(directions, stop_pages, ref)}
       </div>
     </section>
 

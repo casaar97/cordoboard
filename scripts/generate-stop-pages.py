@@ -221,7 +221,7 @@ def render_page(entity):
     <span class="topbar-clock" aria-label="Hora actual">--:--:--</span>
   </header>
   <div class="lane-top">
-    <a class="lane-back" href="../autobuses">&#8592; Volver a los autobuses</a>
+    <a class="lane-back" id="stop-back" href="../autobuses">&#8592; Volver a los autobuses</a>
     <div class="lane-head">
       <div class="lane-head-text">
         <h1 class="lane-title">{glp.esc(name)}</h1>

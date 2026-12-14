@@ -734,7 +734,7 @@ function laneRenderTimeline(activeKeys) {
       const code = stop.ref ? ` <span class="lane-stop-code">${laneEsc(stop.ref)}</span>` : "";
       const pageId = stop.id ? laneStopPageByStopId.get(String(stop.id)) : null;
       const nameHtml = pageId
-        ? `<a href="../paradas/${pageId}">${laneEsc(stop.name || "Parada")}</a>`
+        ? `<a href="../paradas/${pageId}?from=${encodeURIComponent(laneRef)}">${laneEsc(stop.name || "Parada")}</a>`
         : laneEsc(stop.name || "Parada");
       return `<li class="lane-stop"><span class="lane-dot"></span>` +
         `<span class="lane-stop-name">${nameHtml}</span>${code}</li>`;
