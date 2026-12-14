@@ -147,13 +147,33 @@ async function ensureSearchIndex() {
   return searchIndexPromise;
 }
 
-function fuzzyMatch(token, text) {
-  let index = 0;
-  for (const char of text) {
-    if (char === token[index]) index += 1;
-    if (index === token.length) return true;
+function editDistance(a, b) {
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+    previous = current;
   }
-  return index === token.length;
+  return previous[b.length];
+}
+
+// Lunr-style fuzzy: the token is within a small edit distance of a word.
+function fuzzyWordMatch(token, text) {
+  const maxDistance = token.length <= 5 ? 1 : 2;
+  return text
+    .split(/[^a-z0-9.]+/)
+    .filter(Boolean)
+    .some(
+      (word) =>
+        Math.abs(word.length - token.length) <= maxDistance &&
+        editDistance(token, word) <= maxDistance
+    );
 }
 
 function scoreEntry(entry, tokens) {
@@ -163,8 +183,8 @@ function scoreEntry(entry, tokens) {
     else if (entry.titleNorm.startsWith(token)) score += 30;
     else if (entry.titleNorm.includes(token)) score += 20;
     else if (entry.haystack.includes(token)) score += 10;
-    else if (fuzzyMatch(token, entry.titleNorm)) score += 5;
-    else if (fuzzyMatch(token, entry.haystack)) score += 2;
+    else if (fuzzyWordMatch(token, entry.titleNorm)) score += 5;
+    else if (fuzzyWordMatch(token, entry.haystack)) score += 2;
     else return -1;
   }
   return score;
