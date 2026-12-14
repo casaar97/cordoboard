@@ -101,8 +101,14 @@ def group_by_ref(relations):
     return grouped
 
 
+PUBLIC_REF_OVERRIDES = {"42": "TR", "60": "N1", "66": "QM"}
+
+
 def public_ref(route):
     """Public short name for a GTFS route: numeric names lose leading zeros."""
+    override = PUBLIC_REF_OVERRIDES.get(str(route.get("id") or ""))
+    if override:
+        return override
     name = str(route.get("name") or route.get("id") or "")
     if name.isdigit():
         return str(int(name))

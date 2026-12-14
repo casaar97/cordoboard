@@ -444,7 +444,11 @@ function laneBuildMap() {
 // Names: "01" shows as "1". Realtime peripheral buses arrive with the
 // internal GTFS route_id (50=E, 51=N, 52=O1, 53=O2, 56=T, 80=RB, 18=C2),
 // so the vehicle filter below maps route_id -> public short name.
+const LANE_PUBLIC_OVERRIDES = { "42": "TR", "60": "N1", "66": "QM" };
+
 function lanePublicRef(name, id) {
+  const override = LANE_PUBLIC_OVERRIDES[String(id || "")];
+  if (override) return override;
   const text = String(name || id || "");
   return /^\d+$/.test(text) ? String(parseInt(text, 10)) : text;
 }

@@ -539,7 +539,13 @@ map.on("click", (e) => {
 // 50=E, 51=N, 52=O1, 53=O2, 56=T, 80=RB). Names: "01" shows as "1".
 let publicRefByGtfsId = new Map();
 
+// GTFS short names for these routes lag the public codes AUCORSA uses
+// on its website and on the buses: 42=TR, 60=N1, 66=QM.
+const PUBLIC_NAME_OVERRIDES = { "42": "TR", "60": "N1", "66": "QM" };
+
 function publicRefFor(name, id) {
+  const override = PUBLIC_NAME_OVERRIDES[String(id || "")];
+  if (override) return override;
   const text = String(name || id || "");
   return /^\d+$/.test(text) ? String(parseInt(text, 10)) : text;
 }
@@ -701,6 +707,36 @@ function vehicleState(vehicle) {
   return speed >= MOVING_MIN_MS ? "moving" : "stopped";
 }
 
+// Sidebar groups, following AUCORSA's own classification. Anything not
+// listed here (a feed-only ref) falls into the last group.
+const LINE_GROUPS = [
+  {
+    label: "Urbanas",
+    refs: new Set([
+      "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14",
+      "C2", "46",
+    ]),
+  },
+  {
+    label: "Periféricas",
+    refs: new Set(["O1", "O2", "E", "N", "T", "RB", "76", "N1"]),
+  },
+  {
+    label: "Polígonos",
+    refs: new Set(["TR", "QM"]),
+  },
+  {
+    label: "Especiales y refuerzos",
+    refs: new Set([
+      "71", "72", "73", "74", "75", "78", "33", "41", "49", "55", "59", "47", "101",
+    ]),
+  },
+];
+
+function lineGroupFor(ref) {
+  return LINE_GROUPS.find((g) => g.refs.has(ref)) || { label: "Otras líneas" };
+}
+
 function updateVehicles(feed) {
   const seen = new Set();
   const byLine = new Map();
@@ -789,9 +825,22 @@ function updateVehicles(feed) {
   const container = document.getElementById("lines-body");
   const emptyEl = document.getElementById("lines-empty");
   container.innerHTML = "";
-  const refs = [...byLine.keys()].sort(refSort);
+  const refs = [...byLine.keys()];
   if (emptyEl) emptyEl.hidden = refs.length > 0;
+  const groupedRefs = new Map();
   for (const ref of refs) {
+    const label = lineGroupFor(ref).label;
+    if (!groupedRefs.has(label)) groupedRefs.set(label, []);
+    groupedRefs.get(label).push(ref);
+  }
+  const groupOrder = [...LINE_GROUPS.map((g) => g.label), "Otras líneas"]
+    .filter((label) => groupedRefs.has(label));
+  for (const groupLabel of groupOrder) {
+    const heading = document.createElement("div");
+    heading.className = "line-group-title";
+    heading.textContent = groupLabel;
+    container.appendChild(heading);
+    for (const ref of groupedRefs.get(groupLabel).sort(refSort)) {
     const agg = byLine.get(ref);
     const colour = routeColour(ref);
     const textCol = textColourFor(colour);
@@ -819,6 +868,7 @@ function updateVehicles(feed) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectRef(ref === selectedRef ? null : ref); }
     });
     container.appendChild(row);
+    }
   }
   applyRouteStyles();
 }
