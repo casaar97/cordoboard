@@ -60,6 +60,8 @@ const state = {
   map: null,
   incidentLayer: null,
   cameraLayer: null,
+  cityCameraLayer: null,
+  cityCameras: null,
   renderedEntries: [],
   renderedCameraKey: "",
 };
@@ -312,8 +314,10 @@ function initMap() {
     if (inputs[1]) inputs[1].checked = true;
   });
 
+  state.cityCameraLayer = L.layerGroup().addTo(map);
   state.incidentLayer = L.layerGroup().addTo(map);
   state.cameraLayer = L.layerGroup().addTo(map);
+  renderCityCameraLayer();
   map.on("popupopen", (event) => {
     const popupEl = event.popup && event.popup.getElement ? event.popup.getElement() : null;
     const link = popupEl ? popupEl.querySelector("[data-camera-anchor]") : null;
@@ -332,6 +336,40 @@ function focusCamera(cameraId) {
   card.scrollIntoView({ behavior: "smooth", block: "center" });
   card.classList.add("flash");
   setTimeout(() => card.classList.remove("flash"), 2600);
+}
+
+// City traffic cameras: the Cordoba council publishes only their location
+// (open-data inventory, February 2024), baked into camaras-ciudad.json.
+// No image or stream is published for these cameras, so the map shows a
+// location point only and says so in the popup.
+function renderCityCameraLayer() {
+  if (!state.cityCameraLayer || !state.cityCameras) return;
+  state.cityCameraLayer.clearLayers();
+  for (const camera of state.cityCameras) {
+    if (!isNumber(camera.lat) || !isNumber(camera.lon)) continue;
+    L.circleMarker([camera.lat, camera.lon], {
+      radius: 6,
+      color: "#b34a24",
+      weight: 2.5,
+      fillColor: "#fffdf8",
+      fillOpacity: 1,
+    })
+      .bindPopup(
+        `<strong>Cámara de tráfico en la ciudad</strong><br>${escapeHtml(camera.name || "")}<br>` +
+        `<span>El Ayuntamiento publica solo su ubicación, sin imagen.</span>`
+      )
+      .addTo(state.cityCameraLayer);
+  }
+}
+
+async function loadCityCameras() {
+  try {
+    const res = await fetch("camaras-ciudad.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("City cameras HTTP " + res.status);
+    const data = await res.json();
+    state.cityCameras = Array.isArray(data) ? data : [];
+    renderCityCameraLayer();
+  } catch (err) { /* the rest of the panel works without this layer */ }
 }
 
 function renderMap(fitBounds) {
@@ -565,5 +603,6 @@ if (cameraRefreshButton) cameraRefreshButton.addEventListener("click", refreshCa
 // Keep the panel fresh: incidents every 3 minutes (the proxy caches the DGT
 // feeds for 2 minutes), camera images every minute.
 loadTraffic();
+loadCityCameras();
 setInterval(loadTraffic, 180000);
 setInterval(refreshCameraImages, 60000);

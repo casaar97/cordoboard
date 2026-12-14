@@ -95,6 +95,13 @@
   width: 0.55rem;
 }
 
+.traffic-dot-city {
+  background: #fffdf8;
+  border: 3px solid var(--terracotta);
+  height: 0.55rem;
+  width: 0.55rem;
+}
+
 .traffic-list {
   display: grid;
   gap: 0.75rem;

@@ -76,7 +76,7 @@
 
       <section class="panel" aria-labelledby="traffic-map-heading">
         <h2 id="traffic-map-heading">Mapa de incidencias y cámaras</h2>
-        <p class="panel-note">Incidencias activas en la provincia de Córdoba. En los tramos de obras, la línea une los puntos kilométricos extremos: no sigue el trazado exacto de la carretera. Los círculos con borde verde son cámaras de la DGT.</p>
+        <p class="panel-note">Incidencias activas en la provincia de Córdoba. En los tramos de obras, la línea une los puntos kilométricos extremos: no sigue el trazado exacto de la carretera. Los círculos con borde verde son cámaras de la DGT y los de borde terracota, cámaras de tráfico dentro de la ciudad de Córdoba: de estas últimas el Ayuntamiento publica solo la ubicación, sin imagen.</p>
         <div class="traffic-filters" role="group" aria-label="Filtrar incidencias">
           <button type="button" class="traffic-filter is-active" data-filter="all" aria-pressed="true">Todas</button>
           <button type="button" class="traffic-filter" data-filter="urgent" aria-pressed="false">Accidentes y obstáculos</button>
@@ -89,6 +89,7 @@
           <span class="traffic-legend-item"><span class="traffic-dot" style="background:#df6a1f"></span>Obstáculo</span>
           <span class="traffic-legend-item"><span class="traffic-dot" style="background:#b7791f"></span>Obras</span>
           <span class="traffic-legend-item"><span class="traffic-dot traffic-dot-camera"></span>Cámara DGT</span>
+          <span class="traffic-legend-item"><span class="traffic-dot traffic-dot-city"></span>Cámara en la ciudad (solo ubicación)</span>
         </div>
       </section>
 
@@ -105,6 +106,7 @@
           <button type="button" class="weather-retry-btn traffic-camera-refresh" id="camera-refresh">Actualizar imágenes</button>
         </div>
         <p class="panel-note">La DGT publica tres cámaras en la provincia de Córdoba, todas en la A-4. No hay vídeo en continuo de acceso público: la DGT publica una imagen nueva de cada cámara aproximadamente cada 10 minutos, y aquí se pide cada minuto para mostrar la última publicada en cuanto aparece.</p>
+        <p class="panel-note">Dentro de la ciudad hay también cámaras de tráfico del Ayuntamiento para su sala de control. Su inventario público de datos abiertos (febrero de 2024) lista 32, y en 2026 se han sumado nuevas cámaras con IA; de ellas no se publican imágenes, solo la ubicación, que es lo que muestran los puntos de borde terracota del mapa.</p>
         <p class="panel-note" id="camera-updated" hidden></p>
         <div class="camera-grid" id="camera-grid">
           <p class="panel-note">Cargando las cámaras…</p>
@@ -114,7 +116,7 @@
   </main>
 
   <footer class="site">
-    Datos: Dirección General de Tráfico (DATEX II v3.7, incidencias y cámaras) vía su <a href="https://nap.dgt.es/es/dataset">Punto de Acceso Nacional</a>, licencia CC-BY. La DGT cubre las carreteras estatales y autonómicas de la provincia; las incidencias en calles de la ciudad no salen en este panel. Imágenes de cámara: © DGT.
+    Datos: Dirección General de Tráfico (DATEX II v3.7, incidencias y cámaras) vía su <a href="https://nap.dgt.es/es/dataset">Punto de Acceso Nacional</a>, licencia CC-BY. Ubicación de las cámaras urbanas: Ayuntamiento de Córdoba, <a href="https://datosabiertos.cordoba.es/ckan/dataset/camaras-de-trafico">portal de datos abiertos</a> (inventario de febrero de 2024). La DGT cubre las carreteras estatales y autonómicas de la provincia; las incidencias en calles de la ciudad no salen en este panel. Imágenes de cámara: © DGT.
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
