@@ -394,13 +394,14 @@ function laneAddFullscreenControl() {
 // default; classic is the colourful OpenStreetMap tile set. The choice is
 // remembered in localStorage and shared with the dashboard.
 function laneAddBaseMapStyles() {
+  const navigationBase = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 18,
+    }
+  );
   const navigation = L.layerGroup([
-    L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-      {
-        maxZoom: 18,
-      }
-    ),
+    navigationBase,
     L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
       {
@@ -418,18 +419,33 @@ function laneAddBaseMapStyles() {
   let saved = null;
   try { saved = localStorage.getItem("cordoboard-map-style"); } catch (err) { /* private mode */ }
   (saved === "classic" ? classic : navigation).addTo(laneMap);
+  let userChoseBase = false;
   L.control.layers(
     { "Navegación": navigation, "Clásico": classic },
     null,
     { position: "topright", collapsed: true }
   ).addTo(laneMap);
   laneMap.on("baselayerchange", (e) => {
+    userChoseBase = true;
     try {
       localStorage.setItem(
         "cordoboard-map-style",
         e.name === "Clásico" ? "classic" : "navigation"
       );
     } catch (err) { /* private mode */ }
+  });
+  // If the navigation tiles never arrive (blocked network/adblocker),
+  // fall back to the classic tiles instead of a blank grey map.
+  let tileErrors = 0;
+  navigationBase.on("tileerror", () => {
+    tileErrors += 1;
+    if (tileErrors < 3 || userChoseBase || !laneMap.hasLayer(navigation)) return;
+    laneMap.removeLayer(navigation);
+    classic.addTo(laneMap);
+    try { localStorage.setItem("cordoboard-map-style", "classic"); } catch (err) { /* private mode */ }
+    const inputs = document.querySelectorAll(".leaflet-control-layers-base input");
+    if (inputs[0]) inputs[0].checked = false;
+    if (inputs[1]) inputs[1].checked = true;
   });
 }
 

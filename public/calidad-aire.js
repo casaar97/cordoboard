@@ -188,11 +188,12 @@ function initAirMap() {
   if (!el || typeof L === "undefined") return;
   const map = L.map("aq-map").setView([37.85, -4.85], 9);
 
+  const navigationBase = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Tiles &copy; Esri", maxZoom: 18 }
+  );
   const navigation = L.layerGroup([
-    L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-      { attribution: "Tiles &copy; Esri", maxZoom: 18 }
-    ),
+    navigationBase,
     L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
       {
@@ -208,15 +209,30 @@ function initAirMap() {
   let saved = null;
   try { saved = localStorage.getItem("cordoboard-map-style"); } catch (err) { /* private mode */ }
   (saved === "classic" ? classic : navigation).addTo(map);
+  let userChoseBase = false;
   L.control.layers(
     { "Navegación": navigation, "Clásico": classic },
     null,
     { position: "topright", collapsed: true }
   ).addTo(map);
   map.on("baselayerchange", (e) => {
+    userChoseBase = true;
     try {
       localStorage.setItem("cordoboard-map-style", e.name === "Clásico" ? "classic" : "navigation");
     } catch (err) { /* private mode */ }
+  });
+  // If the navigation tiles never arrive (blocked network/adblocker),
+  // fall back to the classic tiles instead of a blank grey map.
+  let tileErrors = 0;
+  navigationBase.on("tileerror", () => {
+    tileErrors += 1;
+    if (tileErrors < 3 || userChoseBase || !map.hasLayer(navigation)) return;
+    map.removeLayer(navigation);
+    classic.addTo(map);
+    try { localStorage.setItem("cordoboard-map-style", "classic"); } catch (err) { /* private mode */ }
+    const inputs = document.querySelectorAll(".leaflet-control-layers-base input");
+    if (inputs[0]) inputs[0].checked = false;
+    if (inputs[1]) inputs[1].checked = true;
   });
 
   fetch(AQ_GRID_URL, { cache: "no-store" })
