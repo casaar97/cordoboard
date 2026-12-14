@@ -104,11 +104,12 @@ function formatKm(value) {
 }
 
 function roadKmLabel(incident) {
-  if (!isNumber(incident.kmFrom)) return incident.road || "Carretera";
-  if (isNumber(incident.kmTo) && incident.kmTo !== incident.kmFrom) {
+  const kmFrom = isNumber(incident.kmFrom) ? incident.kmFrom : incident.km;
+  if (!isNumber(kmFrom)) return incident.road || "Carretera";
+  if (isNumber(incident.kmFrom) && isNumber(incident.kmTo) && incident.kmTo !== incident.kmFrom) {
     return `${incident.road} · km ${formatKm(incident.kmFrom)} a ${formatKm(incident.kmTo)}`;
   }
-  return `${incident.road} · km ${formatKm(incident.kmFrom)}`;
+  return `${incident.road} · km ${formatKm(kmFrom)}`;
 }
 
 const dateTimeFormat = new Intl.DateTimeFormat("es-ES", {
