@@ -417,37 +417,75 @@ function laneAddBaseMapStyles() {
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
+  const carto = L.tileLayer("https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: "abcd",
+    maxZoom: 20,
+  });
+  const baseLayers = [navigation, classic, carto];
+  const baseKeys = ["navigation", "classic", "carto"];
   let saved = null;
   try { saved = localStorage.getItem("cordoboard-map-style"); } catch (err) { /* private mode */ }
-  (saved === "classic" ? classic : navigation).addTo(laneMap);
+  let currentBase = saved === "classic" ? classic : saved === "carto" ? carto : navigation;
+  currentBase.addTo(laneMap);
   let userChoseBase = false;
   L.control.layers(
-    { "Navegación": navigation, "Clásico": classic },
+    { "Navegación": navigation, "Clásico": classic, "Ligero": carto },
     null,
     { position: "topright", collapsed: true }
   ).addTo(laneMap);
   laneMap.on("baselayerchange", (e) => {
     userChoseBase = true;
+    currentBase = e.layer;
+    armBaseWatchdog();
     try {
       localStorage.setItem(
         "cordoboard-map-style",
-        e.name === "Clásico" ? "classic" : "navigation"
+        e.name === "Clásico" ? "classic" : e.name === "Ligero" ? "carto" : "navigation"
       );
     } catch (err) { /* private mode */ }
   });
-  // If the navigation tiles never arrive (blocked network/adblocker),
-  // fall back to the classic tiles instead of a blank grey map.
+  // Watchdog: some networks/adblockers hang tile requests instead of
+  // failing them, so no tileerror ever fires and the map stays blank grey.
+  // If the active base loads nothing (3 errors, or nothing within 6 s),
+  // advance to the next tile provider unless the user picked this base.
+  let tilesLoaded = 0;
   let tileErrors = 0;
-  navigationBase.on("tileerror", () => {
-    tileErrors += 1;
-    if (tileErrors < 3 || userChoseBase || !laneMap.hasLayer(navigation)) return;
-    laneMap.removeLayer(navigation);
-    classic.addTo(laneMap);
-    try { localStorage.setItem("cordoboard-map-style", "classic"); } catch (err) { /* private mode */ }
+  let watchdogTimer = null;
+  function armBaseWatchdog() {
+    tilesLoaded = 0;
+    tileErrors = 0;
+    if (watchdogTimer) clearTimeout(watchdogTimer);
+    watchdogTimer = setTimeout(() => {
+      if (tilesLoaded === 0) advanceBase();
+    }, 6000);
+  }
+  function advanceBase() {
+    if (userChoseBase) return;
+    const index = baseLayers.indexOf(currentBase);
+    if (index < 0 || index >= baseLayers.length - 1) return;
+    const next = baseLayers[index + 1];
+    laneMap.removeLayer(currentBase);
+    next.addTo(laneMap);
+    currentBase = next;
+    try { localStorage.setItem("cordoboard-map-style", baseKeys[index + 1]); } catch (err) { /* private mode */ }
     const inputs = document.querySelectorAll(".leaflet-control-layers-base input");
-    if (inputs[0]) inputs[0].checked = false;
-    if (inputs[1]) inputs[1].checked = true;
-  });
+    inputs.forEach((input, i) => { input.checked = i === index + 1; });
+    armBaseWatchdog();
+  }
+  function watchBaseTiles(layer) {
+    layer.on("tileload", () => { if (layer === currentBase) tilesLoaded += 1; });
+    layer.on("tileerror", () => {
+      if (layer !== currentBase) return;
+      tileErrors += 1;
+      if (tileErrors >= 3 && tilesLoaded === 0) advanceBase();
+    });
+  }
+  watchBaseTiles(navigationBase);
+  watchBaseTiles(classic);
+  watchBaseTiles(carto);
+  armBaseWatchdog();
 }
 
 function laneBuildMap() {
