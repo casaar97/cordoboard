@@ -47,6 +47,7 @@ let laneBusLayer = null;
 let laneDirections = [];
 const laneMarkers = new Map();
 let lanePublicRefByGtfsId = new Map(); // GTFS route_id -> public short name
+let laneTimelineSignature = ""; // active pattern keys currently rendered
 
 function laneEsc(text) {
   const div = document.createElement("div");
@@ -485,10 +486,14 @@ function laneRoutesFromGtfs(data) {
       segments: dir.points && dir.points.length >= 2 ? [dir.points] : [],
       _direction: dir.direction,
       _trips: dir.trips || 0,
+      _key: `${dir.direction}:${dir.shape || ""}`,
+      _stopIds: (dir.stops || []).map((id) => String(id)),
+      _isMain: false,
     };
   });
-  // One pattern per direction_id, as generated: the one with most trips
-  // in the feed (ties by stop count). Keeps sections and tracking aligned.
+  // Mark the main pattern per direction_id: most trips in the feed
+  // (ties by stop count). All patterns stay for tracking; the timeline
+  // always shows the mains and adds a variant list while a bus runs it.
   const bestByDirection = new Map();
   for (const item of adapted) {
     const current = bestByDirection.get(item._direction);
@@ -497,9 +502,8 @@ function laneRoutesFromGtfs(data) {
       bestByDirection.set(item._direction, item);
     }
   }
-  return [...bestByDirection.values()]
-    .sort((a, b) => a._direction - b._direction)
-    .map(({ _direction, _trips, ...item }) => item);
+  for (const item of adapted) item._isMain = bestByDirection.get(item._direction) === item;
+  return adapted;
 }
 
 async function laneLoadRoutes() {
@@ -524,6 +528,13 @@ async function laneLoadRoutes() {
         colour: route.colour || laneColour,
         stops: route.stops || [],
         segments: route.segments || [],
+        key: route._key || `osm:${laneDirections.length}`,
+        directionId: route._direction != null ? route._direction : laneDirections.length,
+        trips: route._trips || 0,
+        isMainTimeline: route._isMain !== false,
+        stopIds: route._stopIds || (route.stops || []).map(
+          (s) => (s.nodeId != null ? String(s.nodeId) : `${s.lat},${s.lon}`)
+        ),
       };
       laneDirections.push(direction);
       for (const segment of direction.segments) {
@@ -589,6 +600,29 @@ function laneOccupancyText(occupancy) {
   return LANE_OCCUPANCY_ES[occupancy] || String(occupancy);
 }
 
+// Timeline sections: the main pattern of each direction always shows;
+// a variant pattern gets its own list only while a bus is running it.
+function laneRenderTimeline(activeKeys) {
+  const container = document.querySelector(".lane-directions");
+  if (!container) return;
+  const visible = laneDirections
+    .filter((d) => d.isMainTimeline || (d.key && activeKeys.has(d.key)))
+    .sort((a, b) =>
+      a.directionId - b.directionId ||
+      (b.isMainTimeline ? 1 : 0) - (a.isMainTimeline ? 1 : 0) ||
+      b.trips - a.trips);
+  container.innerHTML = visible.map((direction) => {
+    const stops = direction.stops.map((stop) => {
+      const code = stop.ref ? ` <span class="lane-stop-code">${laneEsc(stop.ref)}</span>` : "";
+      return `<li class="lane-stop"><span class="lane-dot"></span>` +
+        `<span class="lane-stop-name">${laneEsc(stop.name || "Parada")}</span>${code}</li>`;
+    }).join("");
+    return `<section class="lane-direction" data-pattern-key="${laneEsc(direction.key || "")}">` +
+      `<h3 class="lane-direction-title">${laneEsc(direction.label)}</h3>` +
+      `<ol class="lane-timeline">${stops}</ol></section>`;
+  }).join("");
+}
+
 function laneMarkNextStops(buses) {
   document.querySelectorAll(".lane-stop.is-next-stop").forEach((li) => {
     li.classList.remove("is-next-stop");
@@ -597,19 +631,21 @@ function laneMarkNextStops(buses) {
     const tag = li.querySelector(".next-stop-tag");
     if (tag) tag.remove();
   });
-  const sections = [...document.querySelectorAll(".lane-direction")];
+  const sectionsByKey = new Map(
+    [...document.querySelectorAll(".lane-direction")].map((s) => [s.dataset.patternKey, s])
+  );
   const byStop = new Map();
   for (const bus of buses) {
-    if (bus.nextDirIndex == null || bus.nextIndex == null) continue;
-    const key = `${bus.nextDirIndex}:${bus.nextIndex}`;
+    if (bus.patternKey == null || bus.nextIndex == null) continue;
+    const key = `${bus.patternKey}:${bus.nextIndex}`;
     if (!byStop.has(key)) {
-      byStop.set(key, { dirIndex: bus.nextDirIndex, stopIndex: bus.nextIndex, ids: [] });
+      byStop.set(key, { patternKey: bus.patternKey, stopIndex: bus.nextIndex, ids: [] });
     }
     byStop.get(key).ids.push(bus.vehicleId);
   }
 
-  for (const { dirIndex, stopIndex, ids } of byStop.values()) {
-    const section = sections[dirIndex];
+  for (const { patternKey, stopIndex, ids } of byStop.values()) {
+    const section = sectionsByKey.get(patternKey);
     const li = section ? section.querySelectorAll(".lane-stop")[stopIndex] : null;
     if (!li) continue;
     li.classList.add("is-next-stop");
@@ -625,6 +661,12 @@ function laneMarkNextStops(buses) {
 }
 
 function laneRenderBuses(buses) {
+  const activeKeys = new Set(buses.map((b) => b.patternKey).filter(Boolean));
+  const signature = [...activeKeys].sort().join(",");
+  if (signature !== laneTimelineSignature) {
+    laneTimelineSignature = signature;
+    laneRenderTimeline(activeKeys);
+  }
   laneMarkNextStops(buses);
   if (!laneLiveList) return;
   if (!buses.length) {
@@ -759,6 +801,7 @@ function laneUpdateVehicles(feed) {
       moving,
       occupancy: vehicle.occupancyStatus || null,
       direction: direction ? direction.label : null,
+      patternKey: direction ? direction.key : null,
       nextStop: next ? next.stop : null,
       nextDirIndex: direction ? laneDirections.indexOf(direction) : null,
       nextIndex: next ? next.index : null,
