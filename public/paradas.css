@@ -7,6 +7,17 @@
   margin: 0.35rem 0 0;
 }
 
+.stop-maps-link-wrap { margin: 0.45rem 0 0; }
+
+.stop-maps-link {
+  color: var(--teal);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.stop-maps-link:hover { color: var(--terracotta); text-decoration: underline; }
+
 .stop-lines {
   display: grid;
   gap: 0.75rem;

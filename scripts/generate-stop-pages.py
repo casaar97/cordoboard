@@ -166,6 +166,11 @@ def render_lines(lines):
 def render_page(entity):
     name = entity["name"]
     stop_ids = ",".join(str(s["id"]) for s in entity["stops"])
+    first_stop = entity["stops"][0]
+    maps_url = (
+        "https://www.google.com/maps/search/?api=1&amp;query="
+        f"{first_stop['lat']:.6f},{first_stop['lon']:.6f}"
+    )
     title = f"Parada {name} · Cordoboard"
     return f"""<!doctype html>
 <html lang="es">
@@ -221,6 +226,7 @@ def render_page(entity):
       <div class="lane-head-text">
         <h1 class="lane-title">{glp.esc(name)}</h1>
         <p class="stop-subtitle">Parada de autobús en Córdoba</p>
+        <p class="stop-maps-link-wrap"><a class="stop-maps-link" href="{maps_url}" target="_blank" rel="noopener">Ver en Google Maps &#8599;</a></p>
       </div>
     </div>
   </div>
