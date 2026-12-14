@@ -94,7 +94,7 @@ if (weatherLive) {
       if (!res.ok) throw new Error("Open-Meteo HTTP " + res.status);
       const data = await res.json();
       const current = data && data.current;
-      if (!current || typeof current.temperature_2m !== "number") throw new Error("Sin datos");
+      if (!current || !Number.isFinite(current.temperature_2m)) throw new Error("Sin datos");
       const label = wmoLabels[current.weather_code] || "Sin dato";
       weatherLive.textContent = Math.round(current.temperature_2m) + "° · " + label + " ahora en Córdoba";
     } catch (err) {

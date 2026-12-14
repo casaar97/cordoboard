@@ -7,9 +7,9 @@
 const WEATHER_URL =
   "https://api.open-meteo.com/v1/forecast" +
   "?latitude=37.888&longitude=-4.779&timezone=Europe%2FMadrid" +
-  "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl" +
+  "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl" +
   "&hourly=temperature_2m,precipitation_probability,weather_code,uv_index,visibility" +
-  "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max" +
+  "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum" +
   "&forecast_days=10";
 
 const WMO_LABELS = {
@@ -54,7 +54,8 @@ function iconKind(code) {
   if (code === 45 || code === 48) return "fog";
   if (code === 71 || code === 73 || code === 75 || code === 77 || code === 85 || code === 86) return "snow";
   if (code === 95 || code === 96 || code === 99) return "storm";
-  return "rain";
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "rain";
+  return "cloudy";
 }
 
 const ICON_SVG_OPEN =
@@ -150,7 +151,7 @@ function formatVisibility(meters) {
 function forecastDayLabel(isoDate, index) {
   if (index === 0) return "Hoy";
   const parts = String(isoDate).split("-").map(Number);
-  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return String(isoDate);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return "–";
   const date = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
   const weekday = date.toLocaleDateString("es-ES", { weekday: "short" }).replace(/\./g, "");
   return weekday + " " + parts[2];
@@ -202,7 +203,8 @@ function renderWeather(data) {
     let html = "";
     for (let i = hourIndex; i < Math.min(times.length, hourIndex + 24); i += 1) {
       const time = String(times[i]);
-      const label = i === hourIndex ? "Ahora" : time.slice(11, 13) + ":00";
+      const hourPart = time.slice(11, 13);
+      const label = i === hourIndex ? "Ahora" : (/^\d{2}$/.test(hourPart) ? hourPart + ":00" : "–");
       const code = hourly.weather_code && hourly.weather_code[i];
       const precip = hourly.precipitation_probability && hourly.precipitation_probability[i];
       const temp = hourly.temperature_2m && hourly.temperature_2m[i];
@@ -234,7 +236,9 @@ function renderWeather(data) {
       const min = mins[i];
       const max = maxs[i];
       const left = isNumber(min) ? ((min - globalMin) / span) * 100 : 0;
-      const width = isNumber(min) && isNumber(max) ? Math.max(4, ((max - min) / span) * 100) : 0;
+      const width = isNumber(min) && isNumber(max)
+        ? Math.min(100 - left, Math.max(4, ((max - min) / span) * 100))
+        : 0;
       html +=
         '<li class="forecast-row">' +
         '<span class="forecast-day">' + forecastDayLabel(days[i], i) + "</span>" +
@@ -268,8 +272,8 @@ function renderWeather(data) {
 
   const windArrow = document.getElementById("tile-wind-arrow");
   if (windArrow) {
-    const degrees = isNumber(current.wind_direction_10m) ? current.wind_direction_10m : 0;
-    windArrow.innerHTML =
+    const degrees = isNumber(current.wind_direction_10m) ? current.wind_direction_10m : null;
+    windArrow.innerHTML = degrees == null ? "" :
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' +
       degrees +
       'deg)"><path d="M12 20V5M6 11l6-6 6 6"/></svg>';
@@ -318,7 +322,8 @@ function renderWeather(data) {
   const updated = document.getElementById("weather-updated");
   if (updated) {
     updated.classList.remove("error");
-    const when = current.time ? formatTime(current.time) : "";
+    const formatted = formatTime(current.time);
+    const when = formatted === "–" ? "" : formatted;
     updated.textContent = when ? "Actualizado hoy a las " + when + " (Open-Meteo)" : "Open-Meteo";
   }
 }
