@@ -177,7 +177,6 @@ a.board-card:hover { border-color: var(--terracotta); }
 .board-status.live { color: var(--teal); }
 .board-status.soon { color: var(--muted); }
 .board-card.soon { opacity: 0.8; }
-.board-live-count { font-size: var(--fs-sm); color: var(--terracotta-dark); font-weight: 600; margin-top: 0.75rem; }
 .no-results { color: var(--muted); font-size: var(--fs-sm); }
 
 footer.site {
