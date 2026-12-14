@@ -87,11 +87,23 @@
     <section class="panel">
       <div class="panel-head">
         <h2>Mapa en directo</h2>
-        <label class="switch">
-          <input type="checkbox" id="toggle-stops">
-          <span class="track"></span>
-          Paradas
-        </label>
+        <div class="map-toggles">
+          <label class="switch">
+            <input type="checkbox" id="toggle-stops">
+            <span class="track"></span>
+            Paradas
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="toggle-stopped-buses" checked>
+            <span class="track"></span>
+            Parados
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="toggle-unknown-buses" checked>
+            <span class="track"></span>
+            Sin velocidad
+          </label>
+        </div>
       </div>
       <div id="map" role="application" aria-label="Mapa en tiempo real de los autobuses de Córdoba" style="margin-top:0.8rem"></div>
     </section>

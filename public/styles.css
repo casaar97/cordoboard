@@ -287,8 +287,12 @@ footer.site {
   padding: 1rem 1.25rem;
 }
 .panel h2 { font-size: 1.125rem; margin: 0 0 0.8rem; }
-.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .panel-head h2 { margin-bottom: 0; }
+.map-toggles { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .map-toggles { gap: 0.75rem; }
+}
 #map { height: 640px; border-radius: 8px; z-index: 0; }
 @media (max-width: 900px) { #map { height: 480px; } }
 

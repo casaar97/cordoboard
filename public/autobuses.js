@@ -194,6 +194,8 @@ const markers = new Map(); // vehicle id -> { marker, lat, lon, anim }
 let routesByRef = new Map(); // ref -> [{ name, colour, lines, points, polylines }]
 let selectedRef = null;
 let selectedBusId = null; // bus whose click isolated its line, if any
+let showStoppedBuses = true; // map toggle: stopped buses
+let showUnknownBuses = true; // map toggle: buses with no speed data
 let lastVehicles = [];
 
 function esc(text) {
@@ -440,9 +442,19 @@ function applyRouteStyles() {
     el.classList.toggle("selected", el.dataset.ref === selectedRef);
     el.setAttribute("aria-pressed", el.dataset.ref === selectedRef ? "true" : "false");
   });
-  for (const { marker } of markers.values()) {
+  for (const entry of markers.values()) {
+    const marker = entry.marker;
     const ref = marker._cordoboardRef;
-    marker.setOpacity(!selectedRef || ref === selectedRef ? 1 : 0.25);
+    const state = entry.data ? entry.data.state : null;
+    const visible = !(state === "stopped" && !showStoppedBuses) &&
+      !(state === "unknown" && !showUnknownBuses);
+    if (visible) {
+      if (!busLayer.hasLayer(marker)) busLayer.addLayer(marker);
+      marker.setOpacity(!selectedRef || ref === selectedRef ? 1 : 0.25);
+    } else {
+      if (marker.isPopupOpen && marker.isPopupOpen()) marker.closePopup();
+      if (busLayer.hasLayer(marker)) busLayer.removeLayer(marker);
+    }
   }
   rebuildStops();
 }
@@ -820,6 +832,14 @@ async function pollAlerts() {
 
 document.getElementById("clear-selection").addEventListener("click", () => selectRef(null));
 document.getElementById("toggle-stops").addEventListener("change", rebuildStops);
+document.getElementById("toggle-stopped-buses").addEventListener("change", (e) => {
+  showStoppedBuses = e.target.checked;
+  applyRouteStyles();
+});
+document.getElementById("toggle-unknown-buses").addEventListener("change", (e) => {
+  showUnknownBuses = e.target.checked;
+  applyRouteStyles();
+});
 
 loadRoutes().then(() => {
   applyRouteStyles();
