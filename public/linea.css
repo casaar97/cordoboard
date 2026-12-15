@@ -324,13 +324,12 @@
 
 .lane-stop-name { color: var(--ink); }
 .lane-stop-name a {
-  color: var(--teal);
+  color: inherit;
   text-decoration: underline;
-  text-decoration-style: dotted;
+  text-decoration-color: var(--teal);
   text-underline-offset: 3px;
 }
-.lane-stop-name a::after { content: " ›"; color: var(--muted); text-decoration: none; }
-.lane-stop-name a:hover { color: var(--terracotta); text-decoration-style: solid; }
+.lane-stop-name a:hover { color: var(--terracotta); text-decoration-color: var(--terracotta); }
 
 .lane-stop-code {
   color: var(--muted);

@@ -73,10 +73,3 @@
   padding: 0.15rem 0.5rem;
 }
 
-.stop-line-item::after {
-  color: var(--muted);
-  content: "›";
-  font-size: 1.3rem;
-  line-height: 1;
-  margin-left: auto;
-}
