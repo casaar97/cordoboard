@@ -609,7 +609,17 @@ function selectRef(ref) {
       for (const line of route.polylines) bounds.extend(line.getBounds());
     }
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.05));
-    showLineToast("Mostrando línea " + ref);
+    showLineToast("Mostrando línea " + ref + " en el mapa");
+    // On mobile the list sits far from the map: bring the folded map
+    // into view so the isolation is actually seen taking effect.
+    const mapEl = document.getElementById("map");
+    if (mapEl) {
+      const rect = mapEl.getBoundingClientRect();
+      const visible =
+        rect.bottom > 0 && rect.top < window.innerHeight &&
+        rect.right > 0 && rect.left < window.innerWidth;
+      if (!visible) mapEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   } else {
     showLineToast("Mostrando todas las líneas");
   }
