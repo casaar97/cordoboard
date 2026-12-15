@@ -296,6 +296,7 @@ function addMapFullscreenControl(mapInstance, container) {
   control.addTo(mapInstance);
 }
 addMapFullscreenControl(map, document.getElementById("map"));
+addLocateControl(map);
 
 const busLayer = L.layerGroup().addTo(map);
 const stopsLayer = L.layerGroup();

@@ -306,6 +306,7 @@ function initAirMap() {
     }).observe(map.getContainer());
   }
 
+  addLocateControl(map);
   airGridLayer = L.layerGroup().addTo(map);
   loadAirGrid();
 }

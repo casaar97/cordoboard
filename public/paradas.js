@@ -272,6 +272,7 @@ function stopBuildMap() {
   if (!stopMapEl || typeof L === "undefined") return;
   stopMap = L.map("stop-map").setView([37.888, -4.779], 13);
   stopAddBaseStyles(stopMap);
+  addLocateControl(stopMap);
   stopRouteLayer = L.layerGroup().addTo(stopMap);
   stopMarkerLayer = L.layerGroup().addTo(stopMap);
   stopBusLayer = L.layerGroup().addTo(stopMap);

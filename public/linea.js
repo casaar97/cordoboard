@@ -512,6 +512,7 @@ function laneBuildMap() {
   laneAddBaseMapStyles();
   laneWireLegend();
   laneAddFullscreenControl();
+  addLocateControl(laneMap);
   laneBusLayer = L.layerGroup().addTo(laneMap);
 }
 

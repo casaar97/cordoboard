@@ -366,6 +366,7 @@ function initMap() {
     }).observe(map.getContainer());
   }
 
+  addLocateControl(map);
   state.cityCameraLayer = L.layerGroup().addTo(map);
   state.incidentLayer = L.layerGroup().addTo(map);
   state.radarLayer = L.layerGroup().addTo(map);

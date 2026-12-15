@@ -346,6 +346,90 @@ if (searchInput) {
   }
 }
 
+// Shared geolocation button for every Leaflet map: centres on the
+// device position (explicit user tap, browser permission prompt) and
+// drops a marker plus accuracy circle. Nothing is stored or sent
+// anywhere; Leaflet's locate() only talks to the browser.
+function addLocateControl(mapInstance) {
+  if (!mapInstance || typeof L === "undefined") return;
+  if (!navigator.geolocation) return;
+  const control = L.control({ position: "bottomleft" });
+  let marker = null;
+  let accuracyCircle = null;
+  let statusTimer = null;
+  control.onAdd = function () {
+    const el = L.DomUtil.create("div", "map-locate-control");
+    el.innerHTML =
+      `<button type="button" class="map-fullscreen-btn map-locate-btn" aria-pressed="false" ` +
+      `aria-label="Centrar en mi ubicación" title="Centrar en mi ubicación">` +
+      `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">` +
+      `<circle cx="12" cy="12" r="6.5" stroke="currentColor" stroke-width="2"/>` +
+      `<circle cx="12" cy="12" r="2" fill="currentColor"/>` +
+      `<path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>` +
+      `</button>` +
+      `<div class="map-locate-status" role="status" hidden></div>`;
+    L.DomEvent.disableClickPropagation(el);
+    L.DomEvent.disableScrollPropagation(el);
+    const btn = el.querySelector(".map-locate-btn");
+    const status = el.querySelector(".map-locate-status");
+    const showStatus = (text, ms) => {
+      status.textContent = text;
+      status.hidden = false;
+      if (statusTimer) clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => {
+        status.hidden = true;
+      }, ms);
+    };
+    btn.addEventListener("click", () => {
+      btn.classList.add("is-locating");
+      btn.setAttribute("aria-pressed", "true");
+      showStatus("Buscando tu ubicación…", 12000);
+      mapInstance.locate({
+        setView: true,
+        maxZoom: 16,
+        watch: false,
+        enableHighAccuracy: true,
+        timeout: 10000,
+      });
+    });
+    mapInstance.on("locationfound", (event) => {
+      btn.classList.remove("is-locating");
+      showStatus("Estás aquí", 3500);
+      if (!marker) {
+        marker = L.circleMarker(event.latlng, {
+          radius: 8,
+          color: "#fffdf8",
+          weight: 2.5,
+          fillColor: "#2f6fed",
+          fillOpacity: 1,
+        }).bindPopup("Tu ubicación");
+        accuracyCircle = L.circle(event.latlng, {
+          radius: event.accuracy || 0,
+          color: "#2f6fed",
+          weight: 1,
+          opacity: 0.5,
+          fillColor: "#2f6fed",
+          fillOpacity: 0.08,
+        });
+        marker.addTo(mapInstance);
+        accuracyCircle.addTo(mapInstance);
+      } else {
+        marker.setLatLng(event.latlng);
+        accuracyCircle.setLatLng(event.latlng);
+        accuracyCircle.setRadius(event.accuracy || 0);
+      }
+    });
+    mapInstance.on("locationerror", () => {
+      btn.classList.remove("is-locating");
+      btn.setAttribute("aria-pressed", "false");
+      showStatus("No se pudo obtener tu ubicación", 4000);
+    });
+    return el;
+  };
+  control.addTo(mapInstance);
+  return control;
+}
+
 // Topbar clock (plain text, every page): HH:MM:SS in Europe/Madrid.
 const topbarClock = document.querySelector(".topbar-clock");
 if (topbarClock) {
