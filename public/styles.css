@@ -378,6 +378,26 @@ footer.site {
 }
 
 /* Line list component */
+.line-service-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+.line-service-btn {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+}
+.line-service-btn:hover { border-color: var(--terracotta); }
+.line-service-btn.is-active { background: var(--teal); border-color: var(--teal); color: #fffdf8; }
 .line-list { display: grid; gap: 0; }
 .line-group-title {
   color: var(--muted);

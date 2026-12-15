@@ -301,6 +301,8 @@ const stopsLayer = L.layerGroup();
 const markers = new Map(); // vehicle id -> { marker, lat, lon, anim }
 let routesByRef = new Map(); // ref -> [{ name, colour, lines, points, polylines }]
 let selectedRef = null;
+let lineServiceFilter = "all"; // "all" | "open" | "closed"
+let lastLineAggByRef = new Map();
 let selectedBusId = null; // bus whose click isolated its line, if any
 let showStoppedBuses = true; // map toggle: stopped buses
 let showUnknownBuses = true; // map toggle: buses with no speed data
@@ -958,11 +960,30 @@ function updateVehicles(feed) {
   document.getElementById("st-lines").textContent =
     [...byLine.values()].filter((agg) => agg.total > 0).length;
 
+  lastLineAggByRef = byLine;
+  renderLinesList(byLine);
+}
+
+function renderLinesList(byLine) {
   const container = document.getElementById("lines-body");
   const emptyEl = document.getElementById("lines-empty");
   container.innerHTML = "";
-  const refs = [...byLine.keys()];
-  if (emptyEl) emptyEl.hidden = refs.length > 0;
+  const refs = [...byLine.keys()].filter((ref) => {
+    if (lineServiceFilter === "open") return byLine.get(ref).total > 0;
+    if (lineServiceFilter === "closed") return byLine.get(ref).total === 0;
+    return true;
+  });
+  if (emptyEl) {
+    emptyEl.hidden = refs.length > 0;
+    if (!refs.length) {
+      emptyEl.textContent =
+        lineServiceFilter === "open"
+          ? "Ninguna línea en servicio ahora mismo."
+          : lineServiceFilter === "closed"
+            ? "Todas las líneas están en servicio ahora mismo."
+            : "Sin líneas activas ahora mismo.";
+    }
+  }
   const groupedRefs = new Map();
   for (const ref of refs) {
     const label = lineGroupFor(ref).label;
@@ -1137,6 +1158,17 @@ function syncToggleStates() {
   }
 }
 
+document.querySelectorAll(".line-service-btn").forEach((button) => {
+  button.addEventListener("click", () => {
+    lineServiceFilter = button.dataset.serviceFilter || "all";
+    document.querySelectorAll(".line-service-btn").forEach((other) => {
+      const active = other === button;
+      other.classList.toggle("is-active", active);
+      other.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    if (lastLineAggByRef.size) renderLinesList(lastLineAggByRef);
+  });
+});
 document.getElementById("clear-selection").addEventListener("click", () => selectRef(null));
 document.getElementById("toggle-stops").addEventListener("change", () => {
   rebuildStops();

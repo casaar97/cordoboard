@@ -83,6 +83,11 @@
     <aside class="side">
       <section class="panel lines-panel">
         <h2>Líneas ahora mismo</h2>
+        <div class="line-service-filter" role="group" aria-label="Filtrar líneas por servicio">
+          <button type="button" class="line-service-btn is-active" data-service-filter="all" aria-pressed="true">Todas</button>
+          <button type="button" class="line-service-btn" data-service-filter="open" aria-pressed="false">En servicio</button>
+          <button type="button" class="line-service-btn" data-service-filter="closed" aria-pressed="false">Sin servicio</button>
+        </div>
         <button class="clear-btn" id="clear-selection" hidden>Ver todas las líneas</button>
         <div class="line-list" id="lines-body"></div>
         <p class="line-list-empty" id="lines-empty" hidden>Sin líneas activas ahora mismo.</p>
