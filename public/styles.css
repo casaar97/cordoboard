@@ -678,21 +678,39 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
 .lane-map:-webkit-full-screen {
   border-radius: 0;
   height: 100% !important;
+  margin: 0 !important;
   width: 100% !important;
 }
 /* Pseudo-fullscreen fallback for browsers without the element
-   Fullscreen API (iPhone Safari): the map fills the viewport. */
+   Fullscreen API (iPhone Safari): the map fills the viewport.
+   Height: 100svh last, on purpose. On iPhone Safari 100vh/100dvh run
+   under the bottom browser bar, which hides the bottom controls
+   (locate, fullscreen, attribution). 100svh is the visible height
+   with the bars shown; the page cannot scroll here, so the bars stay. */
 #map.is-pseudo-fullscreen,
 .lane-map.is-pseudo-fullscreen {
   border-radius: 0;
+  /* The dashboard map carries an inline margin-top; without this reset
+     the fixed box starts 0.8rem low and its bottom controls slide
+     off the bottom of the screen. */
+  margin: 0 !important;
   height: 100vh !important;
   height: 100dvh !important;
+  height: 100svh !important;
   inset: 0;
   /* Leaflet sets position:relative inline on the container. */
   position: fixed !important;
   touch-action: none;
   width: 100vw !important;
   z-index: 2000;
+}
+/* Keep the bottom controls clear of the screen edge and the home
+   indicator area in fullscreen (pseudo and native). */
+#map.is-pseudo-fullscreen .leaflet-bottom .leaflet-control,
+.lane-map.is-pseudo-fullscreen .leaflet-bottom .leaflet-control,
+#map:fullscreen .leaflet-bottom .leaflet-control,
+.lane-map:fullscreen .leaflet-bottom .leaflet-control {
+  margin-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
 }
 body.is-map-fullscreen { overflow: hidden; }
 
