@@ -334,19 +334,19 @@ function stopRemainingToNextPole(pattern, busAlong) {
 function stopEstimateEta(ref, lat, lon, trendText, effectiveSpeed) {
   const patterns = stopPatternsByRef.get(ref) || [];
   if (!patterns.length) return null;
+  const trendConfirmed =
+    trendText === "Se acerca" || trendText === "Cerca de la parada";
   const candidates = patterns
     .map((pattern) => {
       const proj = stopProjectOnPattern(pattern, lat, lon);
       return { off: proj.off, remaining: stopRemainingToNextPole(pattern, proj.along) };
     })
-    .filter((candidate) => candidate.off <= 80)
+    .filter((candidate) => candidate.off <= (trendConfirmed ? 150 : 80))
     .sort((a, b) => a.off - b.off);
   if (!candidates.length) return null;
   let chosen = null;
-  if (trendText === "Se acerca") {
+  if (trendConfirmed) {
     chosen = candidates.find((candidate) => candidate.remaining >= -20) || candidates[0];
-  } else if (trendText === "Cerca de la parada") {
-    chosen = candidates[0];
   } else {
     const best = candidates[0];
     const ambiguous = candidates
