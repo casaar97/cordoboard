@@ -8,7 +8,11 @@
 // Nothing is fetched on page load: the landing stays data-free until
 // the visitor actually types a search.
 
-const searchInput = document.getElementById("board-search-input");
+// Every .board-search input on the page gets the same dropdown: the
+// topbar one everywhere, plus the landing's centred one on the home page.
+const searchInputs = document.querySelectorAll(
+  ".board-search input[type='search']"
+);
 
 const BOARD_PAGES = [
   { title: "Autobuses", url: "autobuses.html", keywords: "aucorsa bus transporte lineas mapa paradas" },
@@ -259,16 +263,19 @@ function searchEntries(query) {
     .map((result) => result.entry);
 }
 
-if (searchInput) {
+function wireSearchInput(searchInput, searchNumber) {
   const form = searchInput.closest(".board-search");
   const resultsBox = document.createElement("div");
   resultsBox.className = "search-results";
-  resultsBox.id = "board-search-results";
+  resultsBox.id =
+    searchNumber === 0
+      ? "board-search-results"
+      : "board-search-results-" + (searchNumber + 1);
   resultsBox.hidden = true;
   if (form) form.appendChild(resultsBox);
   searchInput.setAttribute("role", "combobox");
   searchInput.setAttribute("aria-expanded", "false");
-  searchInput.setAttribute("aria-controls", "board-search-results");
+  searchInput.setAttribute("aria-controls", resultsBox.id);
   searchInput.setAttribute("autocomplete", "off");
 
   let activeIndex = -1;
@@ -290,6 +297,16 @@ if (searchInput) {
   }
 
   function renderResults(query) {
+    // One dropdown at a time: pages with two searches (landing) must
+    // not leave the other bar's stale results showing.
+    document.querySelectorAll(".search-results").forEach((box) => {
+      if (box !== resultsBox) box.hidden = true;
+    });
+    document
+      .querySelectorAll(".board-search input[type='search']")
+      .forEach((input) => {
+        if (input !== searchInput) input.setAttribute("aria-expanded", "false");
+      });
     const results = searchEntries(query);
     if (!results.length) {
       resultsBox.innerHTML = `<p class="search-empty">Sin resultados para «${escapeHtml(query.trim())}»</p>`;
@@ -341,19 +358,30 @@ if (searchInput) {
     }
   });
   document.addEventListener("click", (event) => {
-    if (!event.target.closest(".board-search")) hideResults();
+    if (event.target.closest(".board-search") !== form) hideResults();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "/" && document.activeElement !== searchInput) {
+    const active = document.activeElement;
+    const typingInSearch =
+      active && active.closest && active.closest(".board-search");
+    if (event.key === "/" && !typingInSearch) {
       event.preventDefault();
       searchInput.focus();
     }
   });
 
+  return { input: searchInput, searchNow };
+}
+
+const wiredSearches = [...searchInputs].map((input, index) =>
+  wireSearchInput(input, index)
+);
+
+if (wiredSearches.length) {
   const params = new URLSearchParams(location.search);
   if (params.get("q")) {
-    searchInput.value = params.get("q");
-    searchNow();
+    wiredSearches[0].input.value = params.get("q");
+    wiredSearches[0].searchNow();
   }
 }
 
