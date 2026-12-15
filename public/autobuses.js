@@ -178,7 +178,8 @@ function wireMapLegend() {
     toggle.setAttribute("aria-expanded", String(!collapsed));
   };
   toggle.addEventListener("click", () => setCollapsed(!el.classList.contains("is-collapsed")));
-  if (window.matchMedia("(max-width: 640px)").matches) setCollapsed(true);
+  // Legends start open by default at every width; the toggle stays for
+  // anyone who wants to fold them away manually.
 }
 wireMapLegend();
 
