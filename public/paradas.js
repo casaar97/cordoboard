@@ -284,7 +284,7 @@ function stopBuildPattern(points) {
     total += stopMetersBetween(points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]);
     cum.push(total);
   }
-  return { points, cum, stopAlong: 0 };
+  return { points, cum, stopAlongList: [] };
 }
 
 function stopProjectOnPattern(pattern, lat, lon) {
@@ -312,13 +312,19 @@ function stopProjectOnPattern(pattern, lat, lon) {
   return best;
 }
 
-function stopAlongForPattern(pattern) {
-  let best = null;
-  for (const point of stopPoints) {
-    const proj = stopProjectOnPattern(pattern, point.lat, point.lon);
-    if (!best || proj.off < best.off) best = proj;
-  }
-  return best ? best.along : 0;
+// Along-route positions of every pole in the cluster on this pattern,
+// sorted ascending. At interchanges a route passes several poles in
+// sequence; arrival means reaching the next one ahead of the bus.
+function stopAlongListForPattern(pattern) {
+  return stopPoints
+    .map((point) => stopProjectOnPattern(pattern, point.lat, point.lon).along)
+    .sort((a, b) => a - b);
+}
+
+function stopRemainingToNextPole(pattern, busAlong) {
+  const ahead = pattern.stopAlongList.filter((along) => along >= busAlong - 20);
+  if (ahead.length) return ahead[0] - busAlong;
+  return pattern.stopAlongList[pattern.stopAlongList.length - 1] - busAlong;
 }
 
 // Orientative arrival: remaining metres along the bus route pattern to
@@ -331,7 +337,7 @@ function stopEstimateEta(ref, lat, lon, trendText, effectiveSpeed) {
   const candidates = patterns
     .map((pattern) => {
       const proj = stopProjectOnPattern(pattern, lat, lon);
-      return { off: proj.off, remaining: pattern.stopAlong - proj.along };
+      return { off: proj.off, remaining: stopRemainingToNextPole(pattern, proj.along) };
     })
     .filter((candidate) => candidate.off <= 80)
     .sort((a, b) => a.off - b.off);
@@ -393,7 +399,7 @@ async function stopLoadStatic() {
     for (const dir of directions) {
       if (!dir.points || dir.points.length < 2) continue;
       const pattern = stopBuildPattern(dir.points);
-      pattern.stopAlong = stopAlongForPattern(pattern);
+      pattern.stopAlongList = stopAlongListForPattern(pattern);
       patterns.push(pattern);
     }
     if (patterns.length) stopPatternsByRef.set(ref, patterns);
