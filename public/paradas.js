@@ -5,7 +5,9 @@
 // plus AUCORSA GTFS Realtime JSON proxied by /api/*. The page shows the
 // main pattern of every line serving this stop, the nearest live buses
 // of those lines by straight-line distance, and their service alerts.
-// No arrival times are shown: distances are crow-flies, not schedules.
+// Arrival estimates are orientative only: remaining distance along the
+// route pattern divided by the bus speed (recent moving average when
+// currently stopped), with no allowance for further stops or traffic.
 
 const STOP_POLL_MS = 15000;
 const STOP_ALERTS_POLL_MS = 60000;
@@ -45,9 +47,11 @@ let stopBusLayer = null;
 let stopPoints = []; // [{id, lat, lon, name}]
 let servingRefs = new Set();
 let routeInfoByRef = new Map(); // public ref -> {gtfsId, colour, name}
+let stopPatternsByRef = new Map(); // public ref -> [{points, cum, stopAlong}]
 let publicRefByGtfsId = new Map();
 const stopBusMarkers = new Map();
 const stopPrevDistanceByVehicle = new Map(); // vehicleId -> last distance to this stop
+const stopSpeedHistoryByVehicle = new Map(); // vehicleId -> recent moving speeds (m/s)
 
 function stopEsc(text) {
   const div = document.createElement("div");
@@ -273,6 +277,91 @@ function stopBuildMap() {
   stopBusLayer = L.layerGroup().addTo(stopMap);
 }
 
+function stopBuildPattern(points) {
+  const cum = [0];
+  let total = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    total += stopMetersBetween(points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]);
+    cum.push(total);
+  }
+  return { points, cum, stopAlong: 0 };
+}
+
+function stopProjectOnPattern(pattern, lat, lon) {
+  const [originLat, originLon] = pattern.points[0];
+  const cosLat = Math.cos((originLat * Math.PI) / 180);
+  const px = (lon - originLon) * 111320 * cosLat;
+  const py = (lat - originLat) * 111320;
+  let best = { off: Infinity, along: 0 };
+  for (let i = 0; i < pattern.points.length - 1; i += 1) {
+    const ax = (pattern.points[i][1] - originLon) * 111320 * cosLat;
+    const ay = (pattern.points[i][0] - originLat) * 111320;
+    const bx = (pattern.points[i + 1][1] - originLon) * 111320 * cosLat;
+    const by = (pattern.points[i + 1][0] - originLat) * 111320;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const lengthSq = dx * dx + dy * dy;
+    const t = lengthSq > 0
+      ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSq))
+      : 0;
+    const off = Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    if (off < best.off) {
+      best = { off, along: pattern.cum[i] + t * (pattern.cum[i + 1] - pattern.cum[i]) };
+    }
+  }
+  return best;
+}
+
+function stopAlongForPattern(pattern) {
+  let best = null;
+  for (const point of stopPoints) {
+    const proj = stopProjectOnPattern(pattern, point.lat, point.lon);
+    if (!best || proj.off < best.off) best = proj;
+  }
+  return best ? best.along : 0;
+}
+
+// Orientative arrival: remaining metres along the bus route pattern to
+// the stop, at the effective speed. Returns "ahora", "~N min" or null
+// when no reliable estimate exists yet (unknown direction, off-route
+// projection, or stopped with no recent moving speed).
+function stopEstimateEta(ref, lat, lon, trendText, effectiveSpeed) {
+  const patterns = stopPatternsByRef.get(ref) || [];
+  if (!patterns.length) return null;
+  const candidates = patterns
+    .map((pattern) => {
+      const proj = stopProjectOnPattern(pattern, lat, lon);
+      return { off: proj.off, remaining: pattern.stopAlong - proj.along };
+    })
+    .filter((candidate) => candidate.off <= 80)
+    .sort((a, b) => a.off - b.off);
+  if (!candidates.length) return null;
+  let chosen = null;
+  if (trendText === "Se acerca") {
+    chosen = candidates.find((candidate) => candidate.remaining >= -20) || candidates[0];
+  } else if (trendText === "Cerca de la parada") {
+    chosen = candidates[0];
+  } else {
+    const best = candidates[0];
+    const ambiguous = candidates
+      .slice(1)
+      .some(
+        (candidate) =>
+          candidate.off <= best.off + 5 &&
+          Math.abs(candidate.remaining) > 15 &&
+          Math.abs(best.remaining) > 15 &&
+          Math.sign(candidate.remaining) !== Math.sign(best.remaining)
+      );
+    if (ambiguous) return null;
+    chosen = best;
+  }
+  if (!chosen || chosen.remaining < -30) return null;
+  if (chosen.remaining <= 75) return "ahora";
+  if (!effectiveSpeed || effectiveSpeed < STOP_MOVING_MIN_MS) return null;
+  const minutes = Math.max(1, Math.ceil(chosen.remaining / effectiveSpeed / 60));
+  return `~${minutes} min`;
+}
+
 async function stopLoadStatic() {
   const res = await fetch("../data.json", { cache: "no-store" });
   if (!res.ok) throw new Error("HTTP " + res.status);
@@ -300,6 +389,14 @@ async function stopLoadStatic() {
       colour,
       name: stopLineNameFromLong(route.long),
     });
+    const patterns = [];
+    for (const dir of directions) {
+      if (!dir.points || dir.points.length < 2) continue;
+      const pattern = stopBuildPattern(dir.points);
+      pattern.stopAlong = stopAlongForPattern(pattern);
+      patterns.push(pattern);
+    }
+    if (patterns.length) stopPatternsByRef.set(ref, patterns);
     // Main pattern per direction_id among those serving this stop.
     const bestByDirection = new Map();
     for (const dir of directions) {
@@ -378,7 +475,7 @@ function stopRenderLive(buses) {
         `<article class="lane-bus">` +
         `<div class="stop-live-row">` +
         `<span class="lane-badge stop-live-badge" style="background:${stopEsc(colour)};color:${stopTextColour(colour)}">${stopEsc(bus.ref)}</span>` +
-        `<span class="stop-live-text">Distancia a la parada: <b>${stopFormatDistance(bus.distance)}</b> · Velocidad: <b>${stopEsc(stopSpeedText(bus.speed))}</b> · Ocupación: <b>${stopEsc(stopOccupancyText(bus.occupancy))}</b>${bus.trendText ? ` · <b>${stopEsc(bus.trendText)}</b>` : ""}</span>` +
+        `<span class="stop-live-text">Distancia a la parada: <b>${stopFormatDistance(bus.distance)}</b> · Velocidad: <b>${stopEsc(stopSpeedText(bus.speed))}</b> · Ocupación: <b>${stopEsc(stopOccupancyText(bus.occupancy))}</b>${bus.trendText ? ` · <b>${stopEsc(bus.trendText)}</b>` : ""}${bus.etaText ? ` · Llegada orientativa: <b>${stopEsc(bus.etaText)}</b>` : ""}</span>` +
         `</div></article>`
       );
     })
@@ -416,6 +513,18 @@ function stopUpdateVehicles(feed) {
     const colour = info.colour || "#666666";
     const state =
       speed == null ? "unknown" : speed >= STOP_MOVING_MIN_MS ? "moving" : "stopped";
+    const speedHistory = stopSpeedHistoryByVehicle.get(vehicleId) || [];
+    if (speed != null && speed >= STOP_MOVING_MIN_MS) {
+      speedHistory.push(speed);
+      if (speedHistory.length > 4) speedHistory.shift();
+    }
+    stopSpeedHistoryByVehicle.set(vehicleId, speedHistory);
+    const movingAverage = speedHistory.length
+      ? speedHistory.reduce((sum, value) => sum + value, 0) / speedHistory.length
+      : null;
+    const effectiveSpeed =
+      speed != null && speed >= STOP_MOVING_MIN_MS ? speed : movingAverage;
+    const etaText = stopEstimateEta(ref, lat, lon, trendText, effectiveSpeed);
     buses.push({
       vehicleId,
       ref,
@@ -425,6 +534,7 @@ function stopUpdateVehicles(feed) {
       occupancy: vehicle.occupancyStatus || null,
       distance,
       trendText,
+      etaText,
     });
     let marker = stopBusMarkers.get(vehicleId);
     if (!marker) {
@@ -440,8 +550,12 @@ function stopUpdateVehicles(feed) {
       `Distancia a esta parada: ${stopFormatDistance(distance)}<br>` +
       `Velocidad: ${stopEsc(stopSpeedText(speed))}<br>` +
       `Ocupación: ${stopEsc(stopOccupancyText(vehicle.occupancyStatus))}` +
-      (trendText ? `<br>${stopEsc(trendText)}` : "")
+      (trendText ? `<br>${stopEsc(trendText)}` : "") +
+      (etaText ? `<br>Llegada orientativa: ${stopEsc(etaText)}` : "")
     );
+  }
+  for (const vehicleId of [...stopSpeedHistoryByVehicle.keys()]) {
+    if (!allSeen.has(vehicleId)) stopSpeedHistoryByVehicle.delete(vehicleId);
   }
   for (const vehicleId of [...stopPrevDistanceByVehicle.keys()]) {
     if (!allSeen.has(vehicleId)) stopPrevDistanceByVehicle.delete(vehicleId);
