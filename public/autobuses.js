@@ -554,14 +554,13 @@ function applyRouteStyles() {
     const groupVisible = isLineGroupVisible(ref);
     for (const route of routes) {
       for (const line of route.polylines) {
-        if (!groupVisible) {
+        if (!groupVisible || (selectedRef && ref !== selectedRef)) {
           if (map.hasLayer(line)) map.removeLayer(line);
           continue;
         }
         if (!map.hasLayer(line)) map.addLayer(line);
         if (!selectedRef) line.setStyle({ weight: 3, opacity: 0.55 });
-        else if (ref === selectedRef) line.setStyle({ weight: 5, opacity: 0.95 });
-        else line.setStyle({ weight: 3, opacity: 0.07 });
+        else line.setStyle({ weight: 5, opacity: 0.95 });
       }
     }
   }
@@ -575,11 +574,11 @@ function applyRouteStyles() {
     const ref = marker._cordoboardRef;
     const state = entry.data ? entry.data.state : null;
     const visible = isLineGroupVisible(ref) &&
+      (!selectedRef || ref === selectedRef) &&
       !(state === "stopped" && !showStoppedBuses) &&
       !(state === "unknown" && !showUnknownBuses);
     if (visible) {
       if (!busLayer.hasLayer(marker)) busLayer.addLayer(marker);
-      marker.setOpacity(!selectedRef || ref === selectedRef ? 1 : 0.25);
     } else {
       if (marker.isPopupOpen && marker.isPopupOpen()) marker.closePopup();
       if (busLayer.hasLayer(marker)) busLayer.removeLayer(marker);
