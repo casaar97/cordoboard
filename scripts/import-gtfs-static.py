@@ -56,6 +56,9 @@ Rules:
   128, and white when it is lower.
 - "stops" holds the stops that stop_times references and that carry valid
   coordinates. A stop_times row that names an unknown stop is skipped.
+- Stop names write the D.C. token in one form only, "D.C.". The feed
+  also writes "Dc" and "D.C"; clean_stop_name unifies them and adds the
+  missing space in a glued "D.C.Sanitaria".
 - A missing arrival time keeps the previous stop's seconds.
 - feedStart and feedEnd cover calendar.txt and calendar_dates.txt dates.
   A feed without both files gets null.
@@ -74,6 +77,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -86,6 +90,10 @@ KEY_ENV = "NAP_API_KEY"
 REQUIRED = ("routes.txt", "trips.txt", "stop_times.txt", "stops.txt")
 HEX = set("0123456789abcdefABCDEF")
 NO_TIME = 24 * 3600 * 100  # sorts trips without times last
+DC_GLUED_RE = re.compile(
+    r"(?<![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])([Dd]\.?[Cc]\.)([A-ZÁÉÍÓÚÜÑ])")
+DC_TOKEN_RE = re.compile(
+    r"(?<![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])[Dd]\.?[Cc]\.?(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])")
 
 
 def fail(message):
@@ -169,6 +177,17 @@ def parse_color(text, default):
     if len(text) == 6 and set(text) <= HEX:
         return "#" + text.upper()
     return default
+
+
+def clean_stop_name(name):
+    """Return a stop name with every D.C. token written as "D.C.".
+
+    The feed writes the same token as "Dc", "D.C" and "D.C.". A glued
+    "D.C.Sanitaria" gains its missing space. A letter after the token
+    ("D.Campo") keeps the name unchanged.
+    """
+    text = DC_GLUED_RE.sub(r"D.C. \2", name)
+    return DC_TOKEN_RE.sub("D.C.", text)
 
 
 def luma_text(color):
@@ -288,7 +307,8 @@ def build(archive, version):
             print(f"stop {stop_id} has invalid coordinates; "
                   "skipped from stops", file=sys.stderr)
             continue
-        stops[stop_id] = {"id": stop_id, "name": value(row, "stop_name"),
+        stops[stop_id] = {"id": stop_id,
+                          "name": clean_stop_name(value(row, "stop_name")),
                           "lat": lat, "lon": lon}
 
     referenced = set()

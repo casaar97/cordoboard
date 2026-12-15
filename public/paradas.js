@@ -664,7 +664,7 @@ async function stopPollAlerts() {
       STOP_MOVED: "Parada trasladada", OTHER_EFFECT: "Incidencia", UNKNOWN_EFFECT: "Incidencia",
     };
     const parsed = matches.map(({ alert, ref, index }) => {
-      const body = stopTranslation(alert.descriptionText);
+      const body = normalizeDcToken(stopTranslation(alert.descriptionText));
       const parts = body ? body.match(/^(.*?)(?:\s*-\s*)?Paradas suprimidas:\s*(.+)$/is) : null;
       const stops = parts ? parts[2].split(",").map((s) => s.trim()).filter(Boolean) : [];
       return { alert, ref, index, body, parts, stops };
@@ -676,7 +676,7 @@ async function stopPollAlerts() {
     const renderAlert = ({ alert, ref, body, parts, stops }) => {
       const info = routeInfoByRef.get(ref) || {};
       const colour = info.colour || "#666666";
-      const title = stopTranslation(alert.headerText) || "Aviso de servicio";
+      const title = normalizeDcToken(stopTranslation(alert.headerText)) || "Aviso de servicio";
       const effect = EFFECT_ES[alert.effect] || "";
       let html =
         `<article class="lane-alert"><div class="lane-alert-head">` +

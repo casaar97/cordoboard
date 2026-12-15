@@ -1087,7 +1087,7 @@ async function pollAlerts() {
       // Group order: alerts without suppressed stops first, then the
       // rest by ascending number of suppressed stops (feed order breaks ties).
       const parsed = alerts.map((alert, index) => {
-        const body = translationText(alert.descriptionText);
+        const body = normalizeDcToken(translationText(alert.descriptionText));
         const parts = body ? body.match(/^(.*?)(?:\s*-\s*)?Paradas suprimidas:\s*(.+)$/is) : null;
         const stops = parts
           ? parts[2].split(",").map((s) => s.trim()).filter(Boolean)
@@ -1099,7 +1099,7 @@ async function pollAlerts() {
         .filter((p) => p.stops.length)
         .sort((a, b) => a.stops.length - b.stops.length || a.index - b.index);
       const renderAlert = ({ alert, body, parts, stops }) => {
-        const title = translationText(alert.headerText) || "Aviso de servicio";
+        const title = normalizeDcToken(translationText(alert.headerText)) || "Aviso de servicio";
         const routeEntity = (alert.informedEntity || []).find((e) => e.routeId);
         const rawRouteId = routeEntity ? String(routeEntity.routeId) : "";
         const routeId = publicRefByGtfsId.get(rawRouteId) || rawRouteId;

@@ -21,6 +21,17 @@ function normalize(text) {
   return String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+// Write the D.C. token in one form only ("D.C.") in live alert texts:
+// the AUCORSA feed writes "Dc", "DC" and "D.C." for the same token, and
+// a glued "D.C.Sanitaria" gains its missing space. A letter after the
+// token ("D.Campo") keeps the text unchanged. No lookbehind: older
+// Safari rejects it and would break the whole script.
+function normalizeDcToken(text) {
+  return String(text || "")
+    .replace(/(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])([Dd]\.?[Cc]\.)([A-ZÁÉÍÓÚÜÑ])/g, "$1D.C. $3")
+    .replace(/(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])([Dd]\.?[Cc]\.?)(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/g, "$1D.C.");
+}
+
 function escapeHtml(text) {
   return String(text == null ? "" : text)
     .replace(/&/g, "&amp;")

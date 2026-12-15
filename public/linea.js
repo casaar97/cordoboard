@@ -1030,7 +1030,7 @@ async function lanePollAlerts() {
     // Group order: alerts without suppressed stops first, then the rest
     // by ascending number of suppressed stops (feed order breaks ties).
     const parsed = alerts.map((alert, index) => {
-      const body = laneTranslation(alert.descriptionText);
+      const body = normalizeDcToken(laneTranslation(alert.descriptionText));
       const parts = body ? body.match(/^(.*?)(?:\s*-\s*)?Paradas suprimidas:\s*(.+)$/is) : null;
       const stops = parts
         ? parts[2].split(",").map((s) => s.trim()).filter(Boolean)
@@ -1042,7 +1042,7 @@ async function lanePollAlerts() {
       .filter((p) => p.stops.length)
       .sort((a, b) => a.stops.length - b.stops.length || a.index - b.index);
     const renderAlert = ({ alert, body, parts, stops }) => {
-      const title = laneTranslation(alert.headerText) || "Aviso de servicio";
+      const title = normalizeDcToken(laneTranslation(alert.headerText)) || "Aviso de servicio";
       const effect = EFFECT_ES[alert.effect] || "";
       let html =
         `<article class="lane-alert"><div class="lane-alert-head">` +
