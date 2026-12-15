@@ -477,11 +477,28 @@ function stopRenderLive(buses) {
     .map((bus) => {
       const info = routeInfoByRef.get(bus.ref) || {};
       const colour = info.colour || "#666666";
+      const stateText =
+        bus.trendText ||
+        (bus.speed == null
+          ? "Sin dato"
+          : bus.speed >= STOP_MOVING_MIN_MS
+            ? "En marcha"
+            : "Parado");
+      const etaCell = bus.etaText
+        ? `<div><dt>Llegada orientativa</dt><dd>${stopEsc(bus.etaText)}</dd></div>`
+        : "";
       return (
         `<article class="lane-bus">` +
-        `<div class="stop-live-row">` +
+        `<div class="lane-bus-head">` +
+        `<span class="stop-live-head-left">` +
         `<span class="lane-badge stop-live-badge" style="background:${stopEsc(colour)};color:${stopTextColour(colour)}">${stopEsc(bus.ref)}</span>` +
-        `<span class="stop-live-text">Distancia a la parada: <b>${stopFormatDistance(bus.distance)}</b> · Velocidad: <b>${stopEsc(stopSpeedText(bus.speed))}</b> · Ocupación: <b>${stopEsc(stopOccupancyText(bus.occupancy))}</b>${bus.trendText ? ` · <b>${stopEsc(bus.trendText)}</b>` : ""}${bus.etaText ? ` · Llegada orientativa: <b>${stopEsc(bus.etaText)}</b>` : ""}</span>` +
+        `<span class="lane-bus-id">Bus ${stopEsc(bus.vehicleId)}</span></span>` +
+        `<span class="lane-bus-state">${stopEsc(stateText)}</span></div>` +
+        `<div class="lane-bus-meta">` +
+        `<div><dt>Distancia a la parada</dt><dd>${stopFormatDistance(bus.distance)}</dd></div>` +
+        `<div><dt>Velocidad</dt><dd>${stopEsc(stopSpeedText(bus.speed))}</dd></div>` +
+        `<div><dt>Ocupación</dt><dd>${stopEsc(stopOccupancyText(bus.occupancy))}</dd></div>` +
+        etaCell +
         `</div></article>`
       );
     })

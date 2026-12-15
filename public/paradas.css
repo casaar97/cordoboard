@@ -60,10 +60,11 @@
   margin-top: 0.15rem;
 }
 
-.stop-live-row {
+.stop-live-head-left {
   align-items: center;
-  display: flex;
-  gap: 0.7rem;
+  display: inline-flex;
+  gap: 0.55rem;
+  min-width: 0;
 }
 
 .stop-live-badge {
@@ -72,9 +73,10 @@
   padding: 0.15rem 0.5rem;
 }
 
-.stop-live-text {
+.stop-line-item::after {
   color: var(--muted);
-  font-size: var(--fs-sm);
+  content: "›";
+  font-size: 1.3rem;
+  line-height: 1;
+  margin-left: auto;
 }
-
-.stop-live-text b { color: var(--ink); }
