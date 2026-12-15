@@ -56,11 +56,34 @@ def striped_arch(draw, x, y, w, h, width):
         draw.line(points, fill=TERRA, width=width, joint="curve")
 
 
+def symmetrise(img):
+    """Mirror-average each pixel pair, left with right.
+
+    The design is mirror-symmetric, but PIL wide-line rasterisation
+    offsets strokes by up to a pixel between mirrored sides (the
+    inner arch left leg came out heavier). Averaging mirror pairs
+    makes the raster pixel-perfect symmetric at every size.
+    """
+    pixels = img.load()
+    out = img.copy()
+    out_pixels = out.load()
+    width, height = img.size
+    for y in range(height):
+        for x in range(width // 2):
+            left = pixels[x, y]
+            right = pixels[width - 1 - x, y]
+            avg = tuple((left[i] + right[i] + 1) // 2 for i in range(3))
+            out_pixels[x, y] = avg
+            out_pixels[width - 1 - x, y] = avg
+    return out
+
+
 def main():
     img = Image.new("RGB", (180, 180), PAPER)
     draw = ImageDraw.Draw(img)
     striped_arch(draw, 42, 38, 96, 104, width=12)
     arch(draw, 72, 66, 36, 76, DARK, width=9)
+    img = symmetrise(img)
 
     touch = OUT_DIR / "apple-touch-icon.png"
     img.save(touch, optimize=True)
