@@ -609,7 +609,7 @@ function selectRef(ref) {
       for (const line of route.polylines) bounds.extend(line.getBounds());
     }
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.05));
-    showLineToast("Mostrando línea " + ref + " en el mapa");
+    showLineToast("Mostrando línea " + ref + " en el mapa superior");
     // On mobile the list sits far from the map: bring the folded map
     // into view so the isolation is actually seen taking effect.
     const mapEl = document.getElementById("map");
