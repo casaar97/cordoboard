@@ -360,11 +360,13 @@ if (searchInput) {
 // Shared geolocation button for every Leaflet map: centres on the
 // device position (explicit user tap, browser permission prompt) and
 // drops a marker plus accuracy circle. Nothing is stored or sent
-// anywhere; Leaflet's locate() only talks to the browser.
+// anywhere; Leaflet's locate() only talks to the browser. Bottom-right
+// corner, above the fullscreen button where maps have one: the
+// right-thumb spot Google Maps uses for "my location".
 function addLocateControl(mapInstance) {
   if (!mapInstance || typeof L === "undefined") return;
   if (!navigator.geolocation) return;
-  const control = L.control({ position: "bottomleft" });
+  const control = L.control({ position: "bottomright" });
   let marker = null;
   let accuracyCircle = null;
   let statusTimer = null;

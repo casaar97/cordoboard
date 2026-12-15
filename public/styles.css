@@ -660,7 +660,7 @@ a.clear-btn { text-decoration: none; color: var(--ink); margin-left: 0.5rem; }
   color: #fffdf8;
   font-size: var(--fs-meta);
   font-weight: 600;
-  left: 0;
+  right: 0;
   padding: 0.35rem 0.65rem;
   position: absolute;
   white-space: nowrap;
